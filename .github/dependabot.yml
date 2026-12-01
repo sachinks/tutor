@@ -2,6 +2,7 @@
 # a fix exists. Minor and patch updates arrive as ONE PR per folder; a major version always gets its own PR, because it
 # can change behaviour that tests don't cover (read its release notes before merging).
 # Each PR runs CI; merge only when it is green. Monthly routine: merge the ai and backend PRs, then run both dev.sh.
+# Ignored majors (web/: eslint, typescript) are tracked in issue #85: each month, check whether Next.js supports them.
 version: 2
 updates:
   - package-ecosystem: pip

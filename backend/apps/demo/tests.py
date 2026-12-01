@@ -17,7 +17,7 @@ from apps.content.models import ContentVersion
 from apps.learning.models import CourseCompletion, MasteryState
 from apps.learning.planner import streak_days
 
-from . import activity, content
+from . import activity, content, workflow
 from .content import DemoContentError, validate
 from .people import BY_KEY, PEOPLE
 
@@ -142,7 +142,11 @@ class DemoWorldTests(TestCase):
         self.assertEqual(Course.objects.get(slug="biology-class-12").status, PublishStatus.DRAFT)
         self.assertEqual(Programme.objects.filter(status=PublishStatus.PUBLISHED).count(), 4)
         self.assertGreaterEqual(QuestionVersion.objects.filter(status="published").count(), 81)
-        for lesson in Lesson.objects.filter(module__course__status=PublishStatus.PUBLISHED):
+        # Every lesson of a published course has content, except the one deliberately still in draft (workflow.py).
+        lessons = Lesson.objects.filter(module__course__status=PublishStatus.PUBLISHED).exclude(
+            slug=workflow.NEW_LESSON["slug"]
+        )
+        for lesson in lessons:
             self.assertIsNotNone(content_services.published_version(lesson), lesson.slug)
 
     def test_draft_course_is_hidden_from_the_public_catalogue(self):
@@ -208,8 +212,13 @@ class DemoWorldTests(TestCase):
                 ("what-is-data", "draft"),
                 ("equations-from-word-problems", "in_review"),
                 ("solving-linear-equations", "approved"),
+                ("linear-equations-in-daily-life", "draft"),
             },
         )
+        # A lesson with only a draft shows in the course outline without content ("soon" in the web app).
+        modules = Client().get("/api/v1/courses/mathematics-class-8").json()["modules"]
+        lessons = {lesson["title"]: lesson for m in modules for lesson in m["lessons"]}
+        self.assertFalse(lessons["Linear equations in daily life"]["has_content"])
         approved = ContentVersion.objects.get(lesson__slug="solving-linear-equations", status="approved")
         self.assertEqual(content_services.publish(approved, user("maya")).status, "published")
         self.assertTrue(

@@ -29,9 +29,10 @@ CI runs `npm ci`, `npm audit` (production packages) and `npm run check` in the `
 
 ```
 web/
-├─ src/app/            pages (App Router): / landing, /login, /home
+├─ src/app/            pages (App Router): / landing, /login, /home, /courses/[slug]
 ├─ src/components/     UI building blocks (ui/) and screen components with their tests (*.test.tsx)
 ├─ src/core/           api.ts (typed client + CSRF), auth.ts (me / login / logout hooks),
+│                      learning.ts (courses, today, course page), format.ts (₹, plurals),
 │                      api-schema.d.ts (generated, git-ignored)
 ├─ next.config.ts      /api/* → API_ORIGIN (default http://127.0.0.1:8000)
 └─ vitest.config.ts
