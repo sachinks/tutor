@@ -79,10 +79,14 @@ chat or files.
    CREATE EXTENSION IF NOT EXISTS vector;
    CREATE ROLE tutor_ai WITH LOGIN PASSWORD '<password>';
    GRANT CONNECT ON DATABASE tutor TO tutor_ai;
+   GRANT tutor_ai TO CURRENT_USER;  -- PostgreSQL 16: needed before creating a schema owned by another role
    CREATE SCHEMA IF NOT EXISTS ai AUTHORIZATION tutor_ai;
    ```
 
    The role can create and use tables only in schema `ai`; Django's tables in `public` stay out of its reach (M7).
+   It needs no database-wide `CREATE` privilege: the migrations create schema `ai` only when it is missing. (The
+   first hosted deploy, before that change, needed `GRANT CREATE ON DATABASE tutor TO tutor_ai`; revoke it with
+   `REVOKE CREATE ON DATABASE tutor FROM tutor_ai;` once a deploy with the change is live.)
    Build its **direct** (non-pooled) connection string: the owner's string with `tutor_ai:<password>` as user and
    password.
 2. **Render service `tutor-ai`.** It is defined in `render.yaml` (the Blueprint), so merging it to `main` makes

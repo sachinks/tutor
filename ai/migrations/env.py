@@ -33,7 +33,12 @@ def include_object(obj, name, type_, reflected, compare_to):  # type: ignore[no-
 
 
 def run_migrations(connection: Connection) -> None:
-    connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}"))
+    # Create the schema only when it is missing. PostgreSQL checks the database-wide CREATE privilege before it looks at
+    # IF NOT EXISTS, so on the hosted database (schema created once by the owner, owned by the least-privileged
+    # `tutor_ai` role) an unconditional CREATE SCHEMA fails with "permission denied for database".
+    exists = connection.execute(text("SELECT 1 FROM pg_namespace WHERE nspname = :schema"), {"schema": SCHEMA}).scalar()
+    if not exists:
+        connection.execute(text(f"CREATE SCHEMA {SCHEMA}"))
     context.configure(
         connection=connection,
         target_metadata=metadata,
