@@ -47,6 +47,26 @@ and either automated tests mapped in `automation-map.json` or a note on why it c
 | Hosted demo (Render + Neon, live: `https://tutor-platform-ovlg.onrender.com`) | Hosted smoke checks, demos, manual checks of public pages and admin | Demo catalogue only; no tester accounts, no dev tools; never real children's data |
 | Production | Smoke only, with dedicated test accounts | Real data: no exploratory testing |
 
+## Baselines
+
+A baseline is a full run of every check on one commit, recorded here and tagged in git. Re-run the same list before
+each milestone release.
+
+| Run | Commands (local, mock provider) | Result |
+|---|---|---|
+| Automated, backend | `cd backend && ./dev.sh` | 96% branch coverage, all green |
+| Automated, AI service | `cd ai && ./dev.sh` | 96% branch coverage, all green |
+| Smoke journey (server running) | `python qa/smoke_test.py` | 28/28 PASS |
+| Tutor end to end (TC-AIT-01) | `python qa/tutor_live_check.py http://127.0.0.1:8000` (and without the URL for the hosted demo) | PASS locally and hosted |
+| Lesson index in step | `python manage.py sync_ai_index` | 21 published, 21 indexed |
+| Hosting rehearsal | `./ai/rehearse_hosted.sh` | PASS |
+| Redis code paths (optional Redis) | `REDIS_URL=redis://localhost:6379/15 DJANGO_SETTINGS_MODULE=config.settings.dev python qa/redis_check.py` | PASS (Redis 8 client, server 7) |
+| Gemini through our code (dev only, D44) | `cd ai && python qa/gemini_check.py` | PASS (google-genai 3.6.1) |
+| Admin spot check | Tutor conversations, student profiles, index requests, attempts | As expected |
+
+**Baseline 2026-12-01** (tag `v0.5.0`): all of the above green. Known open items: Q21 load test, Q22 flaky tutor
+test, Q23 gateway/Gemini failure-path tests.
+
 ## Entry and exit criteria
 
 | | Criteria |

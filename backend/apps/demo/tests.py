@@ -298,7 +298,8 @@ class TesterAccountTests(TestCase):
             User.objects.get(email="tester1@test.tutor"), backend="apps.accounts.backends.EmailOrMobileBackend"
         )
         paid = Lesson.objects.get(slug="solving-linear-equations")  # Maths 8, paid module
-        self.assertEqual(client.get(f"/api/v1/lessons/{paid.id}").status_code, 200)
+        response = client.get(f"/api/v1/lessons/{paid.id}")
+        self.assertEqual(response.status_code, 200, response.content)  # body says which check refused (Q24)
 
     def test_rerun_keeps_passwords_unless_asked(self):
         first = self.passwords(self.run_command("--count", "2"))
