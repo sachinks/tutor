@@ -34,6 +34,12 @@ updates:
       web-minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    # Next.js's lint config and compiler support pin these majors; lift each rule when Next supports the new major.
+    ignore:
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
