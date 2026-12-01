@@ -41,14 +41,16 @@ IDs are stable; reference them in tickets and tests.
 | FR-LRN-6 | Course complete = all lessons finished and every taught skill at least *developing* | Implemented |
 | FR-LRN-7 | Today: next unfinished lesson, weakest-skill review, streak counted in IST | Implemented |
 | FR-LRN-8 | Adaptive warm-up check using skill prerequisites | Planned |
+| FR-LRN-9 | A student's courses with progress (lessons finished out of those with content, completed, next lesson); the course page shows a consented student whether they're enrolled and each lesson's access (free / open / locked) and finished state | Implemented (API; web screens later) |
+| FR-PAR-1 | A parent sees each of their children's courses and progress, mastery summary, recent quizzes and streak, never tutor chat text; nobody else can | Implemented (API; web screens later) |
 
 ### AI tutor, commerce, batches, operations
 
 | ID | Requirement | Status |
 |---|---|---|
 | FR-AI-1 | Tutor modes Explain / Socratic / Hint, grounded in published lesson content with cited sections | Implemented (API; web screens later) |
-| FR-AI-2 | Daily message limit per student (default 50, admin-adjustable) | Planned |
-| FR-AI-3 | Safety check on every message; flags routed to operations | Planned |
+| FR-AI-2 | Daily message limit per student (default 50, admin-adjustable) | Implemented (setting `TUTOR_TUTOR_DAILY_LIMIT`) |
+| FR-AI-3 | Safety check on every message; flags routed to operations | Implemented (DRAFT policy until a safety owner signs off; safety queue in the admin) |
 | FR-COM-1 | Razorpay checkout; entitlement created **only** from a signature-verified webhook | Planned |
 | FR-COM-2 | Idempotency keys on order creation | Planned |
 | FR-BAT-1 | Batches with class, board, mode, city, centre, teacher, seats, price; sessions with meeting links; attendance | Planned |

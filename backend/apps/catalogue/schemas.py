@@ -62,6 +62,9 @@ class LessonCardOut(Schema):
     est_minutes: int
     is_free: bool
     has_content: bool
+    # Only for a logged-in student with parental consent; null for everyone else.
+    access: Optional[str] = None  # free | open | locked
+    finished: Optional[bool] = None
 
 
 class ModuleOut(Schema):
@@ -90,6 +93,7 @@ class CourseOut(Schema):
     skills: list[SkillOut]
     modules: list[ModuleOut]
     includes_ai_tutor: bool = True
+    enrolled: Optional[bool] = None  # only for a logged-in student with parental consent
 
 
 class ProgrammeCourseOut(Schema):

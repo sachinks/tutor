@@ -83,6 +83,8 @@ class FakeAI:
 
 
 def parse(response):
+    if not response.streaming:  # a JSON error came back instead of the stream: show which one (Q22)
+        raise AssertionError(f"expected a stream, got {response.status_code}: {response.content.decode()[:300]}")
     body = b"".join(response.streaming_content).decode()
     events = []
     for block in body.strip().split("\n\n"):

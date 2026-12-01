@@ -211,6 +211,35 @@
         "title": "BoardOut",
         "type": "object"
       },
+      "ChildBriefOut": {
+        "properties": {
+          "class_number": {
+            "title": "Class Number",
+            "type": "integer"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "class_number",
+          "status"
+        ],
+        "title": "ChildBriefOut",
+        "type": "object"
+      },
       "ChildOut": {
         "properties": {
           "class_number": {
@@ -238,6 +267,48 @@
           "status"
         ],
         "title": "ChildOut",
+        "type": "object"
+      },
+      "ChildProgressOut": {
+        "properties": {
+          "child": {
+            "$ref": "#/components/schemas/ChildBriefOut"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/CourseProgressOut"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "lessons_finished": {
+            "title": "Lessons Finished",
+            "type": "integer"
+          },
+          "mastery": {
+            "$ref": "#/components/schemas/MasterySummaryOut"
+          },
+          "recent_quizzes": {
+            "items": {
+              "$ref": "#/components/schemas/QuizHistoryOut"
+            },
+            "title": "Recent Quizzes",
+            "type": "array"
+          },
+          "streak_days": {
+            "title": "Streak Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "child",
+          "courses",
+          "mastery",
+          "recent_quizzes",
+          "lessons_finished",
+          "streak_days"
+        ],
+        "title": "ChildProgressOut",
         "type": "object"
       },
       "Citation": {
@@ -443,6 +514,17 @@
             ],
             "title": "Class Number"
           },
+          "enrolled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enrolled"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -515,6 +597,81 @@
           "modules"
         ],
         "title": "CourseOut",
+        "type": "object"
+      },
+      "CourseProgressOut": {
+        "properties": {
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "enrolled": {
+            "title": "Enrolled",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lessons_finished": {
+            "title": "Lessons Finished",
+            "type": "integer"
+          },
+          "lessons_total": {
+            "title": "Lessons Total",
+            "type": "integer"
+          },
+          "next_lesson": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextLessonOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "subject",
+          "enrolled",
+          "lessons_total",
+          "lessons_finished",
+          "percent",
+          "completed"
+        ],
+        "title": "CourseProgressOut",
         "type": "object"
       },
       "DisciplineOut": {
@@ -729,9 +886,31 @@
       },
       "LessonCardOut": {
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access"
+          },
           "est_minutes": {
             "title": "Est Minutes",
             "type": "integer"
+          },
+          "finished": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished"
           },
           "has_content": {
             "title": "Has Content",
@@ -948,6 +1127,34 @@
         "title": "MasteryOut",
         "type": "object"
       },
+      "MasterySummaryOut": {
+        "properties": {
+          "developing": {
+            "title": "Developing",
+            "type": "integer"
+          },
+          "mastered": {
+            "title": "Mastered",
+            "type": "integer"
+          },
+          "not_started": {
+            "title": "Not Started",
+            "type": "integer"
+          },
+          "weak": {
+            "title": "Weak",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "not_started",
+          "weak",
+          "developing",
+          "mastered"
+        ],
+        "title": "MasterySummaryOut",
+        "type": "object"
+      },
       "MeOut": {
         "properties": {
           "account_type": {
@@ -1147,6 +1354,22 @@
         "title": "ModuleOut",
         "type": "object"
       },
+      "MyCoursesOut": {
+        "properties": {
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/CourseProgressOut"
+            },
+            "title": "Courses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "courses"
+        ],
+        "title": "MyCoursesOut",
+        "type": "object"
+      },
       "NamedOut": {
         "properties": {
           "name": {
@@ -1163,6 +1386,25 @@
           "name"
         ],
         "title": "NamedOut",
+        "type": "object"
+      },
+      "NextLessonOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "NextLessonOut",
         "type": "object"
       },
       "OkOut": {
@@ -3001,6 +3243,45 @@
         ]
       }
     },
+    "/api/v1/parent/children/{child_id}/progress": {
+      "get": {
+        "description": "A parent's view of one of their children: courses, mastery summary, recent quizzes, streak. Never tutor chat\ntext (D40). Anyone who isn't this child's parent gets 404.",
+        "operationId": "apps_learning_api_child_progress",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "child_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Child Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildProgressOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Child Progress",
+        "tags": [
+          "parent"
+        ]
+      }
+    },
     "/api/v1/programmes/{slug}": {
       "get": {
         "description": "Pro-rata price for courses a student already completed arrives with the learner record (C1).",
@@ -3031,6 +3312,34 @@
         "summary": "Programme Detail",
         "tags": [
           "catalogue"
+        ]
+      }
+    },
+    "/api/v1/student/courses": {
+      "get": {
+        "description": "The student's home screen: enrolled courses (and courses started through free lessons) with progress.",
+        "operationId": "apps_learning_api_my_courses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyCoursesOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "My Courses",
+        "tags": [
+          "learning"
         ]
       }
     },
