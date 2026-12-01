@@ -91,6 +91,7 @@ Permission shorthand: **Public** · **Auth** (any logged-in user) · **Student�
 | POST | `/parent/children` | Parent (verified) | Create a child account with consent |
 | POST | `/parent/children/{id}/consent/withdraw` | Parent (guardian) | Pause the child's account |
 | POST | `/parent/children/{id}/consent/restore` | Parent (guardian) | Reactivate |
+| GET | `/parent/children/{id}/progress` | Parent (guardian) | Child, courses with progress (as `/student/courses`), mastery summary by level, last 5 quizzes, lessons finished, streak. Never tutor chat text (D40). Anyone else: 404 |
 
 ### Catalogue (public)
 
@@ -98,7 +99,7 @@ Permission shorthand: **Public** · **Auth** (any logged-in user) · **Student�
 |---|---|---|
 | GET | `/catalogue/facets` | Disciplines with subjects, boards, classes 6–12, path stages |
 | GET | `/catalogue/items` | Courses and programmes; filters `type`, `class_number`, `board`, `subject`, `stage` |
-| GET | `/courses/{slug}` | Course page: skills, boards, modules and lessons (free / has content) |
+| GET | `/courses/{slug}` | Course page: skills, boards, modules and lessons (free / has content). For a logged-in student with consent it also returns `enrolled` and, per lesson, `access` (`free` \| `open` \| `locked`) and `finished`; `null` for everyone else |
 | GET | `/programmes/{slug}` | Programme page with its courses |
 | GET | `/lessons/{id}/preview` | Free-module lesson content (no tutor) |
 
@@ -114,6 +115,7 @@ Permission shorthand: **Public** · **Auth** (any logged-in user) · **Student�
 | POST | `/attempts/{id}/submit` | Student✓ (owner) | Score, per-skill change, course completion, next lesson |
 | GET | `/student/today` | Student✓ | Next lesson, review item, streak |
 | GET | `/student/record` | Student✓ | Mastery, completed courses, quiz history, lessons finished |
+| GET | `/student/courses` | Student✓ | Home screen: enrolled courses plus courses started through free lessons; per course `enrolled`, `lessons_total`, `lessons_finished`, `percent`, `completed`, `next_lesson`. Only lessons with published content count. Unfinished first |
 
 ### AI tutor
 
@@ -134,7 +136,7 @@ last message (D40); flagged chats until the flag is closed plus 90 days.
 |---|---|
 | Exploratory test and warm-up | `GET /exploratory/{class}`, `POST /exploratory/{class}/score`, `POST /exploratory/results`, `POST /warmup/{subject}/start`, `POST /warmup/attempts/{id}/answer`, `GET /warmup/attempts/{id}/result` |
 | Commerce | `POST /enrolment-requests`, `GET /parent/requests`, `POST /parent/requests/{id}/decline`, `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay`, `GET /parent/payments`, `GET /parent/payments/{id}/receipt` |
-| Parent views | `GET /parent/dashboard`, `GET /parent/children/{id}/progress`, `…/tutor-topics`, `…/tutor-flags` (flagged chats in full, D13), `…/reports`, `…/export`, `DELETE /parent/children/{id}` |
+| Parent views | `GET /parent/dashboard`, `…/tutor-topics`, `…/tutor-flags` (flagged chats in full, D13), `…/reports`, `…/export`, `DELETE /parent/children/{id}` |
 | Batches | `GET /batches/{id}`, `GET /student/batches`, teacher roster, sessions and attendance |
 | Teacher studio | Application, outlines, lesson/question versions, submit, review queue, approve / request changes, AI assist, media upload |
 | Admin (custom) | Home, publish queue, publish / roll back, safety flags, AI usage, settings, applications, refunds |

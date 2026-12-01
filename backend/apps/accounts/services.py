@@ -351,9 +351,15 @@ def add_child(parent, data, ip=None):
     return child
 
 
+def child_of_parent(parent, child_id):
+    """The child, if `parent` has a current guardian link to them; otherwise 404 (never reveals that the child
+    exists)."""
+    return _parent_link(parent, child_id).student
+
+
 def _parent_link(parent, student_id):
     link = (
-        GuardianLink.objects.select_related("student__student_profile")
+        GuardianLink.objects.select_related("student__student_profile__class_level")
         .filter(parent=parent, student_id=student_id, ended_at__isnull=True)
         .first()
     )

@@ -78,3 +78,22 @@ Steps: answer a question between 00:00 and 05:30 IST; check Today. Expected: `st
 Steps: as Kabir (or a student who has taken a quiz), `GET /student/record`.
 Expected: mastery per skill (code, name, level, score, evidence); completed courses; quiz history newest first;
 `lessons_finished`.
+
+**TC-HOME-01 · My courses · P1 · FR-LRN-9**
+Steps: as Esha (enrolled in AI Foundations), `GET /student/courses`; finish one lesson; call it again.
+Expected: AI Foundations with `enrolled: true`, `lessons_total` = lessons with published content, `percent` rises after
+finishing, `next_lesson` moves on. A student who only opened a free lesson sees that course with `enrolled: false`.
+A student awaiting consent gets `403 consent_required`.
+
+**TC-HOME-02 · Course page shows enrolment and lesson status · P1 · FR-LRN-9**
+Steps: open `GET /courses/ai-foundations` anonymously, as an active student without enrolment, and as an enrolled
+student who finished a lesson.
+Expected: anonymous → `enrolled`, `access`, `finished` are `null`; not enrolled → free lessons `free`, others
+`locked`; enrolled → `open`, and the finished lesson has `finished: true`.
+
+**TC-PAR-01 · Parent sees a child's progress · P1 · FR-PAR-1**
+Steps: as the demo parent, `GET /parent/children/{Kabir's id}/progress`; then as Farhan (another parent), as Kabir
+and as an admin.
+Expected: parent → courses with progress, mastery summary (not_started / weak / developing / mastered), up to 5
+recent quizzes, lessons finished, streak, and no tutor chat text; everyone else → `404`; anonymous → `401`.
+

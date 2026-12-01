@@ -75,3 +75,49 @@ class RecordOut(Schema):
     completed_courses: list[CompletedCourseOut]
     quizzes: list[QuizHistoryOut]
     lessons_finished: int
+
+
+class NextLessonOut(Schema):
+    id: UUID
+    title: str
+
+
+class CourseProgressOut(Schema):
+    id: UUID
+    slug: str
+    title: str
+    subject: str
+    class_number: Optional[int] = None
+    enrolled: bool
+    lessons_total: int
+    lessons_finished: int
+    percent: int
+    completed: bool
+    next_lesson: Optional[NextLessonOut] = None
+
+
+class MyCoursesOut(Schema):
+    courses: list[CourseProgressOut]
+
+
+class MasterySummaryOut(Schema):
+    not_started: int
+    weak: int
+    developing: int
+    mastered: int
+
+
+class ChildBriefOut(Schema):
+    id: UUID
+    full_name: str
+    class_number: int
+    status: str
+
+
+class ChildProgressOut(Schema):
+    child: ChildBriefOut
+    courses: list[CourseProgressOut]
+    mastery: MasterySummaryOut
+    recent_quizzes: list[QuizHistoryOut]
+    lessons_finished: int
+    streak_days: int

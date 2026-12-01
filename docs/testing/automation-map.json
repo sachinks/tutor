@@ -426,5 +426,20 @@
   "TC-AIT-11": [
     "apps.tutor.tests.AdminTests.test_the_safety_queue_actions_record_who_and_when",
     "apps.tutor.tests.AdminTests.test_changing_the_status_in_the_form_stamps_it_too"
+  ],
+  "TC-HOME-01": [
+    "apps.learning.test_overview.MyCoursesTests.test_enrolled_course_with_progress_and_next_lesson",
+    "apps.learning.test_overview.MyCoursesTests.test_a_course_started_through_free_lessons_shows_as_not_enrolled",
+    "apps.learning.test_overview.MyCoursesTests.test_only_students_with_consent"
+  ],
+  "TC-HOME-02": [
+    "apps.learning.test_overview.CoursePageForStudentTests.test_anonymous_visitors_see_the_plain_public_page",
+    "apps.learning.test_overview.CoursePageForStudentTests.test_student_without_enrolment_sees_free_and_locked",
+    "apps.learning.test_overview.CoursePageForStudentTests.test_enrolled_student_sees_open_lessons_and_what_they_finished"
+  ],
+  "TC-PAR-01": [
+    "apps.learning.test_overview.ParentChildProgressTests.test_parent_sees_their_childs_progress",
+    "apps.learning.test_overview.ParentChildProgressTests.test_never_includes_tutor_chat_text",
+    "apps.learning.test_overview.ParentChildProgressTests.test_anyone_else_gets_404"
   ]
 }

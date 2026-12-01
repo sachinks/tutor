@@ -162,6 +162,7 @@ def course_detail(request, slug: str):
     )
     if not course:
         raise ApiError(404, "not_found", "Course not found.")
+    enrolled, finished = _student_view(request.user, course)
     modules = []
     for m in course.modules.all():
         modules.append(
@@ -176,6 +177,8 @@ def course_detail(request, slug: str):
                         "est_minutes": lesson.est_minutes,
                         "is_free": m.id == course.free_module_id,
                         "has_content": lesson.has_content,
+                        "access": _access(m.id == course.free_module_id, enrolled),
+                        "finished": None if enrolled is None else lesson.id in finished,
                     }
                     for lesson in m.lessons.all()
                 ],
@@ -203,7 +206,25 @@ def course_detail(request, slug: str):
         "boards": boards,
         "skills": [{"code": s.code, "name": s.name} for s in skills],
         "modules": modules,
+        "enrolled": enrolled,
     }
+
+
+def _student_view(user, course):
+    """(enrolled, finished lesson ids) for a logged-in student with parental consent; (None, empty) otherwise, so
+    anonymous visitors and other accounts see the plain public page."""
+    profile = getattr(user, "student_profile", None) if user.is_authenticated else None
+    if profile is None or profile.status != "active":
+        return None, set()
+    from apps.learning.overview import lesson_states  # learning imports this module; import here to avoid a cycle
+
+    return lesson_states(user, course)
+
+
+def _access(is_free, enrolled):
+    if enrolled is None:
+        return None
+    return "free" if is_free else ("open" if enrolled else "locked")
 
 
 @programmes_router.get("/{slug}", response=ProgrammeOut)
