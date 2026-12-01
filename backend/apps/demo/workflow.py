@@ -4,16 +4,18 @@
     equations-from-word-problems (Maths 8) in review, author Vikram, reviewer Neha
     solving-linear-equations (Maths 8)     approved, ready for Maya (Maths lead) to publish
     what-are-rational-numbers Q1 (Maths 8) approved question version, ready to publish
+    linear-equations-in-daily-life (Maths 8) a new lesson with only a draft by Vikram: students see it as "soon"
 
 Created once: a lesson that already has an unpublished version is left alone (testers may have moved it on).
 """
 
 from django.db import transaction
+from django.db.models import Max
 
 from apps.accounts.models import User
 from apps.assessment import services as assessment_services
 from apps.assessment.models import Question, QuestionVersion
-from apps.catalogue.models import Lesson
+from apps.catalogue.models import Lesson, Module
 from apps.content import services as content_services
 from apps.content.models import ContentVersion
 
@@ -37,6 +39,16 @@ PENDING = [
         "Approved: clearer balance explanation.",
     ),
 ]
+# A lesson still being written: it exists in the course outline but has no published content yet.
+NEW_LESSON = {
+    "course": "mathematics-class-8",
+    "module_position": 2,
+    "slug": "linear-equations-in-daily-life",
+    "title": "Linear equations in daily life",
+    "est_minutes": 15,
+    "author": "vikram",
+    "text": "Draft: shopping bills, mobile data plans and train timetables as equations.",
+}
 UNPUBLISHED = (ContentVersion.Status.DRAFT, ContentVersion.Status.IN_REVIEW, ContentVersion.Status.APPROVED)
 
 
@@ -64,6 +76,8 @@ def build() -> int:
         )
         created += 1
 
+    created += _new_lesson_draft()
+
     question = Question.objects.filter(lesson__slug="what-are-rational-numbers", position=1).first()
     if question and not question.versions.filter(status__in=UNPUBLISHED).exists():
         body = dict(assessment_services.published_question_version(question).body)
@@ -78,3 +92,27 @@ def build() -> int:
         )
         created += 1
     return created
+
+
+def _new_lesson_draft() -> int:
+    module = Module.objects.get(course__slug=NEW_LESSON["course"], position=NEW_LESSON["module_position"])
+    lesson = Lesson.objects.filter(module=module, slug=NEW_LESSON["slug"]).first()
+    if lesson is None:
+        position = (module.lessons.aggregate(Max("position"))["position__max"] or 0) + 1
+        lesson = Lesson.objects.create(
+            module=module,
+            slug=NEW_LESSON["slug"],
+            title=NEW_LESSON["title"],
+            est_minutes=NEW_LESSON["est_minutes"],
+            position=position,
+        )
+    if lesson.versions.exists():
+        return 0
+    ContentVersion.objects.create(
+        lesson=lesson,
+        version_no=content_services.next_version_no(lesson),
+        body={"sections": [{"heading": "Outline", "blocks": [{"type": "text", "text": NEW_LESSON["text"]}]}]},
+        status=ContentVersion.Status.DRAFT,
+        author=_user(NEW_LESSON["author"]),
+    )
+    return 1

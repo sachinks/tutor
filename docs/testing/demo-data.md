@@ -72,7 +72,7 @@ that flag changes nothing and prints "(unchanged…)".
 |---|---|---|---|---|
 | AI Foundations | any | 1 · 3 · 9 | How machines learn | ₹499 |
 | Mathematics · Class 6 | 6 | 2 · 4 · 16 | Knowing our numbers | ₹699 |
-| Mathematics · Class 8 | 8 | 2 · 4 · 16 | Rational numbers | ₹999 |
+| Mathematics · Class 8 | 8 | 2 · 4 (+1 draft-only) · 16 | Rational numbers | ₹999 |
 | Science · Class 8 | 8 | 2 · 4 · 16 | Force and pressure | ₹999 |
 | Physics · Class 11 | 11 | 2 · 4 · 16 | Units and measurement | ₹1,499 |
 | Chemistry · Class 11 | 11 | 1 · 2 · 8 | Some basic concepts of chemistry | ₹1,499 |
@@ -83,7 +83,21 @@ Start* (Physics + Chemistry), *Class 6 Maths Start*. Lessons are mapped to CBSE 
 
 **Content waiting for someone:** AI Foundations *What is data?* has a **draft** (Tara); Maths 8 *Equations from word
 problems* is **in review** (Vikram → Neha); Maths 8 *Solving linear equations* is **approved** and ready for Maya to
-publish; question 1 of *What are rational numbers?* has an **approved** new version.
+publish; question 1 of *What are rational numbers?* has an **approved** new version; Maths 8 *Linear equations in
+daily life* is a **new lesson with only a draft** (Vikram), so students see it as "soon".
+
+## What each web screen shows
+
+| To see | Log in as | Open |
+|---|---|---|
+| Home with an enrolled course, today's lesson and a review item | esha@test.tutor | /home |
+| A **"free lessons"** course card (started without buying) | asha@test.tutor | /home |
+| A **completed** course and a rich history | kabir@test.tutor | /home |
+| A live **streak** | meera@ or zoya@test.tutor, after `seed_demo --reset-activity` | /home |
+| "A parent needs to approve your account" | wasim@test.tutor | /home |
+| "Your account is paused" | rohan@test.tutor | /home |
+| **free** and **locked** lessons, a price, and a **soon** lesson | esha@test.tutor | /courses/mathematics-class-8 |
+| The public course page (free lessons only, no progress) | logged out | /courses/mathematics-class-8 |
 
 ## Quiz answer keys
 

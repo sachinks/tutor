@@ -1,6 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 import { api, ApiError, unwrap } from "./api";
 
@@ -27,7 +29,10 @@ export function useLogin() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (values: LoginValues) => unwrap(await api.POST("/api/v1/auth/login", { body: values })),
-    onSuccess: (me) => client.setQueryData(ME_KEY, me),
+    onSuccess: (me) => {
+      client.clear(); // never show the previous account's data
+      client.setQueryData(ME_KEY, me);
+    },
   });
 }
 
@@ -35,6 +40,19 @@ export function useLogout() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/auth/logout")),
-    onSettled: () => client.setQueryData(ME_KEY, null),
+    onSettled: () => {
+      client.clear(); // courses, progress and plans belong to the account that just left
+      client.setQueryData(ME_KEY, null);
+    },
   });
+}
+
+/** For pages behind login: sends a logged-out visitor to /login. Returns the me query. */
+export function useRequireLogin() {
+  const router = useRouter();
+  const me = useMe();
+  useEffect(() => {
+    if (me.data === null) router.replace("/login");
+  }, [me.data, router]);
+  return me;
 }
