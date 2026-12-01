@@ -11,7 +11,7 @@ and everything they do builds one evidence-based **learner record** (mastery per
 | `backend/apps/demo/` | Demo world: course content (JSON), demo people, learning history (`seed_demo`) | Active |
 | `backend/qa/`, `ai/qa/` | Smoke test (local and hosted), tutor end-to-end check, Redis and Gemini checks, test-suite workbook builder | Active |
 | `ai/` | FastAPI AI service: lesson index (pgvector), tutor turns with safety, model providers (mock / Ollama / Gemini) behind an LLM gateway with retries and fallback. Called only by Django. See [`ai/README.md`](ai/README.md) | In progress |
-| `web/` | Next.js web app (student journey first, decision D42) | Next milestone |
+| `web/` | Next.js web app: screens only, `/api/*` forwarded to Django (D45). See [`web/README.md`](web/README.md) | In progress |
 | `docs/` | Product, architecture, engineering, decisions and testing docs (incl. the test-suite workbook) | Living documents |
 | `.github/workflows/` | CI: lint, migrations check and tests on every push | Active |
 

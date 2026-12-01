@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* Neutral but geeky (D45): dark first, one terminal-green accent, monospace for headings and numbers.
+   Every colour lives here, so a brand palette replaces it in one place. */
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --border: #30363d;
+  --fg: #e6edf3;
+  --muted: #8b949e;
+  --accent: #3fb950;
+  --accent-fg: #0d1117;
+  --danger: #f85149;
+  --grid: rgb(255 255 255 / 0.03);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --border: #d0d7de;
+    --fg: #1f2328;
+    --muted: #59636e;
+    --accent: #1a7f37;
+    --accent-fg: #ffffff;
+    --danger: #cf222e;
+    --grid: rgb(0 0 0 / 0.04);
+    color-scheme: light;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--fg);
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.cursor::after {
+  content: "_";
+  margin-left: 2px;
+  color: var(--accent);
+  animation: blink 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor::after { animation: none; }
+}

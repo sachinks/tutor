@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+# generated from docs/architecture/openapi.json before dev, build and check
+src/core/api-schema.d.ts
+.env*.local
