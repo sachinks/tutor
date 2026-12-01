@@ -1,10 +1,11 @@
 """LLM Gateway provider for unified routing, resilient failover, and structured observability."""
 
+import asyncio
 import logging
 import time
 from collections.abc import AsyncIterator
 
-from .base import EmbeddingKind, Message, ModelProvider, ProviderError, ProviderUnavailable
+from .base import EmbeddingKind, Message, ModelProvider, ProviderError, ProviderTimeout, ProviderUnavailable
 
 logger = logging.getLogger("tutor_ai.providers.gateway")
 
@@ -27,9 +28,15 @@ class LLMGatewayProvider:
         *,
         primary: ModelProvider,
         fallback: ModelProvider | None = None,
+        max_retries: int = 1,
+        retry_backoff_seconds: float = 0.5,
     ) -> None:
         self.primary = primary
         self.fallback = fallback
+        # Retries happen only before any text reaches the student, and only for "temporarily unavailable" errors
+        # (rate limit, connection refused). A timeout is not retried: it already used up most of the turn's time.
+        self.max_retries = max(0, max_retries)
+        self.retry_backoff_seconds = max(0.0, retry_backoff_seconds)
 
         # Mirror model metadata from primary provider
         self.chat_model = primary.chat_model
@@ -62,26 +69,51 @@ class LLMGatewayProvider:
             },
         )
 
-        try:
-            async for chunk in self.primary.chat(
-                messages,
-                max_tokens=max_tokens,
-                temperature=temperature,
-            ):
-                if first_token_time is None:
-                    first_token_time = time.perf_counter()
-                    logger.info(
-                        "LLM Gateway received first token from primary",
+        primary_exc: Exception | None = None
+        retries = 0
+        while True:
+            try:
+                async for chunk in self.primary.chat(
+                    messages,
+                    max_tokens=max_tokens,
+                    temperature=temperature,
+                ):
+                    if first_token_time is None:
+                        first_token_time = time.perf_counter()
+                        logger.info(
+                            "LLM Gateway received first token from primary",
+                            extra={
+                                "event": "gateway.chat.first_token",
+                                "provider": self.primary.name,
+                                "time_to_first_token_ms": round((first_token_time - start_time) * 1000, 1),
+                            },
+                        )
+                    emitted_chunks += 1
+                    yield chunk
+                primary_exc = None
+                break
+            except Exception as exc:
+                primary_exc = exc
+                retryable = isinstance(exc, ProviderUnavailable) and not isinstance(exc, ProviderTimeout)
+                if emitted_chunks == 0 and retryable and retries < self.max_retries:
+                    retries += 1
+                    delay = self.retry_backoff_seconds * 2 ** (retries - 1)
+                    logger.warning(
+                        "LLM Gateway retrying primary provider",
                         extra={
-                            "event": "gateway.chat.first_token",
+                            "event": "gateway.chat.retry",
                             "provider": self.primary.name,
-                            "time_to_first_token_ms": round((first_token_time - start_time) * 1000, 1),
+                            "error_type": type(exc).__name__,
+                            "attempt": retries,
+                            "delay_seconds": delay,
                         },
                     )
-                emitted_chunks += 1
-                yield chunk
+                    if delay:
+                        await asyncio.sleep(delay)
+                    continue
+                break
 
-        except Exception as primary_exc:
+        if primary_exc is not None:
             # If we already yielded tokens to the client, we cannot cleanly switch providers mid-stream
             if emitted_chunks > 0 or self.fallback is None:
                 duration_ms = round((time.perf_counter() - start_time) * 1000, 1)
@@ -92,11 +124,12 @@ class LLMGatewayProvider:
                         "provider": self.primary.name,
                         "error_type": type(primary_exc).__name__,
                         "emitted_chunks": emitted_chunks,
+                        "retries": retries,
                         "duration_ms": duration_ms,
                     },
                 )
                 if isinstance(primary_exc, ProviderError):
-                    raise
+                    raise primary_exc
                 raise ProviderUnavailable(
                     f"LLM Gateway primary provider {self.primary.name} failed: {primary_exc}",
                     provider=self.primary.name,
@@ -110,6 +143,7 @@ class LLMGatewayProvider:
                     "event": "gateway.chat.fallback",
                     "primary_provider": self.primary.name,
                     "primary_error": type(primary_exc).__name__,
+                    "retries": retries,
                     "fallback_provider": self.fallback.name,
                     "fallback_model": self.fallback.chat_model,
                     "elapsed_before_failover_ms": round((failover_start - start_time) * 1000, 1),
@@ -153,6 +187,7 @@ class LLMGatewayProvider:
                 "active_provider": active_provider.name,
                 "model": active_provider.chat_model,
                 "used_fallback": active_provider is self.fallback,
+                "retries": retries,
                 "total_chunks": emitted_chunks,
                 "duration_ms": total_duration_ms,
             },
