@@ -24,6 +24,16 @@ updates:
       ai-minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: monthly
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 5
+    groups:
+      web-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

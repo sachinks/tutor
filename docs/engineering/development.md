@@ -12,7 +12,7 @@ tutor/
 │  ├─ requirements-dev.txt  development tools (ruff)
 │  └─ pyproject.toml        ruff configuration
 ├─ ai/                      FastAPI AI service (lesson index; tutor in progress)
-├─ web/                     Next.js web app (planned)
+├─ web/                     Next.js web app (see web/README.md)
 ├─ docs/                    this documentation
 └─ .github/workflows/ci.yml continuous integration
 ```
@@ -118,6 +118,11 @@ Use demo data only: a free key lets Google use what you send. The AI service ref
 code paths (atomic rate-limit window, lockout): `sudo apt install -y redis-server && sudo service redis-server start`,
 then set `REDIS_URL=redis://localhost:6379/0`. The test suite always uses an in-memory cache, so Redis behaviour is
 checked separately.
+
+## Web app (`web/`)
+
+Node 22+ (24 recommended). With Django on `:8000`: `cd web && npm install && npm run dev`, then open
+http://localhost:3000. `npm run check` runs everything CI runs. Details: [web/README.md](../../web/README.md).
 
 ## Logs
 
