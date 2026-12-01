@@ -7,11 +7,11 @@ and everything they do builds one evidence-based **learner record** (mastery per
 
 | Folder | What it is | Status |
 |---|---|---|
-| `backend/` | Django platform: accounts, consent, catalogue, content, assessment, learning, commerce, operations. REST API at `/api/v1` | In progress |
+| `backend/` | Django platform: accounts, consent, catalogue, content, assessment, learning, AI tutor relay, commerce, operations. REST API at `/api/v1`, admin back office. Runs under ASGI | In progress |
 | `backend/apps/demo/` | Demo world: course content (JSON), demo people, learning history (`seed_demo`) | Active |
 | `backend/qa/` | Smoke test (local and hosted) and the test-suite workbook builder | Active |
-| `ai/` | FastAPI AI service: model providers (Ollama / mock), lesson index, tutor. Called only by Django. See [`ai/README.md`](ai/README.md) | In progress |
-| `web/` | Next.js web app | Later |
+| `ai/` | FastAPI AI service: lesson index (pgvector), tutor turns with safety, model providers (mock / Ollama / Gemini) behind an LLM gateway with retries and fallback. Called only by Django. See [`ai/README.md`](ai/README.md) | In progress |
+| `web/` | Next.js web app (student journey first, decision D42) | Next milestone |
 | `docs/` | Product, architecture, engineering, decisions and testing docs (incl. the test-suite workbook) | Living documents |
 | `.github/workflows/` | CI: lint, migrations check and tests on every push | Active |
 

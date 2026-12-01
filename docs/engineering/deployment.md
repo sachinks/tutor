@@ -11,7 +11,7 @@ The AI service, worker and web app below are still planned.
 
 | Component | Platform | Notes |
 |---|---|---|
-| Django platform | Render web service (root directory `backend/`) | `gunicorn config.wsgi` · settings `config.settings.prod` |
+| Django platform | Render web service (root directory `backend/`) | `gunicorn config.asgi` with uvicorn workers · settings `config.settings.prod` |
 | AI service | Render web service (root directory `ai/`) | Reachable only with the service token |
 | Worker | Render background worker | Indexing, messages, scheduled deletions |
 | Web app | Render (or static hosting) from `web/` | |
@@ -33,7 +33,10 @@ python manage.py ensure_superuser         # first admin from DJANGO_SUPERUSER_* 
 [ "$TUTOR_DEMO_DATA" = "true" ] && python manage.py seed_demo_catalogue   # demo environments only
 ```
 
-Start command (render.yaml): `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120`
+Start command (render.yaml): `gunicorn config.asgi:application -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:$PORT --workers 2 --timeout 120`.
+ASGI workers so a streamed tutor reply doesn't hold a worker (Q21); 2 workers fit the free instance's memory.
+`REDIS_URL` is optional: without it the cache is the database cache; with it (Render Key Value) rate limits use an
+atomic Redis sliding window.
 
 Health check path: `/api/v1/health` (200 when the database answers, 503 otherwise). Render deploys only after GitHub CI
 passes (`autoDeployTrigger: checksPass`) and switches traffic only when the new version's health check succeeds.

@@ -16,14 +16,14 @@ Priority: **P1** fix before the next feature milestone · **P2** fix before stag
 | Q14 | Developer workflow | Checks run only via `dev.sh` / CI | `pre-commit` hooks (ruff, formatting, large-file and secret checks) | P3 |
 | Q15 | Data integrity | Soft-deleted users can still appear in some queries | Default managers exclude `deleted_at`; explicit `all_objects` for admin/audit | P2 |
 | Q16 | Code hygiene | API modules call a private service helper (`_current_consent_text`) | Public service functions only across module boundaries | P3 |
-| Q18 | Scale | Rate limits and lockouts use Django's database cache (a read and a write per limited request) | Redis (Render Key Value) as the cache once traffic justifies it; same settings, no code change | P3 |
+| Q18 | Scale | Rate limits and lockouts use Django's database cache (a read and a write per limited request) | Code is ready (#54: Redis cache + atomic Lua sliding window, checked against a real Redis 8 on 2026-12-01): add Render Key Value and set `REDIS_URL` once traffic justifies it | P3 |
 | Q22 | Tests | `apps.tutor.tests.FailureTests.test_lesson_not_indexed_and_timeouts_have_their_own_messages` failed once in a full backend run (got a plain response instead of a stream) and passed on its own and on the next full run; likely timing on WSL `/mnt/c` | Find the timing dependency (relay deadline or streamed-response path) and make the test deterministic; if it repeats in CI, raise to P1 | P2 |
-| Q21 | Performance | Each streamed tutor reply holds one gunicorn sync worker until it finishes (up to the turn timeout), so a few simultaneous chats can starve other requests | Before real students: run Django under ASGI (uvicorn workers) or gevent workers for the streaming endpoint, and load-test tutor turns with Locust | P1 |
+| Q23 | Tests | LLM gateway paths where both providers fail, and embedding failover, are untested (gateway.py 82%); Gemini provider is tested only with fakes (67%) | Add the failure-path tests; test Gemini against the real API before relying on it | P3 |
+| Q21 | Performance | Streaming no longer holds a worker (ASGI + async relay, #53) but tutor turns have never been load-tested | Load-test concurrent tutor turns with Locust before real students | P2 |
 | Q20 | Dependencies | `ai/` tests: Starlette 1.7 warns that its TestClient on `httpx` is deprecated in favour of `httpx2` | When FastAPI/Starlette document the replacement, switch the test client and pin it; until then the warning is harmless | P3 |
-| Q19 | Security | Throttle state is read-modify-write, so bursts of truly simultaneous requests can slightly exceed a limit | Atomic counters (Redis `INCR` with expiry) when moving to Redis (Q18) | P3 |
 | Q17 | Load | Locust scenarios exist (`qa/locustfile.py`) but have never been run on production-like infrastructure | Run against a staging copy of production, record p95 per endpoint against NFR-PERF-1 before launch | P3 |
 
-Closed so far: Q1 (DB pagination), Q2 (N+1 + query-budget tests), Q3 (rate limits + login lockout), Q4 (role-based
+Closed so far: Q19 (atomic throttle via Redis Lua, #54), Q1 (DB pagination), Q2 (N+1 + query-budget tests), Q3 (rate limits + login lockout), Q4 (role-based
 publishing and role management), Q5 (coverage gate), Q8 (pip-audit, ruff `S`, Dependabot), Q13 (`check --deploy` in CI), Q12 (OpenAPI contract snapshot checked in CI)
 — see decisions D19–D22.
 
