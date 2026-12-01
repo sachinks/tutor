@@ -1,6 +1,6 @@
 # AI service runtime (Python 3.12). Exact pins: CI and Render install exactly what was tested; Dependabot proposes upgrades.
 fastapi==0.165.0             # HTTP API (pinned 2026-09-29)
-uvicorn[standard]==0.54.0    # ASGI server
+uvicorn[standard]==0.55.0    # ASGI server
 pydantic==2.14.4             # request/response models
 pydantic-settings==2.16.3    # environment-driven settings
 httpx==0.29.0                # Ollama / hosted provider client
