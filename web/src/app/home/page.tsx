@@ -5,13 +5,9 @@ import { CourseCard } from "@/components/course-card";
 import { TodayCard } from "@/components/today-card";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
-import { ApiError } from "@/core/api";
 import { useRequireLogin } from "@/core/auth";
+import { errorText } from "@/core/errors";
 import { useMyCourses, useToday } from "@/core/learning";
-
-function errorText(error: unknown): string {
-  return error instanceof ApiError ? error.message : "Can't reach TUTOR right now. Please try again.";
-}
 
 export default function HomePage() {
   const me = useRequireLogin();

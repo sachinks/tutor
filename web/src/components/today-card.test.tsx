@@ -10,14 +10,14 @@ describe("TodayCard", () => {
         today={{
           streak_days: 3,
           next_lesson: { id: "l1", title: "Integers", course_title: "Maths 8" },
-          review: { skill_code: "M8.1", skill_name: "Adding integers", level: "weak", lesson_id: null },
+          review: { skill_code: "M8.1", skill_name: "Adding integers", level: "weak", lesson_id: "l0" },
           next_session: null,
         }}
       />,
     );
     expect(screen.getByText("3 days")).toBeInTheDocument();
-    expect(screen.getByText("Integers")).toBeInTheDocument();
-    expect(screen.getByText("Adding integers")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Integers" })).toHaveAttribute("href", "/lessons/l1");
+    expect(screen.getByRole("link", { name: "Adding integers" })).toHaveAttribute("href", "/lessons/l0");
   });
 
   it("handles an empty plan", () => {

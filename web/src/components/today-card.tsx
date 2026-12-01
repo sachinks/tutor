@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Card } from "@/components/ui/card";
 import { plural } from "@/core/format";
 import type { Today } from "@/core/learning";
@@ -20,7 +22,10 @@ export function TodayCard({ today }: { today: Today }) {
       </div>
       {today.next_lesson ? (
         <p>
-          <span className="font-mono text-accent">learn →</span> {today.next_lesson.title}{" "}
+          <span className="font-mono text-accent">learn →</span>{" "}
+          <Link href={`/lessons/${today.next_lesson.id}`} className="hover:text-accent hover:underline">
+            {today.next_lesson.title}
+          </Link>{" "}
           <span className="text-muted">· {today.next_lesson.course_title}</span>
         </p>
       ) : (
@@ -28,7 +33,14 @@ export function TodayCard({ today }: { today: Today }) {
       )}
       {today.review ? (
         <p>
-          <span className="font-mono text-accent">review →</span> {today.review.skill_name}{" "}
+          <span className="font-mono text-accent">review →</span>{" "}
+          {today.review.lesson_id ? (
+            <Link href={`/lessons/${today.review.lesson_id}`} className="hover:text-accent hover:underline">
+              {today.review.skill_name}
+            </Link>
+          ) : (
+            today.review.skill_name
+          )}{" "}
           <span className="text-muted">· {today.review.level}</span>
         </p>
       ) : null}

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { LessonCard } from "@/core/learning";
 
-import { LessonList, lessonLabel } from "./lesson-list";
+import { LessonList, lessonHref, lessonLabel } from "./lesson-list";
 
 const lesson = (over: Partial<LessonCard>): LessonCard => ({
   id: "l1",
@@ -41,6 +41,20 @@ describe("lessonLabel", () => {
   });
 });
 
+describe("lessonHref", () => {
+  it("links open and free lessons, never locked or empty ones", () => {
+    expect(lessonHref(lesson({ id: "x", access: "open" }))).toBe("/lessons/x");
+    expect(lessonHref(lesson({ id: "x", access: "free", is_free: true }))).toBe("/lessons/x");
+    expect(lessonHref(lesson({ access: "locked" }))).toBeNull();
+    expect(lessonHref(lesson({ has_content: false }))).toBeNull();
+  });
+
+  it("lets visitors open free lessons only", () => {
+    expect(lessonHref(lesson({ id: "x", access: null, is_free: true }))).toBe("/lessons/x");
+    expect(lessonHref(lesson({ access: null, is_free: false }))).toBeNull();
+  });
+});
+
 describe("LessonList", () => {
   it("lists lessons in order with minutes and tells screen readers which are finished", () => {
     render(
@@ -55,6 +69,8 @@ describe("LessonList", () => {
     expect(items[0]).toHaveTextContent("Integers (finished)");
     expect(items[1]).toHaveTextContent("Fractions");
     expect(items[1]).toHaveTextContent("locked");
+    expect(screen.getByRole("link", { name: "Integers (finished)" })).toHaveAttribute("href", "/lessons/a");
+    expect(screen.queryByRole("link", { name: "Fractions" })).not.toBeInTheDocument();
     expect(screen.getAllByText("15 min")).toHaveLength(2);
   });
 });
