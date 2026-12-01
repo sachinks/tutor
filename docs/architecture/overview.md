@@ -28,9 +28,9 @@ flowchart TB
 |---|---|---|---|
 | Web app | Next.js | All screens; no business rules; API client generated from OpenAPI | Planned |
 | Platform | Django 6.1, django-ninja 1.7, Python 3.12 | Accounts, consent, catalogue, content, assessment, learning, commerce, operations; REST API; admin | Implemented (core) |
-| AI service | FastAPI | Tutor, retrieval (RAG), grading, practice generation, safety, evals, LLM gateway | Planned |
+| AI service | FastAPI | Tutor, retrieval (RAG), safety, LLM gateway (implemented); grading, practice generation, evals (planned) | Implemented (core) |
 | Worker | Django + a job queue | Tutor indexing on publish, SMS/email, weekly reports, scheduled deletions | Planned |
-| Database | PostgreSQL 16 + pgvector | All data; lesson embeddings | Implemented (local) |
+| Database | PostgreSQL 16 + pgvector | All data; lesson embeddings | Implemented (local and Neon) |
 
 ## Django apps
 
@@ -44,7 +44,9 @@ flowchart TB
 | `commerce` | Entitlements (orders, payments, refunds planned) | Partly implemented |
 | `operations` | Audit log (tutor applications, support tickets, notifications, events planned) | Partly implemented |
 | `core` | Shared error format, messaging, HTTP helpers (no tables) | Implemented |
-| `batches`, `tutor` | Centres, batches, sessions, attendance; tutor conversations, safety flags, usage counters | Planned |
+| `tutor` | Tutor conversations, safety flags, usage counters (daily limit) | Implemented |
+| `aiservice` | Client for the AI service, lesson-index outbox (`IndexRequest`), `sync_ai_index` | Implemented |
+| `batches` | Centres, batches, sessions, attendance | Planned |
 
 Inside each app: `models.py` (tables), `services.py` (business rules), `api.py` (thin endpoints), `schemas.py`
 (request/response shapes), `admin.py`, `tests.py`.
@@ -85,7 +87,7 @@ sequenceDiagram
     D-->>S: score, per-skill change, next lesson
 ```
 
-### AI tutor (planned)
+### AI tutor
 
 ```mermaid
 sequenceDiagram
