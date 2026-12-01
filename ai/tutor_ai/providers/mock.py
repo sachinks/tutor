@@ -4,9 +4,11 @@ Embeddings are *hashed bag-of-words* vectors: each word is hashed to a position 
 result is normalised to unit length. Texts that share words therefore get similar vectors, so retrieval, off-topic
 detection and citations behave realistically without a model. The same text always gives the same vector.
 
-Chat is rule-based: it finds the passage sentence that shares the most words with the student's message and, by mode,
-quotes it (explain), asks about it (guide) or only points to it (hint), citing the passage label. Replies are clearly
-marked as demo replies.
+Chat is rule-based: it finds the passage sentence that best answers the student's message and, by mode, explains it
+(that sentence plus the next one from the same passage), asks about it (guide) or only points to it (hint), citing the
+passage label. Matching ignores simple plurals ("datasets" = "dataset"), and for "what is X" questions a sentence that
+defines X ("… is called a dataset", "A dataset is …") wins over one that merely mentions it. Replies are clearly marked
+as demo replies and only ever quote the lesson.
 """
 
 import hashlib
@@ -32,6 +34,54 @@ def tokens(text: str) -> list[str]:
     return [w for w in (m.group(0).lower() for m in _WORD.finditer(text)) if w not in STOPWORDS and len(w) > 1]
 
 
+def _stem(word: str) -> str:
+    """Crude singular form, only for matching: datasets → dataset, classes → class, leaves → leave."""
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 4 and word.endswith(("ses", "xes", "ches", "shes")):
+        return word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        return word[:-1]
+    return word
+
+
+def _match_words(text: str) -> set[str]:
+    return {_stem(w) for w in tokens(text)}
+
+
+_DEFINITION_QUESTION = re.compile(
+    r"^\s*(?:what\s+(?:is|are)\s+(?:a|an|the)?\s*|define\s+|meaning\s+of\s+|what\s+does\s+)(?P<term>[\w\s-]+?)"
+    r"(?:\s+mean)?\s*\??\s*$",
+    re.IGNORECASE,
+)
+
+
+def _defined_term(question: str) -> str | None:
+    """'What is a dataset?' → 'dataset'; None when the question isn't asking for a definition."""
+    match = _DEFINITION_QUESTION.match(question)
+    return match.group("term").strip().lower() if match else None
+
+
+def _defines(sentence: str, term: str) -> bool:
+    plain = re.sub(r"[*_`]", "", sentence).lower()
+    t = re.escape(term)
+    forms = rf"{t}|{t}s|{t}es"
+    patterns = (
+        rf"\b(?:called|known as|named)\s+(?:a|an|the)?\s*(?:{forms})\b",
+        rf"^(?:a|an|the)?\s*(?:{forms})\s+(?:is|are|means|refers to)\b",
+        rf"\b(?:{forms})\s+(?:is|are)\s+(?:a|an|the)\b",
+    )
+    return any(re.search(pattern, plain) for pattern in patterns)
+
+
+def _score(question: str, sentence: str) -> int:
+    score = len(_match_words(question) & _match_words(sentence))
+    term = _defined_term(question)
+    if score and term and _defines(sentence, term):
+        score += 3  # a definition answers "what is X" better than a sentence that only mentions X
+    return score
+
+
 def hashed_embedding(text: str, dimensions: int) -> list[float]:
     vector = [0.0] * dimensions
     for word in tokens(text):
@@ -46,27 +96,38 @@ def hashed_embedding(text: str, dimensions: int) -> list[float]:
     return [v / norm for v in vector]
 
 
+def _sentences(text: str) -> list[str]:
+    return [s.strip() for s in _SENTENCE.split(text) if s.strip()]
+
+
 def best_sentence(question: str, context: str) -> str | None:
-    wanted = set(tokens(question))
     best, best_score = None, 0
-    for sentence in (s.strip() for s in _SENTENCE.split(context) if s.strip()):
-        score = len(wanted & set(tokens(sentence)))
+    for sentence in _sentences(context):
+        score = _score(question, sentence)
         if score > best_score:
             best, best_score = sentence, score
     return best
 
 
-def _best_passage_sentence(question: str, system: str) -> tuple[str | None, str | None]:
+def _best_passage_sentence(question: str, system: str) -> tuple[str | None, str | None, str | None]:
+    """(label, best sentence, the sentence after it in the same passage) for the best-scoring passage sentence."""
     blocks: list[tuple[str | None, str]] = list(_PASSAGE_BLOCK.findall(system)) or [(None, system)]
-    wanted = set(tokens(question))
-    best: tuple[str | None, str | None] = (None, None)
+    best: tuple[str | None, str | None, str | None] = (None, None, None)
     best_score = 0
     for label, text in blocks:
-        sentence = best_sentence(question, text)
-        score = len(wanted & set(tokens(sentence))) if sentence else 0
-        if score > best_score:
-            best, best_score = (label, sentence), score
+        sentences = _sentences(text)
+        for i, sentence in enumerate(sentences):
+            score = _score(question, sentence)
+            if score > best_score:
+                following = sentences[i + 1] if i + 1 < len(sentences) else None
+                if i > 0 and _REFERS_BACK.match(re.sub(r"[*_`]", "", sentence)):
+                    # "A table of such records …" only makes sense after the sentence it refers to
+                    sentence, following = f"{sentences[i - 1]} {sentence}", None
+                best, best_score = (label, sentence, following), score
     return best
+
+
+_REFERS_BACK = re.compile(r"^(?:\S+\s+){0,4}(?:such|this|these|those|it|they)\b", re.IGNORECASE)
 
 
 def _mode(system: str) -> str:
@@ -84,13 +145,15 @@ OVERVIEW_WORDS = frozenset(
 )
 
 
-def _opening_sentence(system: str) -> tuple[str | None, str | None]:
+def _opening_sentence(system: str) -> tuple[str | None, str | None, str | None]:
     blocks: list[tuple[str | None, str]] = list(_PASSAGE_BLOCK.findall(system))
     if not blocks:
-        return None, None
+        return None, None, None
     label, text = blocks[0]
-    sentence = next((s.strip() for s in _SENTENCE.split(text) if s.strip()), None)
-    return label, sentence
+    sentences = _sentences(text)
+    if not sentences:
+        return label, None, None
+    return label, sentences[0], sentences[1] if len(sentences) > 1 else None
 
 
 class MockProvider:
@@ -104,10 +167,11 @@ class MockProvider:
     async def chat(self, messages: list[Message], *, max_tokens: int, temperature: float) -> AsyncIterator[str]:
         question = next((m.content for m in reversed(messages) if m.role == "user"), "")
         system = "\n".join(m.content for m in messages if m.role == "system")
-        label, found = _best_passage_sentence(question, system)
         asked = set(tokens(question))
-        if not found and asked and asked <= OVERVIEW_WORDS:
-            label, found = _opening_sentence(system)
+        if asked and asked <= OVERVIEW_WORDS:  # "what is this lesson about?": the lesson's opening, not a word match
+            label, found, following = _opening_sentence(system)
+        else:
+            label, found, following = _best_passage_sentence(question, system)
         cite = f" [{label}]" if label else ""
         mode = _mode(system)
         if not found:
@@ -122,7 +186,8 @@ class MockProvider:
                 "What does it tell you about your question?"
             )
         else:
-            reply = f'{DEMO_PREFIX}The lesson says: "{found}"{cite} What do you think that means for your question?'
+            more = f" {following}" if following else ""
+            reply = f"{DEMO_PREFIX}{found}{more}{cite} Would you like an example?"
         words = reply.split(" ")
         for i, word in enumerate(words[: max(max_tokens, 1)]):
             yield word if i == 0 else " " + word

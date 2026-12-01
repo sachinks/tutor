@@ -104,7 +104,7 @@ def test_overview_questions_get_the_opening_passage():
                 )
             )
         )
-        assert '"SI units are the standard units of measurement." [P1]' in reply, question
+        assert "SI units are the standard units of measurement. The metre measures length. [P1]" in reply, question
     off_topic = run(
         collect(
             MockProvider().chat(
@@ -125,3 +125,48 @@ def test_overview_questions_get_the_opening_passage():
         )
     )
     assert "isn't covered in this lesson" in no_passages
+
+
+def ask(system, question, mode=""):
+    messages = [Message("system", system + mode), Message("user", question)]
+    return run(collect(MockProvider().chat(messages, max_tokens=200, temperature=0.2)))
+
+
+FRUITS = (
+    "Rules.\n\n[P1] Data\nEvery time you record a score you create **data**. "
+    "A table of such records is called a **dataset**. Each row is one example.\n\n"
+    "[P4] Features and labels\nIn a dataset about fruits, *colour* and *weight* are **features**. "
+    "The **label** is the answer we want to predict."
+)
+
+
+def test_a_definition_beats_a_sentence_that_only_mentions_the_word():
+    reply = ask(FRUITS, "What is a dataset?")
+    assert "is called a **dataset**" in reply and "[P1]" in reply
+    assert "fruits" not in reply
+
+
+def test_a_sentence_that_refers_back_comes_with_the_one_before_it():
+    reply = ask(FRUITS, "What is a dataset?")
+    assert "Every time you record a score you create **data**. A table of such records" in reply
+
+
+def test_plurals_match_singulars():
+    assert "is called a **dataset**" in ask(FRUITS, "define datasets")
+
+
+def test_explain_mode_adds_the_next_sentence_and_offers_an_example():
+    reply = ask(FRUITS, "What are features?")
+    assert reply.startswith(DEMO_PREFIX)
+    assert "are **features**. The **label** is the answer we want to predict. [P4]" in reply
+    assert reply.endswith("Would you like an example?")
+
+
+def test_overview_question_uses_the_opening_even_when_a_word_matches_later():
+    # "about" also appears in P4 ("a dataset about fruits"); an overview question still starts at the beginning.
+    assert "[P1]" in ask(FRUITS, "What is this lesson about?")
+
+
+def test_guide_and_hint_modes_are_unchanged():
+    assert 'Read this line from the lesson: "' in ask(FRUITS, "What is a dataset?", "\nMode: guide.")
+    assert ask(FRUITS, "What is a dataset?", "\nMode: hint.").startswith(DEMO_PREFIX + "Hint:")

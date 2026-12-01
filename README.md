@@ -9,7 +9,7 @@ and everything they do builds one evidence-based **learner record** (mastery per
 |---|---|---|
 | `backend/` | Django platform: accounts, consent, catalogue, content, assessment, learning, AI tutor relay, commerce, operations. REST API at `/api/v1`, admin back office. Runs under ASGI | In progress |
 | `backend/apps/demo/` | Demo world: course content (JSON), demo people, learning history (`seed_demo`) | Active |
-| `backend/qa/` | Smoke test (local and hosted) and the test-suite workbook builder | Active |
+| `backend/qa/`, `ai/qa/` | Smoke test (local and hosted), tutor end-to-end check, Redis and Gemini checks, test-suite workbook builder | Active |
 | `ai/` | FastAPI AI service: lesson index (pgvector), tutor turns with safety, model providers (mock / Ollama / Gemini) behind an LLM gateway with retries and fallback. Called only by Django. See [`ai/README.md`](ai/README.md) | In progress |
 | `web/` | Next.js web app (student journey first, decision D42) | Next milestone |
 | `docs/` | Product, architecture, engineering, decisions and testing docs (incl. the test-suite workbook) | Living documents |
@@ -65,6 +65,11 @@ Render, given to testers privately.
 | Local end-to-end journey (server running) | `python qa/smoke_test.py` | After `runserver`, before manual testing |
 | Hosted checks (read-only) | `python qa/smoke_test.py --hosted --base https://tutor-platform-ovlg.onrender.com` | After every deploy |
 | Rebuild the test-suite workbook | `python qa/build_test_suite.py` | After changing test cases or tests |
+| Tutor end to end (TC-AIT-01) | `python qa/tutor_live_check.py http://127.0.0.1:8000` (no URL = hosted demo) | After AI or tutor changes |
+| Redis code paths | `REDIS_URL=redis://localhost:6379/15 DJANGO_SETTINGS_MODULE=config.settings.dev python qa/redis_check.py` | After cache/throttle changes or a redis upgrade |
+| Gemini through our code (dev only) | from `ai/`: `python qa/gemini_check.py` | After a google-genai upgrade |
+
+Full baseline list and the last recorded run: [test plan → Baselines](docs/testing/test-plan.md#baselines).
 
 Manual testing: start with the [tester guide](docs/testing/tester-guide.md). All manual cases, automated tests,
 traceability and a bug log are in the workbook [`docs/testing/TUTOR-test-suite.xlsx`](docs/testing/TUTOR-test-suite.xlsx),
