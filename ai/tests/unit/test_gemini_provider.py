@@ -17,6 +17,7 @@ def ollama():
     provider.dimensions = 768
     provider.embed = AsyncMock(return_value=[[0.1] * 768])
     provider.health = AsyncMock(return_value=True)
+    provider.embedding_health = AsyncMock(return_value=True)
     provider.aclose = AsyncMock()
     return provider
 
@@ -66,11 +67,44 @@ async def test_embeddings_delegate_to_ollama(gemini, ollama):
 
 @pytest.mark.anyio
 async def test_health_checks_ollama_first(gemini, ollama):
-    ollama.health.return_value = False
+    ollama.embedding_health.return_value = False
+    gemini._client.aio.models.get = AsyncMock()
 
     result = await gemini.health()
 
     assert result is False
+    gemini._client.aio.models.get.assert_not_awaited()
+
+
+@pytest.mark.anyio
+async def test_health_never_generates_text_and_is_cached(gemini):
+    gemini._client.aio.models.get = AsyncMock(return_value=MagicMock())
+    gemini._client.aio.models.generate_content = AsyncMock()
+
+    assert await gemini.health() is True
+    assert await gemini.health() is True  # within the cache window: no second call to Gemini
+
+    gemini._client.aio.models.get.assert_awaited_once_with(model="test-model")
+    gemini._client.aio.models.generate_content.assert_not_awaited()
+
+
+@pytest.mark.anyio
+async def test_health_rechecks_after_the_cache_window(gemini, monkeypatch):
+    gemini._client.aio.models.get = AsyncMock(return_value=MagicMock())
+    clock = iter([1000.0, 1000.0 + 301])
+    monkeypatch.setattr("tutor_ai.providers.gemini._now", lambda: next(clock))
+
+    await gemini.health()
+    await gemini.health()
+
+    assert gemini._client.aio.models.get.await_count == 2
+
+
+@pytest.mark.anyio
+async def test_health_is_false_when_gemini_rejects_the_key(gemini):
+    gemini._client.aio.models.get = AsyncMock(side_effect=RuntimeError("401"))
+
+    assert await gemini.health() is False
 
 
 @pytest.mark.anyio
