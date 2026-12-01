@@ -1,34 +1,34 @@
-# Weekly update PRs for Python dependencies and GitHub Actions (quality backlog Q8).
-# Each PR runs CI; merge only when it is green.
+# Monthly dependency updates (quality backlog Q8). Security fixes are NOT on this schedule: GitHub opens them as soon as
+# a fix exists. Minor and patch updates arrive as ONE PR per folder; a major version always gets its own PR, because it
+# can change behaviour that tests don't cover (read its release notes before merging).
+# Each PR runs CI; merge only when it is green. Monthly routine: merge the ai and backend PRs, then run both dev.sh.
 version: 2
 updates:
   - package-ecosystem: pip
     directory: /backend
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       timezone: Asia/Kolkata
     open-pull-requests-limit: 5
     groups:
-      django-stack:
-        patterns: ["django", "django-*", "psycopg*", "dj-database-url", "whitenoise", "gunicorn", "httpx"]
-      dev-tools:
-        patterns: ["ruff", "coverage", "pip-audit", "requests"]
+      backend-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: pip
     directory: /ai
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       timezone: Asia/Kolkata
     open-pull-requests-limit: 5
     groups:
-      ai-stack:
-        patterns: ["fastapi", "uvicorn*", "pydantic*", "httpx", "sqlalchemy", "psycopg*", "alembic", "pgvector"]
-      ai-dev-tools:
-        patterns: ["ruff", "coverage", "pip-audit", "pytest", "mypy"]
+      ai-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       timezone: Asia/Kolkata
+    groups:
+      actions:
+        patterns: ["*"]
