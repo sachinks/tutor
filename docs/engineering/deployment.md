@@ -108,6 +108,13 @@ Rotating the token: set `TUTOR_AI_SERVICE_TOKEN_PREVIOUS` on `tutor-ai` to the o
 
 ### Gemini on the hosted demo (D47)
 
+The AI service runs as **`tutor-ai-us` in Render's Oregon region**: Google's Gemini API refuses requests from Render
+Singapore as an unsupported location (`400 FAILED_PRECONDITION`, seen 2026-12-02; the same key works from a home
+connection and from Oregon). The database stays in Singapore, so each tutor turn pays a few transatlantic round trips.
+`/health` shows `primary_ok` (Gemini) and `fallback_ok` (mock); when a Gemini call fails, the log shows Google's code and
+status. The earlier Singapore service `tutor-ai` was removed (delete it in the dashboard; the Blueprint no longer
+defines it).
+
 The Blueprint runs `tutor-ai` as `gateway`: Gemini answers and embeds, the mock answers chat if Gemini fails (it never
 supplies embeddings). Order matters, because the service refuses to start without the key:
 

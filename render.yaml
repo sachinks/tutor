@@ -50,7 +50,7 @@ services:
       - key: DJANGO_SUPERUSER_PASSWORD
         sync: false  # strong password; lives only in Render. Change it in /admin after first login
       - key: TUTOR_AI_URL
-        sync: false  # https://<tutor-ai service>.onrender.com ; empty = no tutor (503 feature_unavailable)
+        sync: false  # https://tutor-ai-us.onrender.com (hosted demo); empty = no tutor (503 feature_unavailable)
       - key: TUTOR_AI_SERVICE_TOKEN
         sync: false  # same value as on tutor-ai
 
@@ -58,46 +58,13 @@ services:
   # Free instances can't receive private-network traffic, so on the hosted demo Django calls this service's public
   # https URL; every /v1 call needs the service token, /health reveals only up/down, and the API docs are off
   # (TUTOR_ENV=hosted). Production moves to a paid instance on the private network.
-  - type: web
-    name: tutor-ai
-    runtime: python
-    plan: free
-    region: singapore
-    branch: main
-    autoDeployTrigger: checksPass
-    rootDir: ai
-    healthCheckPath: /health
-    buildCommand: pip install --upgrade pip && pip install -r requirements.txt && alembic upgrade head
-    startCommand: uvicorn tutor_ai.main:create_app --factory --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'
-    envVars:
-      - key: PYTHON_VERSION
-        value: "3.12.3"
-      - key: TUTOR_ENV
-        value: hosted  # refuses Ollama, hides the API docs
-      - key: TUTOR_AI_PROVIDER
-        value: gateway  # D47: Gemini answers the demo (demo data, adult testers); the mock answers if Gemini fails
-      - key: TUTOR_GATEWAY_PRIMARY
-        value: gemini  # chat and lesson embeddings (gemini-embedding-001@768); refused in production (D44)
-      - key: TUTOR_GATEWAY_FALLBACK
-        value: mock  # chat only: embeddings never fall back to another model's vectors
-      - key: TUTOR_GEMINI_API_KEY
-        sync: false  # Sachin's free Google AI Studio key (project "tutor-dev"); set BEFORE deploying this file
-      - key: TUTOR_TRUSTED_PROXIES
-        value: "1"
-      - key: AI_DATABASE_URL
-        sync: false  # Neon direct connection string of the tutor_ai role (schema ai only, M7)
-      - key: TUTOR_AI_SERVICE_TOKEN
-        sync: false  # same value as on tutor-platform; at least 32 random characters
-
-  # ── AI service, US region (trial, D47) ─────────────────────────
-  # Same service as tutor-ai, in Oregon: Google's Gemini API rejected requests from Render Singapore as an unsupported
-  # location. If Gemini works from here, tutor-platform's TUTOR_AI_URL moves to this service and tutor-ai is removed;
-  # if not, this service is removed and the demo returns to the mock. Its database stays in Singapore (slower turns).
+  # In Oregon, not Singapore: Google's Gemini API rejects requests from Render Singapore as an unsupported location
+  # (400 FAILED_PRECONDITION, 2026-12-02); from Oregon it works. The database stays in Singapore (slower turns).
   - type: web
     name: tutor-ai-us
     runtime: python
     plan: free
-    region: oregon  # Gemini refuses Render Singapore's IPs (400 FAILED_PRECONDITION, 2026-12-02); trying US
+    region: oregon  # Gemini refuses Render Singapore's IPs; see the note above
     branch: main
     autoDeployTrigger: checksPass
     rootDir: ai
