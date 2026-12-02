@@ -39,6 +39,7 @@ def make_settings(**overrides: Any) -> Settings:
         "TUTOR_AI_PROVIDER": "mock",
     }
     values.update(overrides)
+    values = {key: value for key, value in values.items() if value is not None}  # None = leave the setting unset
     return Settings(_env_file=None, **values)
 
 

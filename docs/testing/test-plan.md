@@ -62,7 +62,7 @@ each milestone release.
 | Lesson index in step | `python manage.py sync_ai_index` | 21 published, 21 indexed |
 | Hosting rehearsal | `./ai/rehearse_hosted.sh` | PASS |
 | Redis code paths (optional Redis) | `REDIS_URL=redis://localhost:6379/15 DJANGO_SETTINGS_MODULE=config.settings.dev python qa/redis_check.py` | PASS (Redis 8 client, server 7) |
-| Gemini through our code (dev only, D44) | `cd ai && python qa/gemini_check.py` | PASS (google-genai 3.6.1) |
+| Gemini through our code (D47) | `cd ai && python qa/gemini_check.py` | PASS (google-genai 3.6.1) |
 | Admin spot check | Tutor conversations, student profiles, index requests, attempts | As expected |
 
 **Baseline 2026-12-01** (tag `v0.5.0`): all of the above green. Known open items: Q21 load test, Q22 flaky tutor

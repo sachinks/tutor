@@ -106,29 +106,36 @@ chat or files.
 Rotating the token: set `TUTOR_AI_SERVICE_TOKEN_PREVIOUS` on `tutor-ai` to the old value and a new
 `TUTOR_AI_SERVICE_TOKEN` on both services; remove `…_PREVIOUS` after both have redeployed.
 
-### Gemini on the hosted demo (D47)
+### Choosing the AI setup on Render (D48)
 
-The AI service runs as **`tutor-ai-us` in Render's Oregon region**: Google's Gemini API refuses requests from Render
-Singapore as an unsupported location (`400 FAILED_PRECONDITION`, seen 2026-12-02; the same key works from a home
-connection and from Oregon). The database stays in Singapore, so each tutor turn pays a few transatlantic round trips.
-`/health` shows `primary_ok` (Gemini) and `fallback_ok` (mock); when a Gemini call fails, the log shows Google's code and
-status. The earlier Singapore service `tutor-ai` was removed (delete it in the dashboard; the Blueprint no longer
-defines it).
+`render.yaml` names no AI provider. `tutor-ai-us` reads `TUTOR_AI_PROFILE` (`mock` or `gemini`; Ollama is refused on a
+hosted service), which Render asks for once when the Blueprint is first created and which is changed afterwards in the
+dashboard (`tutor-ai-us` → Environment). Render ignores `sync: false` keys on later Blueprint syncs and keeps
+environment variables the Blueprint doesn't list, so dashboard values survive every deploy. Variables set explicitly
+(`TUTOR_AI_PROVIDER`, `TUTOR_GATEWAY_*`) override the profile.
 
-The Blueprint runs `tutor-ai` as `gateway`: Gemini answers and embeds, the mock answers chat if Gemini fails (it never
-supplies embeddings). Order matters, because the service refuses to start without the key:
+To change the setup (for example `mock` → `gemini`):
 
-1. **Before merging** the change to `render.yaml`: `tutor-ai` → Environment → add `TUTOR_GEMINI_API_KEY` (the free AI
-   Studio key; never in git or chat). If the Blueprint asks for it on sync, enter it there.
-2. Merge. `tutor-ai` redeploys; `/health` answers `"provider": "gateway"`. If the key is missing the new version fails
-   its health check and Render keeps the previous one running.
-3. **Redeploy `tutor-platform`** once `tutor-ai` is live: its build wakes the AI service, then runs
-   `sync_ai_index --all`, which re-embeds every lesson with Gemini because the embedding model changed (deploy log:
-   `Sent: … done`). Until then the hosted tutor answers `lesson_not_ready` or treats questions as off-topic (backlog
-   Q9). `--all` matters: without it, lessons whose first attempt failed while `tutor-ai` was itself redeploying wait
-   for their retry time, which a free-plan service only reaches at the next deploy (seen 2026-12-02).
+1. `tutor-ai-us` → Environment: set `TUTOR_AI_PROFILE`, and for `gemini` your own `TUTOR_GEMINI_API_KEY` (never in git
+   or chat). Save; the service redeploys. If the key is missing the new version fails its health check and Render keeps
+   the previous one running.
+2. Check `https://tutor-ai-us.onrender.com/health`: `"provider": "gateway"` for `gemini`, `"mock"` for `mock`.
+3. **Redeploy `tutor-platform`**: its build wakes the AI service, then runs `sync_ai_index --all`, which re-embeds every
+   lesson because the embedding model changed (deploy log: `Sent: … done`). Until then the hosted tutor answers
+   `lesson_not_ready` or treats questions as off-topic (backlog Q9). `--all` matters: without it, lessons whose first
+   attempt failed while the AI service was redeploying wait for their retry time, which a free-plan service only
+   reaches at the next deploy (seen 2026-12-02).
 4. Check: `python qa/tutor_live_check.py` (hosted password) and read the reply: a real answer, not "(Demo tutor)".
 
+**The team's hosted demo uses `gemini`** (Gemini answers and embeds; the mock answers chat if Gemini fails and never
+supplies embeddings), with made-up demo data and adult testers only (D47). It runs in **Render's Oregon region**: the
+Gemini API refuses requests from Render Singapore as an unsupported location (`400 FAILED_PRECONDITION`, seen
+2026-12-02). The database stays in Singapore, so each tutor turn pays a few transatlantic round trips. `/health` shows
+`primary_ok` (Gemini) and `fallback_ok` (mock); when a Gemini call fails, the log shows Google's code and status.
 Free-tier limits apply (requests per minute and per day); when they run out the gateway answers with the mock for chat,
-and lesson re-indexing waits for the next deploy. The hosted demo is for adult testers with demo data only (D47); real
-students need the production AI provider (D44).
+and lesson re-indexing waits for the next deploy.
+
+**Production** (`TUTOR_ENV=production`, real students) is the operator's responsibility: the AI service refuses the mock
+(also as gateway fallback) and a laptop's Ollama, and logs a reminder to check that the provider's terms and plan
+allow users under 18; the Django admin home shows the same reminder on every deployed instance. `seed_demo` refuses
+the public `.env.example` demo password on any deployed instance.

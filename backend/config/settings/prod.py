@@ -4,6 +4,7 @@ from .base import *  # noqa: F401,F403
 from .base import env, env_bool
 
 DEBUG = False
+TUTOR_DEPLOYED = True  # see base.py
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")  # Render terminates HTTPS
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", True)

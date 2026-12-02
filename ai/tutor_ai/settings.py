@@ -13,6 +13,28 @@ AI_DIR = Path(__file__).resolve().parent.parent  # tutor/ai
 REPO_ENV = AI_DIR.parent / ".env"  # tutor/.env, shared with Django locally
 
 ProviderName = Literal["mock", "ollama", "gemini", "gateway", "hosted"]
+ProfileName = Literal["mock", "ollama", "gemini"]
+
+# D48: one setting picks a whole AI setup. Each profile fills in these settings unless they are set explicitly
+# (an explicit TUTOR_AI_PROVIDER, TUTOR_GATEWAY_* or TUTOR_GEMINI_EMBEDDINGS always wins), so existing configurations
+# keep working unchanged.
+PROFILES: dict[str, dict[str, str]] = {
+    "mock": {"provider": "mock"},
+    "ollama": {"provider": "ollama"},
+    # Gemini answers and embeds; the mock answers chat if Gemini fails (it never supplies embeddings).
+    "gemini": {
+        "provider": "gateway",
+        "gateway_primary": "gemini",
+        "gateway_fallback": "mock",
+        "gemini_embeddings": "gemini",
+    },
+}
+
+# D48: shown to the operator when a provider is used in production. Neutral on purpose: TUTOR doesn't interpret any
+# provider's terms; the operator checks them for their own users (TUTOR's students are under 18).
+PROVIDER_TERMS: dict[str, str] = {
+    "gemini": "https://ai.google.dev/gemini-api/terms",
+}
 
 
 class Settings(BaseSettings):
@@ -23,6 +45,7 @@ class Settings(BaseSettings):
     service_token: SecretStr = Field(alias="TUTOR_AI_SERVICE_TOKEN")
     previous_service_token: SecretStr | None = Field(None, alias="TUTOR_AI_SERVICE_TOKEN_PREVIOUS")
 
+    profile: ProfileName | None = Field(None, alias="TUTOR_AI_PROFILE")
     provider: ProviderName = Field("mock", alias="TUTOR_AI_PROVIDER")
     embedding_dimensions: int = Field(768, alias="TUTOR_AI_EMBEDDING_DIMENSIONS", ge=64, le=4096)
 
@@ -111,21 +134,46 @@ class Settings(BaseSettings):
         return {self.gateway_primary} | ({self.gateway_fallback} - {"none"})
 
     @model_validator(mode="after")
+    def _apply_profile(self) -> "Settings":
+        """Fill in the chosen profile's settings, except those set explicitly (D48)."""
+        if self.profile is not None:
+            for field, value in PROFILES[self.profile].items():
+                if field not in self.model_fields_set:
+                    setattr(self, field, value)
+        return self
+
+    @model_validator(mode="after")
     def _production_rules(self) -> "Settings":
         used = self.providers_in_use
         if self.environment in ("hosted", "production") and (
             "ollama" in used or ("gemini" in used and self.gemini_embeddings == "ollama")
         ):
-            raise ValueError("a hosted service can't use a laptop's Ollama; use mock (demo) or hosted (production)")
-        if self.environment == "production" and "gemini" in used:
-            # D44: Google's Gemini API terms forbid apps directed at or likely used by under-18s, and the free tier
-            # may use content to improve Google's products. Gemini is for development and demo with demo data only.
-            raise ValueError("Gemini can't answer real students (Google's terms exclude under-18 apps); see D44")
+            raise ValueError("a hosted service can't use a laptop's Ollama; choose another TUTOR_AI_PROFILE / provider")
         if "gemini" in used and self.gemini_api_key is None:
             raise ValueError("TUTOR_GEMINI_API_KEY is required when Gemini is selected")
+        if self.environment == "production" and self.provider == "gateway" and self.gateway_fallback == "mock":
+            raise ValueError(
+                "production must not fall back to the mock: set TUTOR_GATEWAY_FALLBACK to a real provider or none"
+            )
         if self.environment == "production" and "mock" in used:
-            raise ValueError("production must not answer students with the mock provider")
+            # D48: the operator chooses the production AI provider; the default (mock) can never answer students.
+            raise ValueError(
+                "production needs a real AI provider chosen by the operator (TUTOR_AI_PROFILE or TUTOR_AI_PROVIDER "
+                "and its settings); the mock can't answer students; see D48"
+            )
         return self
+
+    @property
+    def provider_terms_notes(self) -> list[str]:
+        """Operator reminders for production (D48): one per real provider in use, with where to read its terms."""
+        notes = []
+        for name in sorted(self.providers_in_use - {"mock"}):
+            link = PROVIDER_TERMS.get(name, "the provider's own terms")
+            notes.append(
+                f"AI provider '{name}': before serving real students, check that its terms and your plan allow "
+                f"users under 18 ({link})."
+            )
+        return notes
 
     @property
     def accepted_tokens(self) -> list[str]:
