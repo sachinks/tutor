@@ -130,5 +130,5 @@ supplies embeddings). Order matters, because the service refuses to start withou
 4. Check: `python qa/tutor_live_check.py` (hosted password) and read the reply: a real answer, not "(Demo tutor)".
 
 Free-tier limits apply (requests per minute and per day); when they run out the gateway answers with the mock for chat,
-and lesson re-indexing waits for the next deploy. The terms risk accepted in D47 is reviewed before any under-18 uses
-the hosted demo.
+and lesson re-indexing waits for the next deploy. The hosted demo is for adult testers with demo data only (D47); real
+students need the production AI provider (D44).
