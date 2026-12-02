@@ -58,15 +58,14 @@ Render, given to testers privately.
 
 ## AI providers and real student data
 
-TUTOR is built for school students, who are under 18. Which AI provider may answer them matters:
+TUTOR is built for school students, who are under 18. Development and production use different AI providers:
 
-- **Development and the hosted demo** may use Google Gemini (directly or through the LLM gateway), with **made-up demo
-  data and adult testers only**. No real student data is used there or sent to any AI model. The hosted demo's AI
-  service runs in Render's Oregon region because Gemini rejects requests from Render Singapore.
-- **Real students (production)** must use an AI provider whose terms allow products used by under-18s, with the
-  safeguards those terms require, under a paid agreement. Gemini's API terms don't allow apps directed at under-18s,
-  so the AI service **refuses to start with Gemini when `TUTOR_ENV=production`** (it also refuses the mock and a
-  laptop's Ollama there). The production provider is chosen before launch.
+- **Development and the hosted demo** use Google Gemini (directly or through the LLM gateway), with **made-up demo data
+  and adult testers only**. No real student data is used there or sent to any AI model. The hosted demo's AI service
+  runs on Render in the Oregon region (Gemini rejects requests from Render Singapore).
+- **Real students (production)** are served by a separate production AI provider, chosen before launch, with the
+  safeguards required for products used by minors, under a paid agreement. The AI service **refuses to start with
+  Gemini when `TUTOR_ENV=production`** (it also refuses the mock and a laptop's Ollama there).
 - The AI service never receives names, contacts or payment details: students are a pseudonymous reference, and personal
   details typed into the tutor are removed before any model sees them.
 

@@ -118,9 +118,9 @@ class Settings(BaseSettings):
         ):
             raise ValueError("a hosted service can't use a laptop's Ollama; use mock (demo) or hosted (production)")
         if self.environment == "production" and "gemini" in used:
-            # D44: Google's Gemini API terms forbid apps directed at or likely used by under-18s, and the free tier
-            # may use content to improve Google's products. Gemini is for development and demo with demo data only.
-            raise ValueError("Gemini can't answer real students (Google's terms exclude under-18 apps); see D44")
+            # D44: Gemini is for development and the demo with demo data only; real students are served by the
+            # production provider chosen before launch.
+            raise ValueError("Gemini is for development and the demo only, not production; see D44")
         if "gemini" in used and self.gemini_api_key is None:
             raise ValueError("TUTOR_GEMINI_API_KEY is required when Gemini is selected")
         if self.environment == "production" and "mock" in used:
