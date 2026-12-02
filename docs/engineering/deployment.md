@@ -115,9 +115,11 @@ supplies embeddings). Order matters, because the service refuses to start withou
    Studio key; never in git or chat). If the Blueprint asks for it on sync, enter it there.
 2. Merge. `tutor-ai` redeploys; `/health` answers `"provider": "gateway"`. If the key is missing the new version fails
    its health check and Render keeps the previous one running.
-3. **Redeploy `tutor-platform`** once `tutor-ai` is live: its build runs `sync_ai_index`, which re-embeds every lesson
-   with Gemini because the embedding model changed (deploy log: `Sent: … done`). Until then the hosted tutor treats
-   every question as off-topic (backlog Q9).
+3. **Redeploy `tutor-platform`** once `tutor-ai` is live: its build wakes the AI service, then runs
+   `sync_ai_index --all`, which re-embeds every lesson with Gemini because the embedding model changed (deploy log:
+   `Sent: … done`). Until then the hosted tutor answers `lesson_not_ready` or treats questions as off-topic (backlog
+   Q9). `--all` matters: without it, lessons whose first attempt failed while `tutor-ai` was itself redeploying wait
+   for their retry time, which a free-plan service only reaches at the next deploy (seen 2026-12-02).
 4. Check: `python qa/tutor_live_check.py` (hosted password) and read the reply: a real answer, not "(Demo tutor)".
 
 Free-tier limits apply (requests per minute and per day); when they run out the gateway answers with the mock for chat,
