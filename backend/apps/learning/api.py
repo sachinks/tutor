@@ -50,6 +50,9 @@ def open_lesson(request, lesson_id: UUID):
         "sections": version.sections,
         "skills": [{"code": s.code, "name": s.name} for s in skills],
         "has_quiz": has_quiz,
+        "quiz_in_progress": Attempt.objects.filter(
+            student=request.user, lesson=lesson, kind=Attempt.Kind.LESSON_QUIZ, submitted_at__isnull=True
+        ).exists(),
     }
 
 

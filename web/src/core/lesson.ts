@@ -25,7 +25,14 @@ export function useLesson(id: string, mode: LessonMode | null) {
     queryFn: async () => {
       if (mode === "full") return unwrap(await api.GET("/api/v1/lessons/{lesson_id}", { params: { path: { lesson_id: id } } }));
       const preview = unwrap(await api.GET("/api/v1/lessons/{lesson_id}/preview", { params: { path: { lesson_id: id } } }));
-      return { ...preview, course_title: "", module_title: "", skills: [], has_quiz: false } satisfies Lesson;
+      return {
+        ...preview,
+        course_title: "",
+        module_title: "",
+        skills: [],
+        has_quiz: false,
+        quiz_in_progress: false,
+      } satisfies Lesson;
     },
   });
 }
@@ -48,12 +55,17 @@ export function useFinishLesson(id: string) {
   });
 }
 
-/** Starts the lesson's quiz, or resumes the open attempt (the API returns the same attempt until it is submitted). */
+/** Starts the lesson's quiz, or resumes the open attempt (the API returns the same attempt until it is submitted).
+ * Starting is a POST with an effect, so it must run exactly once per visit to the quiz page: never refetched while
+ * the page is open (staleTime Infinity, no invalidation), dropped as soon as the page closes (gcTime 0) so the next
+ * visit asks the server again, and switched off by the caller once the quiz is submitted. Refetching after submit
+ * would silently start a new attempt, which keeps the tutor in hint-only mode (bug found in manual testing). */
 export function useQuiz(lessonId: string, enabled: boolean) {
   return useQuery({
     queryKey: ["quiz", lessonId],
     enabled,
     staleTime: Infinity,
+    gcTime: 0,
     queryFn: async () =>
       unwrap(await api.POST("/api/v1/lessons/{lesson_id}/quiz/start", { params: { path: { lesson_id: lessonId } } })),
   });
@@ -90,7 +102,7 @@ export function useSubmitQuiz(attemptId: string, lessonId: string) {
     mutationFn: async () =>
       unwrap(await api.POST("/api/v1/attempts/{attempt_id}/submit", { params: { path: { attempt_id: attemptId } } })),
     onSuccess: () => {
-      client.removeQueries({ queryKey: ["quiz", lessonId] }); // a retake must start a new attempt
+      void client.invalidateQueries({ queryKey: ["lesson", lessonId] }); // no longer "in progress"
       refresh();
     },
   });

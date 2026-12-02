@@ -170,3 +170,89 @@ def test_overview_question_uses_the_opening_even_when_a_word_matches_later():
 def test_guide_and_hint_modes_are_unchanged():
     assert 'Read this line from the lesson: "' in ask(FRUITS, "What is a dataset?", "\nMode: guide.")
     assert ask(FRUITS, "What is a dataset?", "\nMode: hint.").startswith(DEMO_PREFIX + "Hint:")
+
+
+def test_no_pause_between_words_by_default(monkeypatch):
+    sleeps = []
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+
+    monkeypatch.setattr("tutor_ai.providers.mock.asyncio.sleep", fake_sleep)
+    run(collect(MockProvider().chat([Message("user", "What is a dataset?")], max_tokens=50, temperature=0)))
+    assert sleeps == []
+
+
+def test_word_delay_pauses_between_words_only(monkeypatch):
+    sleeps = []
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+
+    monkeypatch.setattr("tutor_ai.providers.mock.asyncio.sleep", fake_sleep)
+    provider = MockProvider(word_delay_seconds=0.05)
+    parts = run(_parts(provider.chat([Message("user", "What is a dataset?")], max_tokens=50, temperature=0)))
+    assert len(parts) > 1
+    assert sleeps == [0.05] * (len(parts) - 1)  # none before the first word
+
+
+async def _parts(stream):
+    return [part async for part in stream]
+
+
+PASSAGES = (
+    "Rules for the tutor.\n\n"
+    "[P1] Data is recorded observations\nEvery time you write down a measurement you create data. "
+    "A table of such records is called a dataset.\n\n"
+    "[P2] Features and labels\nColour and weight are features. The fruit's name is the label.\n\n"
+    "[P3] Try it\nLook at a cricket scorecard. Which columns would be features?"
+)
+
+
+def test_yes_after_an_offer_gets_an_example():
+    messages = [
+        Message("system", PASSAGES),
+        Message("user", "What is a dataset?"),
+        Message(
+            "assistant", "(Demo tutor) A table of such records is called a dataset. [P1] Would you like an example?"
+        ),
+        Message("user", "yes"),
+    ]
+    reply = run(collect(MockProvider().chat(messages, max_tokens=200, temperature=0.2)))
+    assert "cricket scorecard" in reply
+    assert "[P3]" in reply
+    assert "isn't covered" not in reply
+
+
+def test_asking_for_an_example_works_without_an_offer():
+    messages = [Message("system", PASSAGES), Message("user", "give me an example")]
+    reply = run(collect(MockProvider().chat(messages, max_tokens=200, temperature=0.2)))
+    assert "cricket scorecard" in reply
+
+
+def test_a_sentence_with_such_as_is_the_fallback_example():
+    system = "[P1] Patterns\nThe model learns rules. It finds patterns, such as heavier yellow fruits are bananas."
+    reply = run(
+        collect(
+            MockProvider().chat(
+                [Message("system", system), Message("user", "example please")], max_tokens=200, temperature=0
+            )
+        )
+    )
+    assert "such as heavier yellow fruits" in reply
+
+
+def test_yes_without_an_offer_is_not_an_example_request():
+    messages = [
+        Message("system", PASSAGES),
+        Message("assistant", "(Demo tutor) That isn't covered in this lesson."),
+        Message("user", "yes"),
+    ]
+    reply = run(collect(MockProvider().chat(messages, max_tokens=200, temperature=0.2)))
+    assert "cricket" not in reply
+
+
+def test_singular_and_plural_embed_the_same():
+    # "What is a feature?" must find a passage about "features" (it was refused as off-topic before v2)
+    assert hashed_embedding("feature", 64) == hashed_embedding("features", 64)
+    assert MockProvider.embedding_model == "mock-hashed-bow-v2"

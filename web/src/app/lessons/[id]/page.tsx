@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
 import { LessonContent } from "@/components/lesson-content";
+import { TutorPanel } from "@/components/tutor-chat";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -70,9 +71,13 @@ export default function LessonPage() {
           </>
         ) : l.has_quiz ? (
           <>
-            <p className="text-sm text-muted">Check what you learnt. Taking the quiz also finishes this lesson.</p>
+            <p className="text-sm text-muted">
+              {l.quiz_in_progress
+                ? "You have started this lesson's quiz. Finish it to see your result."
+                : "Check what you learnt. Taking the quiz also finishes this lesson."}
+            </p>
             <Link href={`/lessons/${l.id}/quiz`} className={buttonClass("primary")}>
-              take the quiz →
+              {l.quiz_in_progress ? "continue the quiz →" : "take the quiz →"}
             </Link>
           </>
         ) : finish.data ? (
@@ -99,6 +104,10 @@ export default function LessonPage() {
           </>
         )}
       </Card>
+
+      {mode === "full" ? (
+        <TutorPanel lessonId={l.id} courseSlug={l.course_slug} quizOpen={l.quiz_in_progress} />
+      ) : null}
     </article>
   );
 }

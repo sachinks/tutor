@@ -15,7 +15,7 @@ from apps.core.http import AsyncStreamingHttpResponse
 from apps.core.throttling import tutor_throttle
 
 from . import services
-from .schemas import ConversationDetailOut, ConversationOut, MessageIn, StartIn
+from .schemas import ConversationDetailOut, ConversationOut, MessageIn, StartIn, UsageOut
 
 tutor_router = Router(tags=["tutor"], auth=django_auth)
 
@@ -55,6 +55,13 @@ def conversations(request, lesson_id: UUID | None = None):
     return services.list_conversations(request.user, lesson_id)
 
 
+@tutor_router.get("/usage", response=UsageOut)
+def usage(request):
+    """Today's tutor messages (IST day): used, limit and left, shown in the chat before the first question."""
+    services.require_active_student(request.user)
+    return services.usage_today(request.user)
+
+
 @tutor_router.get("/conversations/{conversation_id}", response=ConversationDetailOut)
 def conversation(request, conversation_id: UUID):
     return _detail(request.user, services.conversation_for(request.user, conversation_id))
@@ -81,6 +88,8 @@ def send(request, conversation_id: UUID, payload: MessageIn) -> HttpResponse:
     response = AsyncStreamingHttpResponse(
         services.relay_turn(user, conversation, payload.message, payload.mode), content_type="text/event-stream"
     )
-    response["Cache-Control"] = "no-cache"
-    response["X-Accel-Buffering"] = "no"  # proxies must not hold the stream back
+    # no-transform: proxies must not compress the stream. A gzip layer (Next.js `next start`) holds small SSE events
+    # back until the reply ends, so the student would see nothing and then everything (measured: qa/stream_check.py).
+    response["Cache-Control"] = "no-cache, no-transform"
+    response["X-Accel-Buffering"] = "no"  # nginx-style proxies must not buffer either
     return response

@@ -19,7 +19,8 @@ export default function QuizPage() {
   const me = useRequireLogin();
   const active = me.data?.student?.status === "active";
   const lesson = useLesson(id, active ? "full" : null);
-  const quiz = useQuiz(id, active);
+  const [result, setResult] = useState<QuizResult | null>(null);
+  const quiz = useQuiz(id, active && result === null); // never start another attempt after submitting
   const attemptId = quiz.data?.attempt_id ?? "";
   const hint = useHint(attemptId);
   const answer = useAnswer(attemptId);
@@ -29,7 +30,6 @@ export default function QuizPage() {
   const [feedback, setFeedback] = useState<AnswerResult | null>(null);
   const [hints, setHints] = useState<Record<number, string[]>>({});
   const [hintsLeft, setHintsLeft] = useState<Record<number, number>>({});
-  const [result, setResult] = useState<QuizResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (me.data && !active) return <Notice tone="danger">Quizzes are for student accounts with parent approval.</Notice>;

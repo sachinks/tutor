@@ -107,7 +107,7 @@ Permission shorthand: **Public** · **Auth** (any logged-in user) · **Student�
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/lessons/{id}` | Student✓ + entitled | Published lesson content, skills, `has_quiz`; marks opened |
+| GET | `/lessons/{id}` | Student✓ + entitled | Published lesson content, skills, `has_quiz`, `quiz_in_progress` (an unsubmitted quiz attempt: the tutor gives hints only until it is submitted); marks opened |
 | POST | `/lessons/{id}/finish` | Student✓ + entitled | Mark finished; returns course completion and next lesson |
 | POST | `/lessons/{id}/quiz/start` | Student✓ + entitled | Start or resume a quiz; questions without answers |
 | POST | `/attempts/{id}/hint` | Student✓ (owner) | `{position}` → next hint; costs 25% credit |
@@ -125,10 +125,11 @@ last message (D40); flagged chats until the flag is closed plus 90 days.
 | Method | Path | Who | Purpose |
 |---|---|---|---|
 | POST | `/tutor/conversations` | Student✓ + entitled | `{lesson_id, mode}` → new chat with today's usage; `503 feature_unavailable` without an AI service |
+| GET | `/tutor/usage` | Student✓ | Today's tutor messages `{used, limit, left}` (IST day), for the chat before its first question |
 | GET | `/tutor/conversations?lesson_id=` | Student✓ | Own recent chats, newest first (20) |
 | GET | `/tutor/conversations/{id}` | Student✓ (owner) | Messages (student and tutor, with citations) and today's usage |
 | DELETE | `/tutor/conversations/{id}` | Student✓ (owner) | Delete; a flagged chat is only hidden from the student |
-| POST | `/tutor/conversations/{id}/messages` | Student✓ + entitled (owner) | `{message ≤ 500, mode}` → **Server-Sent Events**: `meta` {mode, conversation_id} → `delta` {text}… → `final` {message_id, text, mode, blocked, replaced, off_topic, citations[{label, heading}], helplines[{name, phone, note}], personal_data_hidden} or `error` {code: tutor_unavailable \| tutor_timeout \| lesson_not_ready \| server_error, message}. Checks (consent, entitlement, AI service, daily limit) answer with JSON errors before the stream starts. Only the `final` event is stored; a failed turn doesn't count against the limit. `final.text` replaces whatever was streamed. |
+| POST | `/tutor/conversations/{id}/messages` | Student✓ + entitled (owner) | `{message ≤ 500, mode}` → **Server-Sent Events**: `meta` {mode, conversation_id} → `delta` {text}… → `final` {message_id, text, mode, blocked, replaced, off_topic, citations[{label, heading}], helplines[{name, phone, note}], personal_data_hidden} or `error` {code: tutor_unavailable \| tutor_timeout \| lesson_not_ready \| server_error, message}. Checks (consent, entitlement, AI service, daily limit) answer with JSON errors before the stream starts. Only the `final` event is stored; a failed turn doesn't count against the limit. `final.text` replaces whatever was streamed. Sent with `Cache-Control: no-cache, no-transform` and `X-Accel-Buffering: no` so proxies (Next.js gzip, nginx) don't hold the stream back; measure with `backend/qa/stream_check.py`. |
 
 ## Planned
 
