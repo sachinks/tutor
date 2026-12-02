@@ -133,11 +133,13 @@ def test_gateway_chat_raises_if_primary_fails_midstream() -> None:
         asyncio.run(_run())
 
 
-def test_gateway_embed_success_and_fallback(caplog: pytest.LogCaptureFixture) -> None:
-    """Gateway generates embeddings with primary, or fails over to fallback."""
-    primary_fail = MockFailingProvider()
-    fallback = MockProvider(dimensions=768)
-    gateway = LLMGatewayProvider(primary=primary_fail, fallback=fallback)
+def test_gateway_embed_falls_back_only_to_the_same_embedding_model(caplog: pytest.LogCaptureFixture) -> None:
+    """Embeddings may fail over only to a provider with the same embedding model and size (same vector space)."""
+
+    class SameModelFailing(MockFailingProvider):
+        embedding_model = MockProvider.embedding_model
+
+    gateway = LLMGatewayProvider(primary=SameModelFailing(), fallback=MockProvider(dimensions=768))
 
     async def _run():
         with caplog.at_level(logging.INFO, logger="tutor_ai.providers.gateway"):
@@ -146,10 +148,15 @@ def test_gateway_embed_success_and_fallback(caplog: pytest.LogCaptureFixture) ->
     vectors = asyncio.run(_run())
     assert len(vectors) == 1
     assert len(vectors[0]) == 768
-
-    log_records = [r for r in caplog.records if r.name == "tutor_ai.providers.gateway"]
-    events = [getattr(r, "event", None) for r in log_records]
+    events = [getattr(r, "event", None) for r in caplog.records if r.name == "tutor_ai.providers.gateway"]
     assert "gateway.embed.fallback" in events
+
+
+def test_gateway_never_mixes_embedding_models() -> None:
+    """Gemini primary + mock fallback: if Gemini can't embed, the mock must not answer with its own vectors."""
+    gateway = LLMGatewayProvider(primary=MockFailingProvider(), fallback=MockProvider(dimensions=768))
+    with pytest.raises(ProviderUnavailable):
+        asyncio.run(gateway.embed(["test passage"], kind="query"))
 
 
 def test_gateway_health() -> None:

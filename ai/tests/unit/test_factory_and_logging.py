@@ -55,8 +55,20 @@ def test_factory_builds_gemini_provider():
         assert isinstance(provider, GeminiProvider)
         assert provider.name == "gemini"
         assert provider.chat_model == "gemini-3.5-flash-lite"
+        assert provider._ollama is None  # default: Gemini's own embeddings, so a hosted service needs no Ollama
+        assert provider.embedding_model == f"gemini-embedding-001@{settings.embedding_dimensions}"
+    finally:
+        asyncio.run(provider.aclose())
+
+
+def test_factory_can_keep_gemini_embeddings_on_a_local_ollama():
+    settings = make_settings(
+        TUTOR_AI_PROVIDER="gemini", TUTOR_GEMINI_API_KEY="test-gemini-api-key", TUTOR_GEMINI_EMBEDDINGS="ollama"
+    )
+    provider = build_provider(settings)
+    try:
         assert isinstance(provider._ollama, OllamaProvider)
-        assert provider._ollama.embedding_model == settings.ollama_embed_model
+        assert provider.embedding_model == settings.ollama_embed_model
     finally:
         asyncio.run(provider.aclose())
 

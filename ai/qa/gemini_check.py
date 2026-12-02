@@ -1,7 +1,8 @@
 """Ask Gemini one demo question through TUTOR's own provider code (settings from tutor/.env).
 
-Usage (from ai/, AI venv, with TUTOR_GEMINI_API_KEY and TUTOR_AI_PROVIDER=gemini|gateway in .env):
-    python qa/gemini_check.py
+Usage (from ai/, AI venv, with TUTOR_GEMINI_API_KEY in .env):
+    TUTOR_AI_PROVIDER=gemini python qa/gemini_check.py     # or set TUTOR_AI_PROVIDER=gemini|gateway in .env
+Checks chat, Gemini embeddings (size, unit length, a related passage scores higher than an unrelated one) and health.
 Sends only a fixed demo question (no personal data). Never prints the API key.
 """
 
@@ -47,13 +48,27 @@ async def main() -> int:
         chunks = [c async for c in provider.chat(messages, max_tokens=120, temperature=0.3)]
         print(f"\nchat: {len(chunks)} chunks in {time.perf_counter() - started:.1f}s")
         print("reply:", "".join(chunks).strip()[:500])
-        vectors = await provider.embed(["A dataset is a collection of examples."], kind="query")
-        print("\nembedding:", len(vectors[0]), "dimensions via", provider.embedding_model)
-        print("health:", await provider.health())
+        documents = [
+            "A table of recorded observations is called a dataset.",
+            "Photosynthesis is how plants make food from sunlight.",
+        ]
+        started = time.perf_counter()
+        doc_vectors = await provider.embed(documents, kind="document")
+        (query,) = await provider.embed(["What is a dataset?"], kind="query")
+        elapsed = time.perf_counter() - started
+        size_ok = all(len(v) == settings.embedding_dimensions for v in [*doc_vectors, query])
+        unit_ok = all(abs(sum(x * x for x in v) - 1) < 1e-3 for v in [*doc_vectors, query])
+        related, unrelated = (sum(a * b for a, b in zip(query, d, strict=True)) for d in doc_vectors)
+        print(f"\nembeddings via {provider.embedding_model}: {len(query)} dimensions in {elapsed:.1f}s")
+        print(f"  right size: {size_ok} | unit length: {unit_ok}")
+        print(f"  similarity: related {related:.3f} > unrelated {unrelated:.3f}")
+        healthy = await provider.health()
+        print("health:", healthy)
     finally:
         await provider.aclose()
-    print("\nGEMINI CHECK: done (see the gateway log lines above: no 'fallback' means Gemini answered)")
-    return 0
+    ok = bool(chunks) and size_ok and unit_ok and related > unrelated and healthy
+    print("\nGEMINI CHECK:", "PASS" if ok else "FAIL", "(gateway log lines above: no 'fallback' means Gemini answered)")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

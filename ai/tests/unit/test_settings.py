@@ -106,6 +106,18 @@ def test_hosted_gateway_cannot_fall_back_to_a_laptop_ollama():
         )
 
 
+def test_hosted_gemini_must_embed_with_gemini_not_a_laptop_ollama():
+    with pytest.raises(ValidationError, match="Ollama"):
+        make_settings(
+            TUTOR_ENV="hosted",
+            TUTOR_AI_PROVIDER="gemini",
+            TUTOR_GEMINI_API_KEY=KEY,
+            TUTOR_GEMINI_EMBEDDINGS="ollama",
+        )
+    hosted = make_settings(TUTOR_ENV="hosted", TUTOR_AI_PROVIDER="gemini", TUTOR_GEMINI_API_KEY=KEY)
+    assert hosted.gemini_embeddings == "gemini"
+
+
 def test_hosted_demo_with_mock_is_allowed():
     assert make_settings(TUTOR_ENV="hosted", TUTOR_AI_PROVIDER="mock").provider == "mock"
 

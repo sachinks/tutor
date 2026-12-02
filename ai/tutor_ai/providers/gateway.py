@@ -217,8 +217,12 @@ class LLMGatewayProvider:
             )
             return vectors
         except Exception as exc:
-            # If primary embedding fails and fallback exists, try fallback
-            if self.fallback is not None:
+            # Fall back only to the same embedding model: vectors from another model live in a different space, so
+            # mixing them would make search return nonsense. A different-model fallback answers chat only.
+            if self.fallback is not None and (self.fallback.embedding_model, self.fallback.dimensions) == (
+                self.primary.embedding_model,
+                self.primary.dimensions,
+            ):
                 logger.warning(
                     "LLM Gateway primary embed failed; attempting fallback",
                     extra={
