@@ -44,7 +44,8 @@ services:
       - key: TUTOR_DEMO_DATA
         value: "true"  # demo/staging only; production must not load demo content
       - key: TUTOR_DEMO_PASSWORD
-        sync: false  # shared password of all demo accounts; give it to testers privately, never commit it
+        sync: false  # shared password of all demo accounts; give it to testers privately, never commit it;
+        # the public example value from .env.example is refused here (seed_demo, D48)
       - key: DJANGO_SUPERUSER_EMAIL
         sync: false  # first admin, created once by build.sh (ensure_superuser)
       - key: DJANGO_SUPERUSER_PASSWORD
@@ -58,7 +59,7 @@ services:
   # Free instances can't receive private-network traffic, so on the hosted demo Django calls this service's public
   # https URL; every /v1 call needs the service token, /health reveals only up/down, and the API docs are off
   # (TUTOR_ENV=hosted). Production moves to a paid instance on the private network.
-  # In Oregon, not Singapore: Google's Gemini API rejects requests from Render Singapore as an unsupported location
+  # In Oregon, not Singapore: the Gemini API rejects requests from Render Singapore as an unsupported location
   # (400 FAILED_PRECONDITION, 2026-12-02); from Oregon it works. The database stays in Singapore (slower turns).
   - type: web
     name: tutor-ai-us
@@ -76,14 +77,13 @@ services:
         value: "3.12.3"
       - key: TUTOR_ENV
         value: hosted  # refuses Ollama, hides the API docs
-      - key: TUTOR_AI_PROVIDER
-        value: gateway  # D47: Gemini answers the demo (demo data, adult testers); the mock answers if Gemini fails
-      - key: TUTOR_GATEWAY_PRIMARY
-        value: gemini  # chat and lesson embeddings (gemini-embedding-001@768); refused in production (D44)
-      - key: TUTOR_GATEWAY_FALLBACK
-        value: mock  # chat only: embeddings never fall back to another model's vectors
+      # D48: whoever deploys chooses the AI setup: mock or gemini (Ollama is refused on a hosted service). Asked once
+      # when the Blueprint is created; afterwards it is changed in the dashboard (then redeploy tutor-platform so the
+      # lessons are re-indexed). Any TUTOR_AI_PROVIDER / TUTOR_GATEWAY_* set in the dashboard overrides the profile.
+      - key: TUTOR_AI_PROFILE
+        sync: false
       - key: TUTOR_GEMINI_API_KEY
-        sync: false  # Sachin's free Google AI Studio key (project "tutor-dev"); set BEFORE deploying this file
+        sync: false  # only with the gemini profile: your own key; leave it empty with the mock
       - key: TUTOR_TRUSTED_PROXIES
         value: "1"
       - key: AI_DATABASE_URL

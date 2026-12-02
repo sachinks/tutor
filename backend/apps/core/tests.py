@@ -1,7 +1,7 @@
 """Shared plumbing: the dev outbox (tester tool) and the read-only audit log admin."""
 
 from django.contrib.admin.sites import site
-from django.test import RequestFactory, SimpleTestCase, TestCase
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 
 from apps.accounts.models import User
 from apps.core import messaging
@@ -39,6 +39,24 @@ class AuditLogAdminTests(TestCase):
         self.assertFalse(audit_admin.has_add_permission(request))
         self.assertFalse(audit_admin.has_change_permission(request))
         self.assertFalse(audit_admin.has_delete_permission(request))
+
+
+class OperatorNoticeTests(TestCase):
+    """D48: a deployed instance's admin home reminds the operator to check the AI provider's terms."""
+
+    def setUp(self):
+        superuser = User.objects.create_superuser(email="su@example.com", password="x-long-pass-1", full_name="Su")
+        self.client.force_login(superuser)
+
+    @override_settings(TUTOR_DEPLOYED=True)
+    def test_deployed_admin_home_shows_the_notice(self):
+        response = self.client.get("/admin/")
+        self.assertContains(response, 'id="tutor-operator-notice"')
+        self.assertContains(response, "users under 18")
+        self.assertContains(response, "Site administration")  # still the normal admin home
+
+    def test_local_admin_home_has_no_notice(self):
+        self.assertNotContains(self.client.get("/admin/"), "tutor-operator-notice")
 
 
 class RootPageTests(SimpleTestCase):

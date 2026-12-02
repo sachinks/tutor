@@ -84,9 +84,9 @@ make its replies arrive word by word, like a real model, when working on the cha
    ollama pull nomic-embed-text    # embeddings for lesson search, ~270 MB
    ollama pull llama3.1:8b         # optional, ~4.9 GB: better answers, only worth it with an NVIDIA GPU
    ```
-3. Set in `.env` (defaults shown):
+3. Set in `.env` (model defaults shown), then restart the AI service and run `python manage.py sync_ai_index --all`:
    ```
-   TUTOR_AI_PROVIDER=ollama
+   TUTOR_AI_PROFILE=ollama
    TUTOR_OLLAMA_URL=http://localhost:11434
    TUTOR_OLLAMA_CHAT_MODEL=llama3.2
    TUTOR_OLLAMA_EMBED_MODEL=nomic-embed-text
@@ -104,18 +104,21 @@ rules, chat flow, Django integration). Answer quality is measured with the eval 
 
 ## Optional: Gemini through the LLM gateway, and Redis
 
-**Gemini (development and demo only, D44).** With a Gemini API key you can get fast answers locally while Ollama stays
-the fallback. In `.env`:
+**Choosing the AI setup (D48).** One line in `.env` picks it: `TUTOR_AI_PROFILE=mock` (default, offline),
+`ollama` (your Ollama, see above) or `gemini`. Then restart the AI service and re-index:
+`python manage.py sync_ai_index --all` (the embedding model changed).
+
+**Gemini (the team's development provider, D47).** Each developer uses their **own** key from Google AI Studio, only in
+their own `.env`; never share or commit it. In `.env`:
 
 ```
-TUTOR_AI_PROVIDER=gateway
-TUTOR_GATEWAY_PRIMARY=gemini
-TUTOR_GATEWAY_FALLBACK=ollama
+TUTOR_AI_PROFILE=gemini
 TUTOR_GEMINI_API_KEY=<your key>
 ```
 
-Use demo data only: a free key lets Google use what you send. The AI service refuses to start with Gemini when
-`TUTOR_ENV=production`. Gemini still uses Ollama for embeddings, so keep `nomic-embed-text` pulled.
+Gemini answers and embeds (`gemini-embedding-001`); the mock answers chat if Gemini fails. Use made-up demo data only:
+a free key lets Google use what you send. To keep a local Ollama as the chat fallback instead, also set
+`TUTOR_GATEWAY_FALLBACK=ollama` (explicit settings override the profile).
 
 **Redis (optional).** Without `REDIS_URL` the cache is the database cache, as on the hosted demo. To exercise the Redis
 code paths (atomic rate-limit window, lockout): `sudo apt install -y redis-server && sudo service redis-server start`,

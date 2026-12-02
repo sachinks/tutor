@@ -58,6 +58,9 @@ def create_app(settings: Settings | None = None, provider: ModelProvider | None 
             "started",
             extra={"version": __version__, "environment": settings.environment, "provider": app.state.provider.name},
         )
+        if settings.environment == "production":  # D48: the operator, not TUTOR, checks the provider's terms
+            for note in settings.provider_terms_notes:
+                logger.warning(note)
         try:
             yield
         finally:

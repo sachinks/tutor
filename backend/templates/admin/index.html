@@ -1,0 +1,6 @@
+{% extends "admin/index.html" %}
+{% comment %}D48: TUTOR doesn't choose or vet the AI provider; whoever runs it does. Shown only when TUTOR_DEPLOYED (prod settings).{% endcomment %}
+{% block messages %}{{ block.super }}{% if tutor_operator_notice %}
+<ul class="messagelist"><li class="warning" id="tutor-operator-notice">Before serving real students, check that your
+AI provider's terms and plan allow users under 18. TUTOR doesn't choose the provider for you; see "AI providers" in
+the README.</li></ul>{% endif %}{% endblock %}

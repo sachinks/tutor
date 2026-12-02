@@ -56,21 +56,28 @@ review. Every account, what it's for and the expected data: [`docs/testing/demo-
 On the hosted demo the same data loads on every deploy; the shared password is the `TUTOR_DEMO_PASSWORD` secret in
 Render, given to testers privately.
 
-## AI providers and real student data
+## AI providers
 
-TUTOR is built for school students, who are under 18. Development and production use different AI providers:
+TUTOR is provider-agnostic (D48): whoever runs it chooses the AI setup with one setting, `TUTOR_AI_PROFILE`.
 
-- **Development and the hosted demo** use Google Gemini (directly or through the LLM gateway), with **made-up demo data
-  and adult testers only**. No real student data is used there or sent to any AI model. The hosted demo's AI service
-  runs on Render in the Oregon region (Gemini rejects requests from Render Singapore).
-- **Real students (production)** are served by a separate production AI provider, chosen before launch, with the
-  safeguards required for products used by minors, under a paid agreement. The AI service **refuses to start with
-  Gemini when `TUTOR_ENV=production`** (it also refuses the mock and a laptop's Ollama there).
+| Profile | What answers and indexes lessons | Typical use |
+|---|---|---|
+| `mock` (default) | No AI model: rule-based replies from the lesson | Tests, CI, trying TUTOR offline |
+| `ollama` | Your own Ollama on the same machine | Local development with a free local model |
+| `gemini` | Gemini (your own `TUTOR_GEMINI_API_KEY`); the mock answers if Gemini fails | The TUTOR team's development and hosted demo |
+
+- Settings set explicitly (`TUTOR_AI_PROVIDER`, `TUTOR_GATEWAY_*`, `TUTOR_GEMINI_EMBEDDINGS`) override the profile.
+  Changing the setup changes the lesson index: restart the AI service, then run `python manage.py sync_ai_index --all`.
+- **Running TUTOR for real students is the operator's responsibility.** With `TUTOR_ENV=production` the AI service
+  refuses the mock and a laptop's Ollama, and reminds you at start-up (and on the Django admin home) to check that your
+  provider's terms and plan allow users under 18: TUTOR's students are school students.
+- **The TUTOR team's hosted demo** uses Gemini with **made-up demo data and adult testers only**. Its AI service runs on
+  Render in the Oregon region (Gemini rejects requests from Render Singapore).
 - The AI service never receives names, contacts or payment details: students are a pseudonymous reference, and personal
   details typed into the tutor are removed before any model sees them.
 
-Configuration: `TUTOR_AI_PROVIDER` and the gateway settings in [`.env.example`](.env.example); design and switching
-steps in [`docs/architecture/ai-service.md`](docs/architecture/ai-service.md).
+All AI settings are in [`.env.example`](.env.example); design in
+[`docs/architecture/ai-service.md`](docs/architecture/ai-service.md).
 
 ## Testing
 
@@ -83,7 +90,7 @@ steps in [`docs/architecture/ai-service.md`](docs/architecture/ai-service.md).
 | Rebuild the test-suite workbook | `python qa/build_test_suite.py` | After changing test cases or tests |
 | Tutor end to end (TC-AIT-01) | `python qa/tutor_live_check.py http://127.0.0.1:8000` (no URL = hosted demo) | After AI or tutor changes |
 | Redis code paths | `REDIS_URL=redis://localhost:6379/15 DJANGO_SETTINGS_MODULE=config.settings.dev python qa/redis_check.py` | After cache/throttle changes or a redis upgrade |
-| Gemini through our code (dev only) | from `ai/`: `python qa/gemini_check.py` | After a google-genai upgrade |
+| Gemini through our code | from `ai/`: `python qa/gemini_check.py` | After a google-genai upgrade |
 
 Full baseline list and the last recorded run: [test plan → Baselines](docs/testing/test-plan.md#baselines).
 

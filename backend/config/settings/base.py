@@ -36,6 +36,9 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 TUTOR_DEV_TOOLS = env_bool("TUTOR_DEV_TOOLS", False)  # tester helpers; honoured only when DEBUG
 TUTOR_DEMO_DATA = env_bool("TUTOR_DEMO_DATA", False)  # allows seed_demo; true locally and on the hosted demo only
 TUTOR_DEMO_PASSWORD = env("TUTOR_DEMO_PASSWORD", "")  # shared by all demo people; a secret on the hosted demo
+# True only in config.settings.prod (the hosted demo and production): enables guards that local development and the
+# test suite don't need — seed_demo refuses the public .env.example password, the admin home shows the operator notice.
+TUTOR_DEPLOYED = False
 FRONTEND_URL = env("FRONTEND_URL", "http://localhost:3000")  # used in links sent to parents
 
 # Number of reverse proxies in front of Django that append to X-Forwarded-For (Render: 1). With 0 the
@@ -82,13 +85,14 @@ ASGI_APPLICATION = "config.asgi.application"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],  # project overrides, e.g. the admin home's operator notice
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.core.context_processors.operator_notice",
             ],
         },
     },

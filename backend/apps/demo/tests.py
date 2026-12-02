@@ -3,6 +3,7 @@
 import copy
 from io import StringIO
 
+from django.conf import settings
 from django.contrib.auth import authenticate
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -19,6 +20,7 @@ from apps.learning.planner import streak_days
 
 from . import activity, content, workflow
 from .content import DemoContentError, validate
+from .management.commands.seed_demo import EXAMPLE_PASSWORD
 from .people import BY_KEY, PEOPLE
 
 PASSWORD = "Demo-Pass-2026-local"
@@ -105,6 +107,17 @@ class SeedGuardTests(TestCase):
         with self.assertRaises(CommandError):
             call_command("seed_demo", stdout=StringIO())
         self.assertFalse(Course.objects.filter(slug="mathematics-class-8").exists())
+
+    @override_settings(TUTOR_DEMO_DATA=True, TUTOR_DEMO_PASSWORD=EXAMPLE_PASSWORD, TUTOR_DEPLOYED=True)
+    def test_deployed_instance_refuses_the_public_example_password(self):
+        with self.assertRaisesMessage(CommandError, ".env.example"):
+            call_command("seed_demo", stdout=StringIO())
+        self.assertFalse(Course.objects.filter(slug="mathematics-class-8").exists())
+
+    def test_example_password_matches_env_example(self):
+        """The guard only works while EXAMPLE_PASSWORD is exactly the value published in .env.example."""
+        example = (settings.REPO_DIR / ".env.example").read_text(encoding="utf-8")
+        self.assertIn(f"\nTUTOR_DEMO_PASSWORD={EXAMPLE_PASSWORD}\n", example)
 
     @override_settings(TUTOR_DEMO_DATA=True, TUTOR_DEMO_PASSWORD="short")
     def test_refuses_a_weak_password(self):

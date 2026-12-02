@@ -3,7 +3,7 @@
 Embeddings: by default Gemini's own embedding model (gemini-embedding-001, truncated to `dimensions` with Matryoshka
 and normalised here, as Google requires below 3072), so a hosted service needs no Ollama. Passing an OllamaProvider
 keeps embeddings on a local Ollama instead (developers whose index is already built with it).
-D44/D47: never in production; demo data only.
+Used by the team for development and the hosted demo (D47); any operator may choose it (D48).
 """
 
 import logging

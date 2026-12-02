@@ -5,6 +5,7 @@
 
 Allowed only where TUTOR_DEMO_DATA=true (local development and the hosted demo; never production). People are
 created only when TUTOR_DEMO_PASSWORD is set; they all share that password. See docs/testing/demo-data.md.
+On a deployed instance (TUTOR_DEPLOYED) the password from .env.example is refused: it is public (D48).
 """
 
 from django.conf import settings
@@ -14,6 +15,8 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.demo import activity, content, people, workflow
+
+EXAMPLE_PASSWORD = "Test-Pass-2026"  # TUTOR_DEMO_PASSWORD in .env.example; public, so local development only
 
 
 def build_demo(password, reset_activity=False, stdout=None):
@@ -41,6 +44,11 @@ class Command(BaseCommand):
         if not getattr(settings, "TUTOR_DEMO_DATA", False):
             raise CommandError("Refusing: TUTOR_DEMO_DATA is not true. Demo data never goes into production.")
         password = settings.TUTOR_DEMO_PASSWORD
+        if password == EXAMPLE_PASSWORD and settings.TUTOR_DEPLOYED:
+            raise CommandError(
+                "Refusing: TUTOR_DEMO_PASSWORD is the public example from .env.example. "
+                "Set your own secret value in the host's environment."
+            )
         if password:
             try:
                 validate_password(password)
