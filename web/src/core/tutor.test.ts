@@ -50,6 +50,22 @@ describe("chatReducer", () => {
     expect(chatReducer(sent(), { type: "meta", mode: "hint", requested: "hint" }).hintOnly).toBe(false);
   });
 
+  it("keeps hint-only when the first question creates the chat, and on new chat (bug found by e2e in CI)", () => {
+    const quizOpen = { ...initialChat, left: 50, hintOnly: true };
+    const conversation = {
+      id: "c1",
+      lesson_id: "l1",
+      lesson_title: "What is data?",
+      mode: "hint",
+      created_at: "",
+      last_message_at: "",
+      usage: { used: 0, limit: 50, left: 50 },
+      messages: [],
+    };
+    expect(chatReducer(quizOpen, { type: "load", conversation }).hintOnly).toBe(true);
+    expect(chatReducer(quizOpen, { type: "reset" }).hintOnly).toBe(true);
+  });
+
   it("stays hint-only after a hint reply while the quiz is open (bug found in visual testing)", () => {
     const quizOpen = { ...sent(), hintOnly: true };
     expect(chatReducer(quizOpen, { type: "meta", mode: "hint", requested: "hint" }).hintOnly).toBe(true);

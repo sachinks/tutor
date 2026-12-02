@@ -292,3 +292,13 @@ def test_factory_passes_retry_settings_to_the_gateway() -> None:
     assert isinstance(gateway, LLMGatewayProvider)
     assert (gateway.max_retries, gateway.retry_backoff_seconds) == (3, 0.25)
     assert gateway.fallback is None
+
+
+def test_gateway_health_remembers_which_side_is_healthy() -> None:
+    gateway = LLMGatewayProvider(primary=MockFailingProvider(), fallback=MockProvider(dimensions=768))
+    assert asyncio.run(gateway.health()) is True  # the fallback answers...
+    assert (gateway.primary_ok, gateway.fallback_ok) == (False, True)  # ...but /health can tell the primary is down
+
+    healthy = LLMGatewayProvider(primary=MockProvider(dimensions=768), fallback=MockProvider(dimensions=768))
+    asyncio.run(healthy.health())
+    assert (healthy.primary_ok, healthy.fallback_ok) == (True, None)

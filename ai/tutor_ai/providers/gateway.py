@@ -33,6 +33,10 @@ class LLMGatewayProvider:
     ) -> None:
         self.primary = primary
         self.fallback = fallback
+        # Last health results per provider, shown on /health: the gateway as a whole is healthy when the fallback is,
+        # which alone would hide a broken primary (seen 2026-12-02: Gemini rejected on Render, mock answered).
+        self.primary_ok: bool | None = None
+        self.fallback_ok: bool | None = None
         # Retries happen only before any text reaches the student, and only for "temporarily unavailable" errors
         # (rate limit, connection refused). A timeout is not retried: it already used up most of the turn's time.
         self.max_retries = max(0, max_retries)
@@ -238,9 +242,11 @@ class LLMGatewayProvider:
     async def health(self) -> bool:
         """Check health of primary provider (and fallback if configured)."""
         primary_healthy = await self.primary.health()
+        self.primary_ok, self.fallback_ok = primary_healthy, None
         if not primary_healthy and self.fallback is not None:
             # Fallback is available even if primary is degraded
             fallback_healthy = await self.fallback.health()
+            self.fallback_ok = fallback_healthy
             logger.warning(
                 "LLM Gateway health: primary is unhealthy, fallback status",
                 extra={

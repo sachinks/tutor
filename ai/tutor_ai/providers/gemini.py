@@ -37,6 +37,15 @@ def _now() -> float:
     return time.monotonic()
 
 
+def _google_status(exc: Exception) -> dict[str, object]:
+    """Google's HTTP code and status name (e.g. 400 INVALID_ARGUMENT, 403 PERMISSION_DENIED, 429 RESOURCE_EXHAUSTED)
+    for logs and diagnosis. Never the message text or the request, so no key or student content can leak."""
+    code = getattr(exc, "code", None)
+    code = code() if callable(code) else code
+    status = getattr(exc, "status", None)
+    return {"error_type": type(exc).__name__, "status_code": code, "google_status": status}
+
+
 def _unit(vector: list[float]) -> list[float]:
     norm = math.sqrt(sum(v * v for v in vector))
     if norm == 0:
@@ -165,8 +174,9 @@ class GeminiProvider:
         """Map any Gemini or network failure to our provider errors, without exposing keys or raw auth details."""
         if isinstance(exc, ProviderError):
             return exc
-        status_code = getattr(exc, "code", None)
-        status_code = status_code() if callable(status_code) else status_code
+        details = _google_status(exc)
+        logger.warning(f"Gemini {what} failed", extra=details)
+        status_code = details["status_code"]
         if isinstance(exc, TimeoutError | httpx.TimeoutException):
             return ProviderTimeout(f"Gemini {what} timed out.", provider=self.name)
         if status_code == 429:
@@ -223,7 +233,7 @@ class GeminiProvider:
                 await self._client.aio.models.get(model=self._embed_model)
             ok = True
         except Exception as exc:  # any failure means "not healthy"; the reason is logged, never the key
-            logger.warning("Gemini health check failed", extra={"error_type": type(exc).__name__})
+            logger.warning("Gemini health check failed", extra=_google_status(exc))
             ok = False
         self._health_checked_at, self._health_ok = now, ok
         return ok

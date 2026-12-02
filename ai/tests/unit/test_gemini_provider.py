@@ -246,3 +246,16 @@ async def test_close_without_ollama(gemini_embed):
     gemini_embed._client.aio.aclose = AsyncMock()
     await gemini_embed.aclose()
     gemini_embed._client.aio.aclose.assert_awaited_once()
+
+
+@pytest.mark.anyio
+async def test_failures_are_logged_with_googles_status_but_never_the_message(gemini_embed, caplog):
+    error = RuntimeError("API key not valid: secret-looking-text")
+    error.code = 400
+    error.status = "INVALID_ARGUMENT"
+    gemini_embed._client.aio.models.get = AsyncMock(side_effect=error)
+    with caplog.at_level("WARNING", logger="tutor_ai.providers.gemini"):
+        assert await gemini_embed.health() is False
+    record = next(r for r in caplog.records if r.getMessage() == "Gemini health check failed")
+    assert (record.status_code, record.google_status) == (400, "INVALID_ARGUMENT")
+    assert "secret-looking-text" not in caplog.text

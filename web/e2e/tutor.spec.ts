@@ -2,10 +2,15 @@ import { expect, test } from "@playwright/test";
 
 import { lessonIds, logIn, resetAccounts } from "./helpers";
 
+/** Sends a question and waits until the tutor's reply has arrived and finished streaming (not just until the button
+ * is back: that is also true a split second before the reply starts, which hid a real bug on fast machines). */
 async function ask(page: import("@playwright/test").Page, question: string) {
+  const replies = page.getByText(/^tutor · /);
+  const before = await replies.count();
   await page.getByLabel("Your question").fill(question);
   await page.getByLabel("Your question").press("Enter");
-  await expect(page.getByRole("button", { name: "ask" })).toBeVisible({ timeout: 30_000 }); // reply finished
+  await expect(replies).toHaveCount(before + 1, { timeout: 30_000 });
+  await expect(page.getByLabel("tutor is typing")).toHaveCount(0, { timeout: 30_000 });
 }
 
 test("the tutor answers from the lesson and follows up with an example", async ({ page, request }) => {

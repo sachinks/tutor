@@ -1,6 +1,5 @@
 import asyncio
 import json
-import time
 import uuid
 from unittest import mock
 
@@ -298,8 +297,18 @@ class ConcurrencyAndNonBlockingTests(TransactionTestCase):
         num_concurrent = 6
         students, conversations = await sync_to_async(self._create_students_and_conversations)(num_concurrent)
 
+        arrived = 0
+        all_arrived = asyncio.Event()
+
         async def delayed_handler(request):
-            await asyncio.sleep(0.06)
+            nonlocal arrived
+            arrived += 1
+            if arrived == num_concurrent:
+                all_arrived.set()
+            # Every stream waits here until all of them have reached the AI service. Run one after another, the first
+            # would wait for the others forever and time out, so this proves parallelism without a wall-clock limit
+            # (the old "elapsed < 0.36 s" check failed on busy CI machines).
+            await asyncio.wait_for(all_arrived.wait(), timeout=5)
             events = make_sse_events(f"Stream result for {request.url.path}")
             return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=sse_encode(events))
 
@@ -311,9 +320,7 @@ class ConcurrencyAndNonBlockingTests(TransactionTestCase):
                 results.append(chunk)
             return results
 
-        start_time = time.monotonic()
         all_results = await asyncio.gather(*(stream_user(i) for i in range(num_concurrent)))
-        elapsed = time.monotonic() - start_time
 
         self.assertEqual(len(all_results), num_concurrent)
         for res in all_results:
@@ -321,7 +328,7 @@ class ConcurrencyAndNonBlockingTests(TransactionTestCase):
             self.assertIn("event: meta", res[0])
             self.assertIn("event: final", res[3])
 
-        self.assertLess(elapsed, 0.06 * num_concurrent)
+        self.assertEqual(arrived, num_concurrent)
 
         for conversation in conversations:
             msg_count = await sync_to_async(TutorMessage.objects.filter(conversation=conversation).count)()
