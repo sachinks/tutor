@@ -34,22 +34,24 @@ def _build_individual_provider(name: str, settings: Settings) -> ModelProvider:
     if name == "gemini":
         if settings.gemini_api_key is None:
             raise ProviderNotConfigured("TUTOR_GEMINI_API_KEY is required for Gemini.")
-
-        ollama_provider = OllamaProvider(
-            base_url=settings.ollama_url,
-            chat_model=settings.ollama_chat_model,
-            embedding_model=settings.ollama_embed_model,
-            dimensions=settings.embedding_dimensions,
-            keep_alive=settings.ollama_keep_alive,
-            timeout_seconds=settings.ollama_timeout_seconds,
-            connect_timeout=settings.ollama_connect_timeout,
-            max_batch_size=settings.ollama_max_batch_size,
-        )
-
+        ollama_provider = None
+        if settings.gemini_embeddings == "ollama":
+            ollama_provider = OllamaProvider(
+                base_url=settings.ollama_url,
+                chat_model=settings.ollama_chat_model,
+                embedding_model=settings.ollama_embed_model,
+                dimensions=settings.embedding_dimensions,
+                keep_alive=settings.ollama_keep_alive,
+                timeout_seconds=settings.ollama_timeout_seconds,
+                connect_timeout=settings.ollama_connect_timeout,
+                max_batch_size=settings.ollama_max_batch_size,
+            )
         return GeminiProvider(
             api_key=settings.gemini_api_key.get_secret_value(),
             chat_model=settings.gemini_chat_model,
             ollama=ollama_provider,
+            embed_model=settings.gemini_embed_model,
+            dimensions=settings.embedding_dimensions,
             timeout_seconds=settings.turn_timeout_seconds,
         )
 

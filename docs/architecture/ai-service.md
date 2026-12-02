@@ -101,7 +101,7 @@ class ModelProvider(Protocol):
 | `ollama` | Developer machines | `TUTOR_OLLAMA_CHAT_MODEL` (default `llama3.2`) via `/api/chat` streaming, `keep_alive` set | `nomic-embed-text`, 768 dims, with its required `search_document:` / `search_query:` prefixes | Real model, free, private; slow on CPU (see §9) |
 | `mock` | CI, automated tests, hosted demo | **Rule-based tutor** that builds replies from the retrieved passages (quotes the best passage, asks a guiding question in Socratic mode, gives the first step in Hint mode), deterministic | **Hashed bag-of-words vectors** (768 dims): texts sharing words get similar vectors, so retrieval, off-topic detection and citations behave realistically without a model | No network, no key, instant; the hosted demo is usable and every test is reproducible |
 | `hosted` | Production (later) | Chosen with evals | Chosen with evals | Same interface; prompt caching used for the fixed prefix (§6) |
-| `gemini` | Development and demo only (D44) | Gemini API (`TUTOR_GEMINI_CHAT_MODEL`) | Ollama (for now) | Refused in production at start-up: Google's Gemini API terms exclude apps directed at or likely used by under-18s |
+| `gemini` | Development and the hosted demo only (D44, D47) | Gemini API (`TUTOR_GEMINI_CHAT_MODEL`) | Gemini `gemini-embedding-001` at 768 dims, normalised (index `gemini-embedding-001@768`); `TUTOR_GEMINI_EMBEDDINGS=ollama` keeps a local Ollama | Refused in production at start-up: Google's Gemini API terms exclude apps directed at or likely used by under-18s. The gateway never falls back to another model's embeddings |
 | `gateway` | Any environment | Primary provider, then fallback | Primary, then fallback | Wraps two providers (`TUTOR_GATEWAY_PRIMARY`, `TUTOR_GATEWAY_FALLBACK`): retries the primary when temporarily unavailable before any text is sent (`TUTOR_GATEWAY_MAX_RETRIES`, exponential backoff), never after text has streamed, then falls back; logs every step. Mid-stream continuation by a second model is deliberately not built |
 
 The provider is chosen once at start-up from settings and injected (FastAPI dependencies), so tests replace it
@@ -263,10 +263,11 @@ automated test. Production targets: first token < 3 s, full reply < 15 s.
 
 | Variable | Service | Default | Notes |
 |---|---|---|---|
-| `TUTOR_AI_PROVIDER` | AI | `mock` | `mock`, `ollama`, `gemini`, `gateway`; `ollama` in `.env` locally, `mock` in CI and on the hosted demo |
+| `TUTOR_AI_PROVIDER` | AI | `mock` | `mock`, `ollama`, `gemini`, `gateway`; `mock` in CI; hosted demo `gateway` (Gemini → mock, D47) |
 | `TUTOR_GATEWAY_PRIMARY`, `TUTOR_GATEWAY_FALLBACK` | AI | `gemini`, `ollama` | Used when the provider is `gateway`; fallback may be `none` |
 | `TUTOR_GATEWAY_MAX_RETRIES`, `TUTOR_GATEWAY_RETRY_BACKOFF_SECONDS` | AI | 1, 0.5 | Retries of the primary before any text is sent |
-| `TUTOR_GEMINI_API_KEY`, `TUTOR_GEMINI_CHAT_MODEL` | AI | none, `gemini-3.5-flash-lite` | Dev/demo only (D44) |
+| `TUTOR_GEMINI_API_KEY`, `TUTOR_GEMINI_CHAT_MODEL` | AI | none, `gemini-3.5-flash-lite` | Dev/demo only (D44, D47) |
+| `TUTOR_GEMINI_EMBEDDINGS`, `TUTOR_GEMINI_EMBED_MODEL` | AI | `gemini`, `gemini-embedding-001` | `ollama` keeps embeddings on a local Ollama (refused on hosted); changing either re-indexes every lesson |
 | `TUTOR_OLLAMA_URL`, `TUTOR_OLLAMA_CHAT_MODEL`, `TUTOR_OLLAMA_EMBED_MODEL`, `TUTOR_OLLAMA_KEEP_ALIVE` | AI | `http://localhost:11434`, `llama3.2`, `nomic-embed-text`, `30m` | |
 | `TUTOR_AI_SERVICE_TOKEN` | both | none (required) | Different per environment |
 | `TUTOR_AI_URL` | Django | `http://localhost:8001` | |

@@ -75,7 +75,13 @@ services:
       - key: TUTOR_ENV
         value: hosted  # refuses Ollama, hides the API docs
       - key: TUTOR_AI_PROVIDER
-        value: mock  # deterministic demo tutor: no model, no key, no cost
+        value: gateway  # D47: Gemini answers the demo (demo data, adult testers); the mock answers if Gemini fails
+      - key: TUTOR_GATEWAY_PRIMARY
+        value: gemini  # chat and lesson embeddings (gemini-embedding-001@768); refused in production (D44)
+      - key: TUTOR_GATEWAY_FALLBACK
+        value: mock  # chat only: embeddings never fall back to another model's vectors
+      - key: TUTOR_GEMINI_API_KEY
+        sync: false  # Sachin's free Google AI Studio key (project "tutor-dev"); set BEFORE deploying this file
       - key: TUTOR_TRUSTED_PROXIES
         value: "1"
       - key: AI_DATABASE_URL

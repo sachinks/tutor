@@ -44,6 +44,10 @@ class Settings(BaseSettings):
         alias="TUTOR_GEMINI_CHAT_MODEL",
         min_length=1,
     )
+    # Where Gemini's lesson embeddings come from: Gemini itself (default; needed on a hosted service) or a local Ollama.
+    # Changing it changes the embedding model, so Django re-indexes every lesson (sync_ai_index).
+    gemini_embeddings: Literal["gemini", "ollama"] = Field("gemini", alias="TUTOR_GEMINI_EMBEDDINGS")
+    gemini_embed_model: str = Field("gemini-embedding-001", alias="TUTOR_GEMINI_EMBED_MODEL", min_length=1)
     # LLM Gateway configuration
     gateway_primary: Literal["mock", "ollama", "gemini"] = Field(
         "gemini",
@@ -109,7 +113,9 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _production_rules(self) -> "Settings":
         used = self.providers_in_use
-        if self.environment in ("hosted", "production") and "ollama" in used:
+        if self.environment in ("hosted", "production") and (
+            "ollama" in used or ("gemini" in used and self.gemini_embeddings == "ollama")
+        ):
             raise ValueError("a hosted service can't use a laptop's Ollama; use mock (demo) or hosted (production)")
         if self.environment == "production" and "gemini" in used:
             # D44: Google's Gemini API terms forbid apps directed at or likely used by under-18s, and the free tier

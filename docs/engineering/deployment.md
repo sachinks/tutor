@@ -105,3 +105,21 @@ chat or files.
 
 Rotating the token: set `TUTOR_AI_SERVICE_TOKEN_PREVIOUS` on `tutor-ai` to the old value and a new
 `TUTOR_AI_SERVICE_TOKEN` on both services; remove `…_PREVIOUS` after both have redeployed.
+
+### Gemini on the hosted demo (D47)
+
+The Blueprint runs `tutor-ai` as `gateway`: Gemini answers and embeds, the mock answers chat if Gemini fails (it never
+supplies embeddings). Order matters, because the service refuses to start without the key:
+
+1. **Before merging** the change to `render.yaml`: `tutor-ai` → Environment → add `TUTOR_GEMINI_API_KEY` (the free AI
+   Studio key; never in git or chat). If the Blueprint asks for it on sync, enter it there.
+2. Merge. `tutor-ai` redeploys; `/health` answers `"provider": "gateway"`. If the key is missing the new version fails
+   its health check and Render keeps the previous one running.
+3. **Redeploy `tutor-platform`** once `tutor-ai` is live: its build runs `sync_ai_index`, which re-embeds every lesson
+   with Gemini because the embedding model changed (deploy log: `Sent: … done`). Until then the hosted tutor treats
+   every question as off-topic (backlog Q9).
+4. Check: `python qa/tutor_live_check.py` (hosted password) and read the reply: a real answer, not "(Demo tutor)".
+
+Free-tier limits apply (requests per minute and per day); when they run out the gateway answers with the mock for chat,
+and lesson re-indexing waits for the next deploy. The terms risk accepted in D47 is reviewed before any under-18 uses
+the hosted demo.

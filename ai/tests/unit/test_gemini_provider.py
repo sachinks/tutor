@@ -157,3 +157,92 @@ async def test_rate_limit_error_mapping(gemini):
             temperature=0.2,
         ):
             pass
+
+
+# --- Gemini embeddings (no Ollama) ---------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def gemini_embed():
+    return GeminiProvider(
+        api_key="test-api-key", chat_model="test-model", embed_model="gemini-embedding-001", dimensions=4
+    )
+
+
+def _embedding_result(*vectors):
+    return MagicMock(embeddings=[MagicMock(values=list(v)) for v in vectors])
+
+
+def test_gemini_embeddings_name_includes_the_size(gemini_embed):
+    assert gemini_embed.embedding_model == "gemini-embedding-001@4"
+    assert gemini_embed.dimensions == 4
+
+
+@pytest.mark.anyio
+async def test_gemini_embeddings_use_the_task_type_and_size_and_are_normalised(gemini_embed):
+    gemini_embed._client.aio.models.embed_content = AsyncMock(
+        return_value=_embedding_result([3, 4, 0, 0], [0, 0, 0, 2])
+    )
+
+    vectors = await gemini_embed.embed(["passage one", "passage two"], kind="document")
+
+    assert vectors == [[0.6, 0.8, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]]
+    call = gemini_embed._client.aio.models.embed_content.await_args.kwargs
+    assert call["model"] == "gemini-embedding-001"
+    assert call["contents"] == ["passage one", "passage two"]
+    assert call["config"].task_type == "RETRIEVAL_DOCUMENT"
+    assert call["config"].output_dimensionality == 4
+
+
+@pytest.mark.anyio
+async def test_gemini_query_embeddings_use_the_query_task_type(gemini_embed):
+    gemini_embed._client.aio.models.embed_content = AsyncMock(return_value=_embedding_result([1, 0, 0, 0]))
+    await gemini_embed.embed(["What is a dataset?"], kind="query")
+    assert gemini_embed._client.aio.models.embed_content.await_args.kwargs["config"].task_type == "RETRIEVAL_QUERY"
+
+
+@pytest.mark.anyio
+async def test_gemini_embeddings_are_sent_in_batches(gemini_embed, monkeypatch):
+    monkeypatch.setattr("tutor_ai.providers.gemini.EMBED_BATCH_SIZE", 2)
+    gemini_embed._client.aio.models.embed_content = AsyncMock(
+        side_effect=[_embedding_result([1, 0, 0, 0], [0, 1, 0, 0]), _embedding_result([0, 0, 1, 0])]
+    )
+    vectors = await gemini_embed.embed(["a", "b", "c"], kind="document")
+    assert len(vectors) == 3
+    assert gemini_embed._client.aio.models.embed_content.await_count == 2
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "result",
+    [_embedding_result([1, 0, 0]), _embedding_result(), _embedding_result([0, 0, 0, 0])],
+    ids=["wrong size", "missing", "all zeros"],
+)
+async def test_bad_gemini_embeddings_are_refused(gemini_embed, result):
+    gemini_embed._client.aio.models.embed_content = AsyncMock(return_value=result)
+    with pytest.raises(ProviderUnavailable):
+        await gemini_embed.embed(["passage"], kind="document")
+
+
+@pytest.mark.anyio
+async def test_gemini_embedding_quota_is_a_provider_error(gemini_embed):
+    error = RuntimeError("quota")
+    error.code = 429
+    gemini_embed._client.aio.models.embed_content = AsyncMock(side_effect=error)
+    with pytest.raises(ProviderUnavailable, match="rate limit"):
+        await gemini_embed.embed(["passage"], kind="query")
+
+
+@pytest.mark.anyio
+async def test_health_checks_both_gemini_models_without_ollama(gemini_embed):
+    gemini_embed._client.aio.models.get = AsyncMock(return_value=MagicMock())
+    assert await gemini_embed.health() is True
+    models = [c.kwargs["model"] for c in gemini_embed._client.aio.models.get.await_args_list]
+    assert models == ["test-model", "gemini-embedding-001"]
+
+
+@pytest.mark.anyio
+async def test_close_without_ollama(gemini_embed):
+    gemini_embed._client.aio.aclose = AsyncMock()
+    await gemini_embed.aclose()
+    gemini_embed._client.aio.aclose.assert_awaited_once()
