@@ -52,6 +52,12 @@ class AccessTests(LoopBase):
         res = c.get(f"/api/v1/lessons/{self.lesson1.id}")
         self.assertEqual(res.status_code, 200, res.content)
         self.assertTrue(res.json()["has_quiz"])
+        self.assertFalse(res.json()["quiz_in_progress"])
+
+    def test_lesson_says_when_its_quiz_is_in_progress(self):
+        _, c = self.make_student()
+        c.post(f"/api/v1/lessons/{self.lesson1.id}/quiz/start", content_type="application/json")
+        self.assertTrue(c.get(f"/api/v1/lessons/{self.lesson1.id}").json()["quiz_in_progress"])
 
     def test_paid_lesson_needs_entitlement(self):
         student, c = self.make_student()

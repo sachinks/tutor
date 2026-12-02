@@ -307,7 +307,10 @@ def _upsert_user(p: Person, password: str, now):
     user.mobile_verified_at = user.email_verified_at = now
     user.is_active, user.deleted_at, user.is_superuser = True, None, False
     user.is_staff = bool(p.admin_access)
-    user.set_password(password)
+    if not user.check_password(password):
+        # Only when it differs: a new hash changes the session hash and would log every demo user out on each
+        # dev.sh run (seed_demo runs there), e.g. in the middle of a quiz.
+        user.set_password(password)
     user.save()
     return user
 

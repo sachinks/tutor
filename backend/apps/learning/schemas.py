@@ -20,6 +20,9 @@ class LessonOut(Schema):
     sections: list[dict]
     skills: list[SkillBrief]
     has_quiz: bool
+    # An unsubmitted quiz attempt on this lesson: the web app offers "continue the quiz", and the AI tutor gives
+    # hints only until it is submitted (tutor quiz guard).
+    quiz_in_progress: bool
 
 
 class FinishOut(Schema):

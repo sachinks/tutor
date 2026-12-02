@@ -73,6 +73,9 @@ request waits in Admin → AI service → Index requests; send it (and repair an
 The AI service (milestone 5) uses your own Ollama for real AI during development; automated tests never need it
 (they use the `mock` provider). Full design: [AI service](../architecture/ai-service.md).
 
+Without Ollama, `TUTOR_AI_PROVIDER=mock` answers from the lesson text. Set `TUTOR_MOCK_WORD_DELAY_MS=100` in `.env` to
+make its replies arrive word by word, like a real model, when working on the chat screen (0, the default, is instant).
+
 1. Install Ollama **inside WSL** (not Windows), so the AI service reaches it at `http://localhost:11434`:
    `curl -fsSL https://ollama.com/install.sh | sh`, then check `curl -s localhost:11434/api/version`.
 2. Pull the models:

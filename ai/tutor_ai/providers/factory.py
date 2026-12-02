@@ -15,7 +15,9 @@ class ProviderNotConfigured(RuntimeError):
 def _build_individual_provider(name: str, settings: Settings) -> ModelProvider:
     """Build an individual underlying model provider by name."""
     if name == "mock":
-        return MockProvider(dimensions=settings.embedding_dimensions)
+        return MockProvider(
+            dimensions=settings.embedding_dimensions, word_delay_seconds=settings.mock_word_delay_ms / 1000
+        )
 
     if name == "ollama":
         return OllamaProvider(

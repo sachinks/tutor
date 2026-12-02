@@ -42,7 +42,7 @@ class MissingVectorProvider(MockProvider):
 
 
 class NewModelProvider(MockProvider):
-    embedding_model = "mock-hashed-bow-v2"
+    embedding_model = "mock-other-model-for-tests"
 
 
 def client_for(database_url, provider=None):
@@ -103,13 +103,13 @@ def test_index_stores_one_chunk_per_section_with_vectors(database_url):
         "content_version_id": body["content_version_id"],
         "version_no": 1,
         "chunks": 2,
-        "embedding_model": "mock-hashed-bow-v1",
+        "embedding_model": "mock-hashed-bow-v2",
         "status": "indexed",
     }
     rows = chunks_of(database_url, lesson_id)
     assert [(r[2], r[3]) for r in rows] == [(0, "What plants need"), (1, "What plants make")]
     assert rows[0][4] == "Plants need sunlight, water and carbon dioxide to make food.\n\n[Image: A leaf in sunlight]"
-    assert all(r[1] == 1 and r[5] == "mock-hashed-bow-v1" and r[6] == 768 for r in rows)
+    assert all(r[1] == 1 and r[5] == "mock-hashed-bow-v2" and r[6] == 768 for r in rows)
 
 
 def test_replaying_a_request_returns_the_original_result_without_redoing_it(database_url):
@@ -174,7 +174,7 @@ def test_a_new_embedding_model_reindexes_the_same_version(database_url):
     with client_for(database_url, provider=NewModelProvider()) as client:
         response = client.put(f"/v1/lessons/{lesson_id}/index", json=body, headers=headers())
     assert response.json()["status"] == "indexed"
-    assert {r[5] for r in chunks_of(database_url, lesson_id)} == {"mock-hashed-bow-v2"}
+    assert {r[5] for r in chunks_of(database_url, lesson_id)} == {"mock-other-model-for-tests"}
 
 
 def test_delete_removes_the_lesson_and_is_safe_to_repeat(database_url):
@@ -220,12 +220,12 @@ def test_status_lists_every_indexed_lesson(database_url):
         response = client.get("/v1/index/status", headers=AUTH)
     assert response.status_code == 200
     data = response.json()
-    assert data["embedding_model"] == "mock-hashed-bow-v1"
+    assert data["embedding_model"] == "mock-hashed-bow-v2"
     listed = {row["lesson_id"]: row for row in data["lessons"]}
     assert str(second) not in listed
     row = listed[str(first)]
     assert row["content_version_id"] == body["content_version_id"]
-    assert (row["version_no"], row["chunks"], row["embedding_model"]) == (5, 2, "mock-hashed-bow-v1")
+    assert (row["version_no"], row["chunks"], row["embedding_model"]) == (5, 2, "mock-hashed-bow-v2")
     assert row["indexed_at"]
 
 

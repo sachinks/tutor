@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     ollama_embed_model: str = Field("nomic-embed-text", alias="TUTOR_OLLAMA_EMBED_MODEL", min_length=1)
     ollama_keep_alive: str = Field("30m", alias="TUTOR_OLLAMA_KEEP_ALIVE")
     ollama_max_batch_size: int = Field(32, alias="TUTOR_OLLAMA_MAX_BATCH_SIZE", ge=1, le=64)
+    # Mock only: pause between words so streaming is visible locally; 0 (default) = instant.
+    mock_word_delay_ms: int = Field(0, alias="TUTOR_MOCK_WORD_DELAY_MS", ge=0, le=2000)
     ollama_timeout_seconds: float = Field(180.0, alias="TUTOR_OLLAMA_TIMEOUT_SECONDS", gt=0, le=900)
     # Gemini chat configuration
     gemini_api_key: SecretStr | None = Field(

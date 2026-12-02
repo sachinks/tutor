@@ -11,6 +11,7 @@ defines X ("… is called a dataset", "A dataset is …") wins over one that mer
 as demo replies and only ever quote the lesson.
 """
 
+import asyncio
 import hashlib
 import math
 import re
@@ -84,7 +85,7 @@ def _score(question: str, sentence: str) -> int:
 
 def hashed_embedding(text: str, dimensions: int) -> list[float]:
     vector = [0.0] * dimensions
-    for word in tokens(text):
+    for word in (_stem(w) for w in tokens(text)):
         digest = hashlib.blake2b(word.encode(), digest_size=8).digest()
         index = int.from_bytes(digest[:4], "big") % dimensions
         sign = 1.0 if digest[4] & 1 else -1.0
@@ -156,16 +157,57 @@ def _opening_sentence(system: str) -> tuple[str | None, str | None, str | None]:
     return label, sentences[0], sentences[1] if len(sentences) > 1 else None
 
 
+EXAMPLE_OFFER = "Would you like an example?"
+_PASSAGE_WITH_HEADING = re.compile(r"^\[(P\d+)\]\s*([^\n]*)\n(.*?)(?=\n\n\[P\d+\]|\Z)", re.MULTILINE | re.DOTALL)
+_YES = frozenset("yes yeah yep yup sure ok okay please go on more y ya haan".split())
+_EXAMPLE_HEADING = re.compile(r"\b(?:example|try it|activity|practice)\b", re.IGNORECASE)
+_EXAMPLE_SENTENCE = re.compile(
+    r"\b(?:for example|for instance|e\.g\.|such as|imagine|suppose|look at)\b", re.IGNORECASE
+)
+
+
+def _wants_example(question: str, previous_reply: str) -> bool:
+    """'give me an example', or a plain 'yes' right after the tutor offered one."""
+    words = {w.lower() for w in _WORD.findall(question)}
+    if words & {"example", "examples", "instance"}:
+        return True
+    return bool(words) and words <= _YES and previous_reply.rstrip().endswith(EXAMPLE_OFFER)
+
+
+def _example(system: str, previous_reply: str) -> tuple[str | None, str | None]:
+    """(label, example text) from the lesson: a worked-example or 'Try it' passage first, then a sentence that gives
+    an example ("such as", "for example") — from the passage the previous answer cited when possible."""
+    passages = _PASSAGE_WITH_HEADING.findall(system)
+    if not passages:
+        return None, None
+    cited = set(re.findall(r"\[(P\d+)\]", previous_reply))
+    ordered = sorted(passages, key=lambda p: p[0] not in cited)  # the cited passage first, otherwise lesson order
+    for label, heading, text in passages:
+        if _EXAMPLE_HEADING.search(heading):
+            return label, " ".join(_sentences(text)[:2])
+    for label, _heading, text in ordered:
+        for sentence in _sentences(text):
+            if _EXAMPLE_SENTENCE.search(sentence):
+                return label, sentence
+    return None, None
+
+
 class MockProvider:
     name = "mock"
     chat_model = "mock-tutor-v1"
-    embedding_model = "mock-hashed-bow-v1"
+    # v2: words are singularised before hashing ("features" = "feature"). A new name makes Django re-index every lesson
+    # (sync_ai_index compares the embedding model), so old v1 vectors are never compared with v2 queries.
+    embedding_model = "mock-hashed-bow-v2"
 
-    def __init__(self, dimensions: int = 768) -> None:
+    def __init__(self, dimensions: int = 768, word_delay_seconds: float = 0.0) -> None:
         self.dimensions = dimensions
+        # A pause between words, so local development shows a reply arriving word by word like a real model
+        # (TUTOR_MOCK_WORD_DELAY_MS). 0 = instant, which tests and the hosted demo use.
+        self.word_delay_seconds = word_delay_seconds
 
     async def chat(self, messages: list[Message], *, max_tokens: int, temperature: float) -> AsyncIterator[str]:
         question = next((m.content for m in reversed(messages) if m.role == "user"), "")
+        previous_reply = next((m.content for m in reversed(messages) if m.role == "assistant"), "")
         system = "\n".join(m.content for m in messages if m.role == "system")
         asked = set(tokens(question))
         if asked and asked <= OVERVIEW_WORDS:  # "what is this lesson about?": the lesson's opening, not a word match
@@ -174,7 +216,12 @@ class MockProvider:
             label, found, following = _best_passage_sentence(question, system)
         cite = f" [{label}]" if label else ""
         mode = _mode(system)
-        if not found:
+        example_label, example = (None, None)
+        if mode != "hint" and _wants_example(question, previous_reply):
+            example_label, example = _example(system, previous_reply)
+        if example:
+            reply = f"{DEMO_PREFIX}Here's an example from the lesson: {example} [{example_label}] What do you notice?"
+        elif not found:
             reply = f"{DEMO_PREFIX}That isn't covered in this lesson. Shall we go back to what the lesson is about?"
         elif mode == "hint":
             reply = (
@@ -187,9 +234,11 @@ class MockProvider:
             )
         else:
             more = f" {following}" if following else ""
-            reply = f"{DEMO_PREFIX}{found}{more}{cite} Would you like an example?"
+            reply = f"{DEMO_PREFIX}{found}{more}{cite} {EXAMPLE_OFFER}"
         words = reply.split(" ")
         for i, word in enumerate(words[: max(max_tokens, 1)]):
+            if i and self.word_delay_seconds:
+                await asyncio.sleep(self.word_delay_seconds)
             yield word if i == 0 else " " + word
 
     async def embed(self, texts: list[str], *, kind: EmbeddingKind) -> list[list[float]]:

@@ -15,7 +15,7 @@ MOCK = MockProvider()
 
 
 class OtherModelProvider(MockProvider):
-    embedding_model = "mock-hashed-bow-v2"
+    embedding_model = "mock-other-model-for-tests"
 
 
 def run(database_url, operation):

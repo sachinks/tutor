@@ -151,6 +151,12 @@ class AccessTests(TutorBase):
         conversation = TutorConversation.objects.get(pk=data["id"])
         self.assertEqual(conversation.content_version_id, self.version.pk)
 
+    def test_usage_before_the_first_question(self):
+        self.assertEqual(self.client.get("/api/v1/tutor/usage").json(), {"used": 0, "limit": 50, "left": 50})
+        waiting = self.make_student("waiting-usage@example.com", status="awaiting_consent")
+        self.client.force_login(waiting)
+        self.assertEqual(self.client.get("/api/v1/tutor/usage").status_code, 403)
+
     def test_the_free_module_does_not_include_the_tutor(self):
         free_only = self.make_student("free@example.com")
         self.client.force_login(free_only)
@@ -219,7 +225,7 @@ class TurnTests(TutorBase):
         response = self.send(conversation)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "text/event-stream")
-        self.assertEqual(response["Cache-Control"], "no-cache")
+        self.assertEqual(response["Cache-Control"], "no-cache, no-transform")
         events = parse(response)
         self.assertEqual([name for name, _ in events], ["meta", "delta", "delta", "final"])
         self.assertEqual(events[0][1], {"mode": "explain", "conversation_id": str(conversation.pk)})

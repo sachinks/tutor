@@ -968,6 +968,10 @@
             "title": "Module Title",
             "type": "string"
           },
+          "quiz_in_progress": {
+            "title": "Quiz In Progress",
+            "type": "boolean"
+          },
           "sections": {
             "items": {
               "additionalProperties": true,
@@ -1001,7 +1005,8 @@
           "version_no",
           "sections",
           "skills",
-          "has_quiz"
+          "has_quiz",
+          "quiz_in_progress"
         ],
         "title": "LessonOut",
         "type": "object"
@@ -3591,6 +3596,34 @@
           }
         ],
         "summary": "Send",
+        "tags": [
+          "tutor"
+        ]
+      }
+    },
+    "/api/v1/tutor/usage": {
+      "get": {
+        "description": "Today's tutor messages (IST day): used, limit and left, shown in the chat before the first question.",
+        "operationId": "apps_tutor_api_usage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Usage",
         "tags": [
           "tutor"
         ]

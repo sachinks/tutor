@@ -58,6 +58,7 @@ each milestone release.
 | Automated, AI service | `cd ai && ./dev.sh` | 96% branch coverage, all green |
 | Smoke journey (server running) | `python qa/smoke_test.py` | 28/28 PASS |
 | Tutor end to end (TC-AIT-01) | `python qa/tutor_live_check.py http://127.0.0.1:8000` (and without the URL for the hosted demo) | PASS locally and hosted |
+| Tutor streams through the web app (no buffering) | AI service with `TUTOR_AI_PROVIDER=mock`, `TUTOR_MOCK_WORD_DELAY_MS=100`; `npm run build && npm start` in web; `python qa/stream_check.py http://127.0.0.1:8000 http://localhost:3000` | STREAMS for both (first delta ≈1.4 s on both) |
 | Lesson index in step | `python manage.py sync_ai_index` | 21 published, 21 indexed |
 | Hosting rehearsal | `./ai/rehearse_hosted.sh` | PASS |
 | Redis code paths (optional Redis) | `REDIS_URL=redis://localhost:6379/15 DJANGO_SETTINGS_MODULE=config.settings.dev python qa/redis_check.py` | PASS (Redis 8 client, server 7) |
