@@ -65,8 +65,11 @@ function updateLast(state: ChatState, change: (m: ChatMessage) => ChatMessage): 
 export function chatReducer(state: ChatState, action: ChatAction): ChatState {
   switch (action.type) {
     case "load":
+      // Keep hintOnly: loading the chat the server just created (first question) must not unlock the other modes
+      // while the lesson's quiz is open (bug found by the e2e tests in CI).
       return {
         ...initialChat,
+        hintOnly: state.hintOnly,
         left: action.conversation.usage.left,
         messages: (action.conversation.messages ?? []).map((m) => ({
           key: `m${m.id}`,
@@ -124,7 +127,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
         messages: updateLast(state, (m) => ({ ...m, text: action.message, status: "error" })),
       };
     case "reset":
-      return { ...initialChat, left: state.left };
+      return { ...initialChat, left: state.left, hintOnly: state.hintOnly }; // a new chat doesn't close the quiz
   }
 }
 
