@@ -336,3 +336,44 @@ class TesterAccountTests(TestCase):
             logging.getLogger("tutor.check").debug("marker")  # assertLogs needs at least one record
             creds = self.passwords(self.run_command("--count", "1"))
         self.assertNotIn(creds["tester1@test.tutor"], "\n".join(logs.output))
+
+
+@DEMO
+class EndToEndAccountTests(TestCase):
+    """POST /api/v1/dev/e2e/reset: the Playwright accounts start every test from the same state."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_demo", stdout=StringIO())
+
+    def test_reset_creates_the_accounts_and_wipes_history(self):
+        from apps.demo import e2e
+        from apps.learning.models import LessonProgress
+
+        data = e2e.reset()
+        self.assertEqual(set(data["accounts"]), {"enrolled", "free", "waiting"})
+        enrolled = User.objects.get(email=data["accounts"]["enrolled"])
+        self.assertTrue(enrolled.check_password(data["password"]))
+        self.assertEqual(enrolled.student_profile.status, "active")
+        self.assertEqual(User.objects.get(email=data["accounts"]["waiting"]).student_profile.status, "awaiting_consent")
+
+        from apps.commerce.models import Entitlement
+
+        course = Course.objects.get(slug="ai-foundations")
+        free = User.objects.get(email=data["accounts"]["free"])
+        self.assertTrue(Entitlement.objects.filter(student=enrolled, product_id=course.id).exists())
+        self.assertFalse(Entitlement.objects.filter(student=free).exists())
+
+        client = Client()
+        client.force_login(enrolled, backend="apps.accounts.backends.EmailOrMobileBackend")
+        lesson = Lesson.objects.get(slug="what-is-data")
+        self.assertEqual(client.get(f"/api/v1/lessons/{lesson.id}").status_code, 200)  # records progress
+        self.assertTrue(LessonProgress.objects.filter(student=enrolled).exists())
+
+        e2e.reset()  # again: same accounts, history gone, enrolment kept
+        self.assertFalse(LessonProgress.objects.filter(student=enrolled).exists())
+        self.assertEqual(User.objects.filter(email__startswith="e2e-").count(), 3)
+        self.assertEqual(Entitlement.objects.filter(student=enrolled).count(), 1)
+
+    def test_the_endpoint_is_not_mounted_without_dev_tools(self):
+        self.assertEqual(Client().post("/api/v1/dev/e2e/reset").status_code, 404)
