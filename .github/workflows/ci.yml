@@ -120,3 +120,84 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: API types, lint, type check, unit tests, production build
         run: npm run check
+
+  # End-to-end: a real browser through the whole stack (Next.js build → Django → AI service with the mock provider →
+  # PostgreSQL), using the demo content and the e2e accounts reset by POST /api/v1/dev/e2e/reset (dev tools on here).
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: tutor
+          POSTGRES_PASSWORD: tutor
+          POSTGRES_DB: tutor_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DATABASE_URL: postgresql://tutor:tutor@localhost:5432/tutor_e2e
+      AI_DATABASE_URL: postgresql://tutor:tutor@localhost:5432/tutor_e2e
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DJANGO_SECRET_KEY: ci-only-not-a-secret
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:3000
+      DJANGO_LOG_LEVEL: ERROR
+      TUTOR_DEV_TOOLS: "true"
+      TUTOR_DEMO_DATA: "true"
+      TUTOR_DEMO_PASSWORD: Ci-Demo-Pass-2026
+      TUTOR_ENV: local
+      TUTOR_AI_PROVIDER: mock
+      TUTOR_AI_URL: http://127.0.0.1:8001
+      TUTOR_AI_SERVICE_TOKEN: ci-only-service-token-not-a-secret-0123456789
+      PLATFORM_PYTHON: ${{ github.workspace }}/.venv-platform/bin/python
+      AI_PYTHON: ${{ github.workspace }}/.venv-ai/bin/python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install the backend and the AI service (separate environments, as in production)
+        run: |
+          python -m venv .venv-platform && .venv-platform/bin/pip install -q -r backend/requirements.txt
+          python -m venv .venv-ai && .venv-ai/bin/pip install -q -r ai/requirements.txt
+      - name: Database, migrations and demo content
+        run: |
+          psql "$DATABASE_URL" -c "CREATE EXTENSION IF NOT EXISTS vector"
+          cd backend
+          $PLATFORM_PYTHON manage.py migrate && $PLATFORM_PYTHON manage.py createcachetable
+          $PLATFORM_PYTHON manage.py seed_reference && $PLATFORM_PYTHON manage.py seed_consent
+          $PLATFORM_PYTHON manage.py seed_demo
+          cd ../ai && $AI_PYTHON -m alembic upgrade head
+      - name: Build the web app and install the browser
+        working-directory: web
+        run: npm ci && npm run build && npx playwright install --with-deps chromium
+      - name: Start the AI service, Django and the web app; index the lessons
+        run: |
+          (cd ai && nohup $AI_PYTHON -m uvicorn tutor_ai.main:create_app --factory --port 8001 > ../ai.log 2>&1 &)
+          (cd backend && nohup $PLATFORM_PYTHON manage.py runserver 8000 --noreload > ../django.log 2>&1 &)
+          (cd web && nohup npm run start > ../web.log 2>&1 &)
+          for url in http://127.0.0.1:8001/health http://127.0.0.1:8000/api/v1/health http://localhost:3000; do
+            for i in $(seq 1 60); do curl -fs "$url" > /dev/null && break; sleep 1; done
+            curl -fs "$url" > /dev/null || { echo "not up: $url"; cat ai.log django.log web.log; exit 1; }
+          done
+          cd backend && $PLATFORM_PYTHON manage.py sync_ai_index --all --strict
+      - name: End-to-end tests
+        working-directory: web
+        run: npx playwright test
+      - name: Report and server logs (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            web/playwright-report/
+            web/test-results/
+            ai.log
+            django.log
+            web.log
+          retention-days: 7
