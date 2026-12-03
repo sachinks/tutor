@@ -211,6 +211,83 @@
         "title": "BoardOut",
         "type": "object"
       },
+      "CatalogueItemOut": {
+        "properties": {
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "path_stage": {
+            "title": "Path Stage",
+            "type": "integer"
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "track": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "slug",
+          "title",
+          "summary",
+          "path_stage",
+          "price_paise"
+        ],
+        "title": "CatalogueItemOut",
+        "type": "object"
+      },
       "ChildBriefOut": {
         "properties": {
           "class_number": {
@@ -841,7 +918,7 @@
           },
           "results": {
             "items": {
-              "$ref": "#/components/schemas/ItemOut"
+              "$ref": "#/components/schemas/CatalogueItemOut"
             },
             "title": "Results",
             "type": "array"
