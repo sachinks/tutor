@@ -311,7 +311,7 @@ branch coverage ≥ 90%, pip-audit, and a separate CI job.
 | Environment | AI service | Provider | Database |
 |---|---|---|---|
 | Local | `uvicorn` on port 8001 in WSL | `ollama` (or `mock`) | local Postgres, schema `ai` |
-| Hosted demo (Render free) | second free web service `tutor-ai`, public https URL protected by the service token (free instances can't receive private-network traffic, D41), deploys after CI, sleeps when idle (first request after a pause waits for it to wake) | `mock` | same Neon database, role `tutor_ai` limited to schema `ai` |
+| Hosted demo (Render free) | second free web service `tutor-ai-us` (Oregon, D47), public https URL protected by the service token (free instances can't receive private-network traffic, D41), deploys after CI, sleeps when idle (first request after a pause waits for it to wake) | `mock` | same Neon database, role `tutor_ai` limited to schema `ai` |
 | Production | paid instance | `hosted` | production Neon project |
 
 ## 14. Build order
@@ -323,5 +323,5 @@ branch coverage ≥ 90%, pip-audit, and a separate CI job.
 5. Django `tutor` app. **5a done:** endpoints, access (consent + enrolment, not the free module), daily limit, quiz
    guard, SSE relay, storage of the final event only, safety flags + helplines, admin safety queue, 90-day retention
    (D40). 5b: parent view of flagged chats and topics, smoke checks.
-6. Eval runner + first golden sets; Render `tutor-ai` service.
+6. Eval runner + first golden sets. (Hosted AI service done: `tutor-ai-us`, D41 and D47.)
 7. Later: short-answer grading, author assist, weekly parent summaries.

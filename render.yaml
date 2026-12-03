@@ -53,7 +53,7 @@ services:
       - key: TUTOR_AI_URL
         sync: false  # https://tutor-ai-us.onrender.com (hosted demo); empty = no tutor (503 feature_unavailable)
       - key: TUTOR_AI_SERVICE_TOKEN
-        sync: false  # same value as on tutor-ai
+        sync: false  # same value as on tutor-ai-us
 
   # ── FastAPI AI service (milestone 5, D41) ───────────────────
   # Free instances can't receive private-network traffic, so on the hosted demo Django calls this service's public
