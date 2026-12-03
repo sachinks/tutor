@@ -22,8 +22,8 @@ export type CatalogueFilters = { class_number?: number; board?: string; subject?
 export const CATALOGUE_PAGE_SIZE = 12;
 
 /**
- * Published courses matching the filters, a page at a time. Courses only: programmes have no page in the web app yet
- * (D51). The server decides what matches (courses for every class or board always do).
+ * Published courses, then programmes, matching the filters, a page at a time (programme pages since D59). The server
+ * decides what matches: items for every class or board always do; a subject filter returns courses only.
  */
 export function useCatalogue(filters: CatalogueFilters, enabled = true) {
   return useInfiniteQuery({
@@ -33,7 +33,7 @@ export function useCatalogue(filters: CatalogueFilters, enabled = true) {
     queryFn: async ({ pageParam }) =>
       unwrap(
         await api.GET("/api/v1/catalogue/items", {
-          params: { query: { type: "course", ...filters, page: pageParam, page_size: CATALOGUE_PAGE_SIZE } },
+          params: { query: { ...filters, page: pageParam, page_size: CATALOGUE_PAGE_SIZE } },
         }),
       ),
     getNextPageParam: (last) => (last.page * last.page_size < last.total ? last.page + 1 : undefined),
@@ -48,4 +48,27 @@ export function subjectName(facets: Facets | undefined, slug: string | null | un
     if (subject) return subject.name;
   }
   return slug;
+}
+
+/** A programme: a bundle of courses at one price (S1, S2; D59). */
+export function useProgramme(slug: string) {
+  return useQuery({
+    queryKey: ["programme", slug],
+    retry: false,
+    queryFn: async () => unwrap(await api.GET("/api/v1/programmes/{slug}", { params: { path: { slug } } })),
+  });
+}
+
+/** Everything for one class at once (up to the API's 50), for the learning path. */
+export function usePathItems(classNumber: number | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ["catalogue", "path", classNumber ?? "all"],
+    enabled,
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/catalogue/items", {
+          params: { query: { ...(classNumber ? { class_number: classNumber } : {}), page_size: 50 } },
+        }),
+      ).results,
+  });
 }
