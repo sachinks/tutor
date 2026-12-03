@@ -1,19 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { LoginForm, type LoginFormValues } from "@/components/login-form";
+import { SignupLink } from "@/components/signup-link";
 import { Card } from "@/components/ui/card";
 import { Page } from "@/components/ui/page";
 import { ApiError } from "@/core/api";
 import { useLogin, useMe } from "@/core/auth";
+import { useSite } from "@/core/site";
 
 export default function LoginPage() {
   const router = useRouter();
   const me = useMe();
   const login = useLogin();
+  const site = useSite();
   const [serverError, setServerError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,10 +37,13 @@ export default function LoginPage() {
       <div className="space-y-1">
         <h1 className="font-heading text-3xl font-semibold">Log in</h1>
         <p className="text-fg-soft">
-          Welcome back. New to TUTOR?{" "}
-          <Link href="/signup" className="font-semibold text-accent hover:text-accent-hover">
-            Create a student account
-          </Link>
+          Welcome back.
+          {site.data?.signup_open ? (
+            <>
+              {" "}
+              New to TUTOR? <SignupLink className="font-semibold text-accent hover:text-accent-hover" />
+            </>
+          ) : null}
         </p>
       </div>
       <Card>

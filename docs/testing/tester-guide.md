@@ -32,8 +32,11 @@ Your cases and where to record results: the workbook `docs/testing/TUTOR-test-su
 
 ### Testing on the hosted demo
 
-Use https://tutor-platform-ovlg.onrender.com/api/v1/docs with the same demo accounts and the hosted password the
-product owner gives you. First run `python qa/smoke_test.py --hosted --base https://tutor-platform-ovlg.onrender.com`
+Open the web app at the `tutor-web` address the product owner gives you (a "Test version with made-up data" banner
+shows on every page) and log in with the demo accounts below and the hosted password the product owner gives you.
+Sign-up and adding a child are switched off there (D55): codes and approval links can't reach anyone yet, so those
+journeys are tested locally. For API checks use https://tutor-platform-ovlg.onrender.com/api/v1/docs with the same
+accounts. The first page after a quiet spell can take up to a minute (free servers wake up). First run `python qa/smoke_test.py --hosted --base https://tutor-platform-ovlg.onrender.com`
 (case TC-HOST-01). There is **no outbox** on the hosted demo, so cases that need a one-time code or an approval link
 (marked *Local* in the workbook's Environment column) are run locally.
 

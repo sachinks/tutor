@@ -12,12 +12,14 @@ import { useMe } from "@/core/auth";
 import { errorText } from "@/core/errors";
 import { useFacets } from "@/core/catalogue";
 import { useStudentSignup } from "@/core/signup";
+import { useSite } from "@/core/site";
 
 export default function SignupPage() {
   const router = useRouter();
   const me = useMe();
   const facets = useFacets();
   const signup = useStudentSignup();
+  const site = useSite();
   const [serverError, setServerError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,7 +48,11 @@ export default function SignupPage() {
         </p>
       </div>
       <Card>
-        {facets.isError ? (
+        {site.data && !site.data.signup_open ? (
+          <Notice>
+            Sign-up isn&apos;t open on this test version. Log in with one of the demo accounts you were given.
+          </Notice>
+        ) : facets.isError ? (
           <Notice tone="danger">{errorText(facets.error)}</Notice>
         ) : !facets.data ? (
           <Notice>Loading…</Notice>

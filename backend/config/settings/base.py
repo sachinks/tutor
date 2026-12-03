@@ -44,6 +44,14 @@ FRONTEND_URL = env("FRONTEND_URL", "http://localhost:3000")  # used in links sen
 # Number of reverse proxies in front of Django that append to X-Forwarded-For (Render: 1). With 0 the
 # header is ignored, because a client can set it to anything. Used for rate limits and audit IPs.
 TUTOR_TRUSTED_PROXIES = int(env("TUTOR_TRUSTED_PROXIES", "0"))
+# Shared secret with the web app's proxy (web/src/proxy.ts). Requests carrying it may name the visitor's IP in
+# X-Tutor-Client-IP, because the web app sits between the visitor and Django and would otherwise be "the client" for
+# every request (D55). Empty = the header is never trusted.
+TUTOR_WEB_PROXY_TOKEN = env("TUTOR_WEB_PROXY_TOKEN", "")
+
+# New accounts (student sign-up, parent sign-up, a parent adding a child). Off on the hosted demo until real SMS/email
+# and the final consent text exist: codes and approval links can't reach anyone there (D55).
+TUTOR_SIGNUP_OPEN = env_bool("TUTOR_SIGNUP_OPEN", True)
 
 INSTALLED_APPS = [
     "django.contrib.admin",

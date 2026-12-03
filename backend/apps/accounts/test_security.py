@@ -45,6 +45,30 @@ class ClientIpTests(SimpleTestCase):
     def test_two_proxies(self):
         self.assertEqual(client_ip(self.request("6.6.6.6, 203.0.113.9, 10.1.1.1")), "203.0.113.9")
 
+    def proxied(self, token, ip, xff="6.6.6.6, 203.0.113.9"):
+        return RequestFactory().get(
+            "/",
+            REMOTE_ADDR="10.0.0.1",
+            HTTP_X_FORWARDED_FOR=xff,
+            HTTP_X_TUTOR_PROXY_TOKEN=token,
+            HTTP_X_TUTOR_CLIENT_IP=ip,
+        )
+
+    @override_settings(TUTOR_TRUSTED_PROXIES=1, TUTOR_WEB_PROXY_TOKEN="s3cret-token-for-tests")
+    def test_the_web_proxy_names_the_visitor_with_the_shared_secret(self):
+        # D55: through the web app Django would otherwise see the web server's address for every visitor.
+        self.assertEqual(client_ip(self.proxied("s3cret-token-for-tests", "198.51.100.7")), "198.51.100.7")
+
+    @override_settings(TUTOR_TRUSTED_PROXIES=1, TUTOR_WEB_PROXY_TOKEN="s3cret-token-for-tests")
+    def test_the_header_is_ignored_without_the_right_secret_or_a_real_ip(self):
+        for token, ip in (("wrong", "198.51.100.7"), ("", "198.51.100.7"), ("s3cret-token-for-tests", "not-an-ip")):
+            with self.subTest(token=token, ip=ip):
+                self.assertEqual(client_ip(self.proxied(token, ip)), "203.0.113.9")  # the usual X-Forwarded-For rule
+
+    @override_settings(TUTOR_TRUSTED_PROXIES=1, TUTOR_WEB_PROXY_TOKEN="")
+    def test_no_secret_configured_means_the_header_is_never_trusted(self):
+        self.assertEqual(client_ip(self.proxied("", "198.51.100.7")), "203.0.113.9")
+
     @override_settings(TUTOR_TRUSTED_PROXIES=1)
     def test_no_header_falls_back_to_remote_addr(self):
         self.assertEqual(client_ip(self.request()), "10.0.0.1")

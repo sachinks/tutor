@@ -5,7 +5,7 @@
 Hosted URL: `https://tutor-platform-ovlg.onrender.com` (free tier: the first request after idle takes up to a minute).
 After each deploy, run the smoke test against it:
 `python qa/smoke_test.py --hosted --base https://tutor-platform-ovlg.onrender.com` (from `backend/`). Hosted mode is read-only: it creates no accounts and needs no tester tools (health, HTTPS and security headers, public catalogue, anonymous access refused, tester tools off). The full sign-up → consent → quiz journey runs only locally (`python qa/smoke_test.py`).
-The AI service, worker and web app below are still planned.
+The AI service runs as `tutor-ai-us` (below); the web app as `tutor-web` (below, D55). The worker is still planned.
 
 ## Target
 
@@ -14,7 +14,7 @@ The AI service, worker and web app below are still planned.
 | Django platform | Render web service (root directory `backend/`) | `gunicorn config.asgi` with uvicorn workers · settings `config.settings.prod` |
 | AI service | Render web service (root directory `ai/`) | Reachable only with the service token |
 | Worker | Render background worker | Indexing, messages, scheduled deletions |
-| Web app | Render (or static hosting) from `web/` | |
+| Web app | Render web service `tutor-web` (root directory `web/`, Node) | `next start`; `/api/*` forwarded to the platform; see "Web app on the hosted demo" |
 | Database | Neon PostgreSQL + pgvector | Direct (non-pooled) connection string; project `tutor`, branch `production`, database `tutor`, role `tutor_owner`, pgvector 0.8.0 |
 
 Render's free Postgres is **not** used: free instances expire after 30 days.
@@ -140,3 +140,29 @@ and lesson re-indexing waits for the next deploy.
 (also as gateway fallback) and a laptop's Ollama, and logs a reminder to check that the provider's terms and plan
 allow users under 18; the Django admin home shows the same reminder on every deployed instance. `seed_demo` refuses
 the public `.env.example` demo password on any deployed instance.
+
+## Web app on the hosted demo (D55)
+
+`tutor-web` is defined in `render.yaml`. It is the only address testers use; the platform URL stays for the API, the
+admin and the smoke test.
+
+- **Build:** `npm ci && npm run build` in `web/`; the build generates API types from
+  `docs/architecture/openapi.json`, so a change to that file redeploys the web app too (build filter).
+- **`API_ORIGIN`** (set by hand, needed when building): the platform's https URL. `/api/*` on the web app is forwarded
+  there, so login cookies and CSRF work as same-origin.
+- **On `tutor-platform`:** add the web app's URL to `DJANGO_CSRF_TRUSTED_ORIGINS` (keep the platform's own) and set
+  `FRONTEND_URL` to it, so links in messages to parents open the web app.
+- **Visitor IPs:** behind the web app, Django would see the web server as the client for everyone (one shared
+  rate-limit bucket; the web server's IP in consent records). The web app's proxy (`web/src/proxy.ts`) therefore sends
+  `X-Tutor-Client-IP` with the secret `TUTOR_WEB_PROXY_TOKEN`; Django trusts that header only with the secret
+  (`apps/core/http.client_ip`) and otherwise keeps the `X-Forwarded-For` rule. Render generates the secret on
+  `tutor-web` and copies it to `tutor-platform` (`fromService`); rotate by regenerating it on `tutor-web` and
+  redeploying both.
+- **Sign-up is closed** on the hosted demo (`TUTOR_SIGNUP_OPEN=false`): no student or parent sign-up and no adding a
+  child, because codes and approval links can't reach anyone yet (no SMS/email provider) and the consent text is a
+  draft. Testers use the demo accounts. The web app reads `GET /api/v1/site` and hides the sign-up links, and shows a
+  "Test version with made-up data" banner whenever `TUTOR_DEMO_DATA` is on.
+- **Check after deploy:** the web URL opens with the banner; log in as a demo student, open a chapter, ask the tutor
+  (`stream_check` on the platform URL measures streaming); as the demo parent, pause a demo child and turn the account
+  back on: the two audit log entries in the Django admin show your own IP, not the web server's.
+

@@ -27,8 +27,10 @@ Every error body also carries `request_id` (same value as the `X-Request-ID` res
 | 403 | `consent_required` | Student is waiting for, or lost, parental consent |
 | 403 | `contact_not_verified` | Parent must verify mobile/email first |
 | 403 | `not_entitled` | Lesson needs an enrolment |
+| 403 | `signup_closed` | New accounts are switched off here (`TUTOR_SIGNUP_OPEN=false`, the hosted demo, D55) |
 | 404 | `not_found` | |
 | 409 | `already_registered` / `already_has_guardian` / `conflict` | State doesn't allow the action |
+| 409 | `consent_changed` | The consent text changed after the parent read it; show the new text and ask again (D54) |
 | 410 | `link_expired` | Approval link expired or already used |
 | 429 | `limit_reached` | Rate or daily limit. Rate limits add a `Retry-After` header (seconds) |
 | 500 | `server_error` | Unexpected failure; details are only in the server log, found by `request_id` |
@@ -64,6 +66,7 @@ Permission shorthand: **Public** · **Auth** (any logged-in user) · **Student�
 | Method | Path | Who | Purpose |
 |---|---|---|---|
 | GET | `/health` | Public | `{ok, db}` for platform health checks |
+| GET | `/site` | Public | `{signup_open, demo}`: the web app hides sign-up when closed and shows the tester banner on a demo (D55) |
 
 ### Auth and profile
 
