@@ -92,8 +92,9 @@ chat or files.
    `REVOKE CREATE ON DATABASE tutor FROM tutor_ai;` once a deploy with the change is live.)
    Build its **direct** (non-pooled) connection string: the owner's string with `tutor_ai:<password>` as user and
    password.
-2. **Render service `tutor-ai`.** It is defined in `render.yaml` (the Blueprint), so merging it to `main` makes
-   Render create the service (Blueprint → sync). Then open `tutor-ai` → Environment and set the two secret values:
+2. **Render service `tutor-ai-us`** (Oregon: Gemini refuses requests from Render Singapore, D47). It is defined in
+   `render.yaml` (the Blueprint), so merging it to `main` makes Render create the service (Blueprint → sync). Then open
+   `tutor-ai-us` → Environment and set the two secret values:
    `AI_DATABASE_URL` (step 1) and `TUTOR_AI_SERVICE_TOKEN` (a new random value, ≥ 32 characters), and deploy. Until
    they are set its first deploy fails, which is expected. `https://<service>.onrender.com/health` then answers
    `{"ok": true, "db": true, "provider": "mock", "provider_ok": true}`.
@@ -103,7 +104,7 @@ chat or files.
 4. **Check.** As an enrolled demo student, start a tutor chat and send a message (TC-AIT-01). The first message after
    the AI service has slept can take up to a minute.
 
-Rotating the token: set `TUTOR_AI_SERVICE_TOKEN_PREVIOUS` on `tutor-ai` to the old value and a new
+Rotating the token: set `TUTOR_AI_SERVICE_TOKEN_PREVIOUS` on `tutor-ai-us` to the old value and a new
 `TUTOR_AI_SERVICE_TOKEN` on both services; remove `…_PREVIOUS` after both have redeployed.
 
 ### Choosing the AI setup on Render (D48)
