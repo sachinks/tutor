@@ -1,12 +1,13 @@
 import clsx from "clsx";
 
 import { RichText } from "@/components/rich-text";
+import { withCitationMarks } from "@/core/citations";
 import { type ChatMessage, MODES } from "@/core/tutor";
 
 const modeLabel = (mode: string) => MODES.find((m) => m.value === mode)?.label ?? mode;
 
-/** One chat bubble. Tutor replies show their sources ([P#] = passage in this lesson) and, for safety replies,
- * helplines the student can call. */
+/** One chat bubble. Tutor replies show their sources as numbered chips, matched by superscript numbers in the text
+ * where the tutor cited a passage ([P#] in the raw reply, D57), and, for safety replies, helplines to call. */
 export function ChatMessageView({ message }: { message: ChatMessage }) {
   if (message.role === "student") {
     return (
@@ -17,6 +18,7 @@ export function ChatMessageView({ message }: { message: ChatMessage }) {
       </div>
     );
   }
+  const shown = withCitationMarks(message.text, message.citations);
   return (
     <div className="max-w-[92%] space-y-2">
       <p className="text-xs font-semibold text-muted">Tutor · {modeLabel(message.mode)}</p>
@@ -28,7 +30,7 @@ export function ChatMessageView({ message }: { message: ChatMessage }) {
         )}
         role={message.status === "error" ? "alert" : undefined}
       >
-        {message.text ? <RichText text={message.text} /> : null}
+        {shown ? <RichText text={shown} /> : null}
         {message.status === "streaming" ? (
           <span aria-label="tutor is typing" className="typing inline-flex">
             <span />
@@ -55,9 +57,9 @@ export function ChatMessageView({ message }: { message: ChatMessage }) {
       {message.citations?.length ? (
         <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
           <span>Sources:</span>
-          {message.citations.map((c) => (
-            <span key={c.label} title={c.label} className="rounded-full bg-subtle px-2 py-0.5 text-fg-soft">
-              {c.heading || c.label}
+          {message.citations.map((c, i) => (
+            <span key={c.label} className="rounded-full bg-subtle px-2 py-0.5 text-fg-soft">
+              <span className="font-semibold text-accent">{i + 1}</span> {c.heading || c.label}
             </span>
           ))}
         </p>

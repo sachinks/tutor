@@ -19,7 +19,8 @@ describe("ChatMessageView", () => {
     );
     expect(screen.getByText("Guide me", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("dataset").tagName).toBe("STRONG");
-    expect(screen.getByText("Data is recorded observations")).toBeInTheDocument();
+    expect(screen.getByText(/Data is recorded observations/)).toHaveTextContent("1 Data is recorded observations");
+    expect(screen.getByText(/is a table/)).toHaveTextContent("A dataset is a table.¹"); // [P2] shown as source 1 (D57)
   });
 
   it("shows helplines as phone links on a safety reply", () => {
