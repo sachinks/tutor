@@ -57,10 +57,10 @@ TUTOR_WEB_PROXY_TOKEN = env("TUTOR_WEB_PROXY_TOKEN", "")
 # and the final consent text exist: codes and approval links can't reach anyone there (D55).
 TUTOR_SIGNUP_OPEN = env_bool("TUTOR_SIGNUP_OPEN", True)
 
-# The demo checkout: parents "pay" for a course without money moving (D58), until Razorpay. On by default only in local
-# development (DEBUG); the hosted demo sets it in render.yaml. Works only together with TUTOR_DEMO_DATA, so a real
-# deployment (no demo data) can never take a fake payment.
-TUTOR_DEMO_PAYMENTS = env_bool("TUTOR_DEMO_PAYMENTS", DEBUG)
+# The demo checkout: parents "pay" for a course without money moving (D58), until Razorpay. Off here; on by default in
+# config.settings.dev (local development and CI's e2e job), and the hosted demo sets it in render.yaml. Works only
+# together with TUTOR_DEMO_DATA, so a real deployment (no demo data) can never take a fake payment.
+TUTOR_DEMO_PAYMENTS = env_bool("TUTOR_DEMO_PAYMENTS", False)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
