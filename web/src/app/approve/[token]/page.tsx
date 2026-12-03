@@ -96,11 +96,11 @@ export default function ApprovePage() {
           </p>
           <h1 className="font-heading text-2xl font-semibold">{child} can start learning now</h1>
           <p className="text-fg-soft">
-            Thank you. You can pause {child}&apos;s account at any time; your parent dashboard comes in the next
-            update.
+            Thank you. Your account shows {child}&apos;s progress, and you can pause their account there at any
+            time.
           </p>
           <Link href="/home" className={buttonClass("primary", "mx-auto")}>
-            Go to your account
+            See {child}&apos;s progress
           </Link>
         </Card>
       </Shell>
