@@ -86,11 +86,12 @@ def test_unknown_names_and_bad_version_names_are_refused(tmp_path):
 def test_the_highest_version_is_active(tmp_path):
     for version in ("v1", "v2", "v10", "v9"):
         write(tmp_path, "tutor", version, REAL_V1)
+    write(tmp_path, "assist", "v1", (REAL_DIR / "assist" / "v1.md").read_text(encoding="utf-8"))
     registry = PromptRegistry.load(tmp_path)
     assert registry.active("tutor").version == "v10"
-    assert registry.active_refs() == {"tutor": "v10"}
+    assert registry.active_refs() == {"assist": "v1", "tutor": "v10"}
     assert registry.get("tutor", "v2").number == 2
-    assert len(registry.all()) == 4
+    assert len(registry.all()) == 5
     with pytest.raises(PromptError, match="unknown prompt tutor/v3"):
         registry.get("tutor", "v3")
 

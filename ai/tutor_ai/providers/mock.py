@@ -192,6 +192,29 @@ def _example(system: str, previous_reply: str) -> tuple[str | None, str | None]:
     return None, None
 
 
+ASSIST_MARK = "You help a TUTOR teacher write one section of a lesson"
+
+
+def _assist_field(text: str, label: str) -> str:
+    match = re.search(rf"^{label}: (.*)$", text, re.MULTILINE)
+    return match.group(1).strip() if match else ""
+
+
+def _assist_draft(messages: list[Message]) -> str:
+    """A predictable section draft for local development and tests (D62): built from the teacher's own notes, so the
+    studio flow can be shown without a model. Real providers write properly."""
+    user = next((m.content for m in reversed(messages) if m.role == "user"), "")
+    heading = _assist_field(user, "Section heading") or "this idea"
+    notes = _assist_field(user, "Teacher's notes for this section").rstrip(".") or f"what {heading.lower()} means"
+    prefix = DEMO_PREFIX.replace("tutor", "draft")  # "(Demo draft) ": nobody mistakes it for a real model's text
+    return (
+        f"{prefix}In this part we look at **{heading.lower()}**. "
+        f"{notes[0].upper()}{notes[1:]}."
+        "\n\nThink of a cricket match: the scorer writes down every ball, and those records help the team plan the "
+        "next game. Look for the same idea around you today."
+    )
+
+
 class MockProvider:
     name = "mock"
     chat_model = "mock-tutor-v1"
@@ -206,6 +229,10 @@ class MockProvider:
         self.word_delay_seconds = word_delay_seconds
 
     async def chat(self, messages: list[Message], *, max_tokens: int, temperature: float) -> AsyncIterator[str]:
+        if any(m.role == "system" and ASSIST_MARK in m.content for m in messages):
+            for i, word in enumerate(_assist_draft(messages).split(" ")):
+                yield word if i == 0 else " " + word
+            return
         question = next((m.content for m in reversed(messages) if m.role == "user"), "")
         previous_reply = next((m.content for m in reversed(messages) if m.role == "assistant"), "")
         system = "\n".join(m.content for m in messages if m.role == "system")

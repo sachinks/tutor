@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { useLogout, useMe } from "@/core/auth";
+import { STUDIO_ROLES } from "@/core/studio";
 
 export function SiteHeader() {
   const me = useMe();
   const logout = useLogout();
   const router = useRouter();
   const first = me.data?.full_name.split(" ")[0] ?? "";
+  const studio = (me.data?.roles ?? []).some((r) => STUDIO_ROLES.has(r.role));
   return (
     <header className="border-b border-border bg-surface print:hidden">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -24,6 +26,11 @@ export function SiteHeader() {
           <Link href="/path" className="hidden text-[15px] font-semibold text-fg-soft hover:text-accent sm:inline">
             Path
           </Link>
+          {studio ? (
+            <Link href="/studio" className="text-[15px] font-semibold text-fg-soft hover:text-accent">
+              Studio
+            </Link>
+          ) : null}
         {me.data ? (
           <div className="flex items-center gap-3">
             <span

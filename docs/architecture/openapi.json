@@ -97,6 +97,34 @@
         "title": "AddChildIn",
         "type": "object"
       },
+      "AllowedOut": {
+        "properties": {
+          "edit": {
+            "title": "Edit",
+            "type": "boolean"
+          },
+          "publish": {
+            "title": "Publish",
+            "type": "boolean"
+          },
+          "review": {
+            "title": "Review",
+            "type": "boolean"
+          },
+          "submit": {
+            "title": "Submit",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "edit",
+          "submit",
+          "review",
+          "publish"
+        ],
+        "title": "AllowedOut",
+        "type": "object"
+      },
       "AnswerIn": {
         "properties": {
           "choice_index": {
@@ -243,6 +271,42 @@
           "blurb"
         ],
         "title": "AreaOut",
+        "type": "object"
+      },
+      "AssistIn": {
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "title": "Notes",
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading"
+        ],
+        "title": "AssistIn",
+        "type": "object"
+      },
+      "AssistOut": {
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "provider"
+        ],
+        "title": "AssistOut",
         "type": "object"
       },
       "AttemptOut": {
@@ -536,6 +600,30 @@
           "label"
         ],
         "title": "ClassOut",
+        "type": "object"
+      },
+      "CommentOut": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "author",
+          "text",
+          "created_at"
+        ],
+        "title": "CommentOut",
         "type": "object"
       },
       "CompletedCourseOut": {
@@ -2178,6 +2266,62 @@
         "title": "QuestionOut",
         "type": "object"
       },
+      "QueueItemOut": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_ai_draft": {
+            "title": "Is Ai Draft",
+            "type": "boolean"
+          },
+          "lesson_title": {
+            "title": "Lesson Title",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "version_no": {
+            "title": "Version No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "lesson_title",
+          "course_title",
+          "version_no",
+          "status",
+          "author",
+          "is_ai_draft"
+        ],
+        "title": "QueueItemOut",
+        "type": "object"
+      },
       "QuizHistoryOut": {
         "properties": {
           "lesson_title": {
@@ -2290,6 +2434,36 @@
         "title": "ResultOut",
         "type": "object"
       },
+      "ReviewIn": {
+        "properties": {
+          "checklist": {
+            "default": [],
+            "items": {
+              "type": "boolean"
+            },
+            "title": "Checklist",
+            "type": "array"
+          },
+          "comment": {
+            "default": "",
+            "title": "Comment",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "request_changes"
+            ],
+            "title": "Decision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
       "ReviewOut": {
         "properties": {
           "lesson_id": {
@@ -2358,6 +2532,45 @@
           "role"
         ],
         "title": "RoleOut",
+        "type": "object"
+      },
+      "SaveIn": {
+        "properties": {
+          "ai_used": {
+            "default": false,
+            "title": "Ai Used",
+            "type": "boolean"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionIO"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "title": "SaveIn",
+        "type": "object"
+      },
+      "SectionIO": {
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading",
+          "text"
+        ],
+        "title": "SectionIO",
         "type": "object"
       },
       "SiteOut": {
@@ -2602,6 +2815,111 @@
         "title": "StudentSignupIn",
         "type": "object"
       },
+      "StudioHomeOut": {
+        "properties": {
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/StudioLessonOut"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "to_publish": {
+            "items": {
+              "$ref": "#/components/schemas/QueueItemOut"
+            },
+            "title": "To Publish",
+            "type": "array"
+          },
+          "to_review": {
+            "items": {
+              "$ref": "#/components/schemas/QueueItemOut"
+            },
+            "title": "To Review",
+            "type": "array"
+          }
+        },
+        "required": [
+          "roles",
+          "lessons",
+          "to_review",
+          "to_publish"
+        ],
+        "title": "StudioHomeOut",
+        "type": "object"
+      },
+      "StudioLessonOut": {
+        "properties": {
+          "can_author": {
+            "title": "Can Author",
+            "type": "boolean"
+          },
+          "can_publish": {
+            "title": "Can Publish",
+            "type": "boolean"
+          },
+          "can_review": {
+            "title": "Can Review",
+            "type": "boolean"
+          },
+          "course_slug": {
+            "title": "Course Slug",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "published_version_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Version No"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "working": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "course_title",
+          "course_slug",
+          "can_author",
+          "can_review",
+          "can_publish"
+        ],
+        "title": "StudioLessonOut",
+        "type": "object"
+      },
       "SubmitOut": {
         "properties": {
           "course_completed": {
@@ -2745,6 +3063,103 @@
           "left"
         ],
         "title": "UsageOut",
+        "type": "object"
+      },
+      "VersionOut": {
+        "properties": {
+          "allowed": {
+            "$ref": "#/components/schemas/AllowedOut"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "checklist": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checklist",
+            "type": "array"
+          },
+          "comments": {
+            "items": {
+              "$ref": "#/components/schemas/CommentOut"
+            },
+            "title": "Comments",
+            "type": "array"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_ai_draft": {
+            "title": "Is Ai Draft",
+            "type": "boolean"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "lesson_title": {
+            "title": "Lesson Title",
+            "type": "string"
+          },
+          "live_sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionIO"
+            },
+            "title": "Live Sections",
+            "type": "array"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionIO"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version_no": {
+            "title": "Version No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "lesson_id",
+          "lesson_title",
+          "course_title",
+          "version_no",
+          "status",
+          "author",
+          "is_ai_draft",
+          "sections",
+          "live_sections",
+          "comments",
+          "allowed",
+          "checklist"
+        ],
+        "title": "VersionOut",
         "type": "object"
       },
       "WarmupAnswerIn": {
@@ -2899,6 +3314,40 @@
           "in_this_course"
         ],
         "title": "WarmupSkillOut",
+        "type": "object"
+      },
+      "WorkingOut": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_ai_draft": {
+            "title": "Is Ai Draft",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version_no": {
+            "title": "Version No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version_no",
+          "status",
+          "author",
+          "is_ai_draft"
+        ],
+        "title": "WorkingOut",
         "type": "object"
       }
     },
@@ -4592,6 +5041,339 @@
         "summary": "Today",
         "tags": [
           "learning"
+        ]
+      }
+    },
+    "/api/v1/studio/home": {
+      "get": {
+        "description": "The teacher's home (T3): their lessons, what waits for their review, what waits for them to publish.",
+        "operationId": "apps_studio_api_home",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioHomeOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Home",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/v1/studio/lessons/{lesson_id}/drafts": {
+      "post": {
+        "operationId": "apps_studio_api_start_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Start Draft",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/v1/studio/versions/{version_id}": {
+      "get": {
+        "operationId": "apps_studio_api_version",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Version",
+        "tags": [
+          "studio"
+        ]
+      },
+      "put": {
+        "operationId": "apps_studio_api_save",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/v1/studio/versions/{version_id}/assist": {
+      "post": {
+        "description": "AI assist (D62): a draft for one section, which the teacher edits; the version is then labelled AI draft.",
+        "operationId": "apps_studio_api_assist",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Assist",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/v1/studio/versions/{version_id}/publish": {
+      "post": {
+        "operationId": "apps_studio_api_publish",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Publish",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/v1/studio/versions/{version_id}/review": {
+      "post": {
+        "operationId": "apps_studio_api_review",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Review",
+        "tags": [
+          "studio"
+        ]
+      }
+    },
+    "/api/v1/studio/versions/{version_id}/submit": {
+      "post": {
+        "operationId": "apps_studio_api_submit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Submit",
+        "tags": [
+          "studio"
         ]
       }
     },

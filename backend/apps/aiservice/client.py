@@ -179,6 +179,10 @@ class AIServiceClient:
     def index_status(self) -> dict[str, Any]:
         return self._json(self._request("GET", "/v1/index/status"))
 
+    def draft_section(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """A section draft for the content studio (D62): {text, model, provider, prompt_version}."""
+        return self._json(self._request("POST", "/v1/assist/section", json=payload))
+
     def stream_turn(self, payload: dict[str, Any], *, timeout: float) -> Iterator[tuple[str, dict[str, Any]]]:
         """POST /v1/tutor/turns and yield its Server-Sent Events as (event, data) pairs, as they arrive.
 
