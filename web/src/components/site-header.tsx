@@ -10,24 +10,36 @@ export function SiteHeader() {
   const me = useMe();
   const logout = useLogout();
   const router = useRouter();
+  const first = me.data?.full_name.split(" ")[0] ?? "";
   return (
-    <header className="border-b border-border bg-surface/80 backdrop-blur">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-        <Link href={me.data ? "/home" : "/"} className="font-mono text-lg font-semibold">
-          <span className="text-accent">&gt;</span> tutor
+    <header className="border-b border-border bg-surface">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <Link href={me.data ? "/home" : "/"} className="font-heading text-xl font-semibold text-fg">
+          tutor
         </Link>
         {me.data ? (
           <div className="flex items-center gap-3">
-            <span className="hidden font-mono text-sm text-muted sm:inline">{me.data.full_name}</span>
+            <span
+              aria-hidden
+              className="grid size-9 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-hover"
+            >
+              {first.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="hidden text-sm text-fg-soft sm:inline">{me.data.full_name}</span>
             <Button
               variant="ghost"
+              className="px-3"
               onClick={() => logout.mutate(undefined, { onSettled: () => router.push("/login") })}
               disabled={logout.isPending}
             >
-              log out
+              Log out
             </Button>
           </div>
-        ) : null}
+        ) : (
+          <Link href="/login" className="text-[15px] font-semibold text-accent hover:text-accent-hover">
+            Log in
+          </Link>
+        )}
       </div>
     </header>
   );

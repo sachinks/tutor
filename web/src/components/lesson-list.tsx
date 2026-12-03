@@ -41,17 +41,23 @@ export function LessonList({ lessons, enrolled }: { lessons: LessonCard[]; enrol
         );
         return (
           <li key={lesson.id} className="flex items-center gap-3 py-3">
-            <span aria-hidden className={clsx("w-4 font-mono", lesson.finished ? "text-accent" : "text-muted")}>
-              {lesson.finished ? "✓" : "·"}
+            <span
+              aria-hidden
+              className={clsx(
+                "grid size-6 shrink-0 place-items-center rounded-full border-2 text-xs font-bold",
+                lesson.finished ? "border-success bg-success-soft text-success" : "border-border-strong text-transparent",
+              )}
+            >
+              ✓
             </span>
             {href ? (
-              <Link href={href} className="min-w-0 flex-1 truncate hover:text-accent hover:underline">
+              <Link href={href} className="min-w-0 flex-1 truncate font-medium hover:text-accent">
                 {title}
               </Link>
             ) : (
               <span className="min-w-0 flex-1 truncate text-muted">{title}</span>
             )}
-            <span className="font-mono text-xs text-muted">{lesson.est_minutes} min</span>
+            <span className="text-sm text-muted">{lesson.est_minutes} min</span>
             {label ? <Badge tone={label === "free" ? "accent" : "muted"}>{label}</Badge> : null}
           </li>
         );

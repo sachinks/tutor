@@ -1,49 +1,49 @@
 import Link from "next/link";
 
+import { Badge } from "@/components/ui/badge";
+import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { plural } from "@/core/format";
 import type { Today } from "@/core/learning";
 
-/** Today's plan from /student/today: one lesson to learn, one skill to review, the streak. */
+/** Today's plan from /student/today: the next chapter (the main action), one skill to review, the streak. */
 export function TodayCard({ today }: { today: Today }) {
   return (
-    <Card className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-mono text-sm text-muted">{"// today"}</h2>
-        <span className="font-mono text-sm">
-          {today.streak_days > 0 ? (
-            <>
-              <span className="text-accent">{plural(today.streak_days, "day")}</span> streak
-            </>
-          ) : (
-            <span className="text-muted">no streak yet</span>
-          )}
-        </span>
-      </div>
+    <div className="space-y-4">
+      <p className="text-fg-soft">
+        {today.streak_days > 0 ? `You're on a ${today.streak_days}-day streak.` : "No streak yet."}{" "}
+        One chapter today keeps it going.
+      </p>
       {today.next_lesson ? (
-        <p>
-          <span className="font-mono text-accent">learn →</span>{" "}
-          <Link href={`/lessons/${today.next_lesson.id}`} className="hover:text-accent hover:underline">
-            {today.next_lesson.title}
-          </Link>{" "}
-          <span className="text-muted">· {today.next_lesson.course_title}</span>
-        </p>
+        <Card className="flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8">
+          <div className="min-w-0 flex-1 basis-80">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent">Learn today</p>
+            <h2 className="mt-2 font-heading text-2xl font-semibold">{today.next_lesson.title}</h2>
+            <p className="mt-1 text-fg-soft">{today.next_lesson.course_title}</p>
+          </div>
+          <Link href={`/lessons/${today.next_lesson.id}`} className={buttonClass("primary", "min-h-12 px-7")}>
+            Start reading
+          </Link>
+        </Card>
       ) : (
-        <p className="text-muted">No new lesson planned for today.</p>
+        <Card>
+          <p className="text-fg-soft">No new chapter planned for today.</p>
+        </Card>
       )}
       {today.review ? (
-        <p>
-          <span className="font-mono text-accent">review →</span>{" "}
-          {today.review.lesson_id ? (
-            <Link href={`/lessons/${today.review.lesson_id}`} className="hover:text-accent hover:underline">
-              {today.review.skill_name}
-            </Link>
-          ) : (
-            today.review.skill_name
-          )}{" "}
-          <span className="text-muted">· {today.review.level}</span>
-        </p>
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="min-w-0">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-muted">Worth a quick review</span>
+            {today.review.lesson_id ? (
+              <Link href={`/lessons/${today.review.lesson_id}`} className="font-semibold text-fg hover:text-accent">
+                {today.review.skill_name}
+              </Link>
+            ) : (
+              <span className="font-semibold">{today.review.skill_name}</span>
+            )}
+          </p>
+          <Badge tone="warn">{today.review.level}</Badge>
+        </Card>
       ) : null}
-    </Card>
+    </div>
   );
 }

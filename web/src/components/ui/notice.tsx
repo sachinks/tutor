@@ -5,7 +5,10 @@ export function Notice({ tone = "muted", children }: { tone?: "muted" | "danger"
   return (
     <p
       role={tone === "danger" ? "alert" : undefined}
-      className={clsx("font-mono text-sm", tone === "danger" ? "text-danger" : "text-muted")}
+      className={clsx(
+        "text-sm",
+        tone === "danger" ? "rounded-lg bg-danger-soft px-3 py-2 text-danger" : "text-muted",
+      )}
     >
       {children}
     </p>

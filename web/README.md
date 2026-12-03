@@ -63,6 +63,9 @@ web/
 - API types are generated from `docs/architecture/openapi.json`; a backend contract change breaks the web build until
   the screens are updated (no silent drift).
 - Errors come back as Django's `{error: {code, message, fields, request_id}}`; `unwrap()` turns them into `ApiError`.
-- Look: neutral but geeky — dark first, one accent colour, monospace for headings and numbers. All colours are CSS
-  variables in `src/app/globals.css`.
+- Look (D49): light first and calm (dark follows the device), one blue accent, Lexend headings + Inter text, touch
+  targets at least 44 px. All colours are tokens in `src/app/globals.css`; pages use `Page` (`src/components/ui/page.tsx`)
+  for width and gutters.
+- A chapter is read with the tutor beside it: `ChapterNav` | text | `TutorDock` on wide screens; below 1024 px the
+  `TutorDock` turns into an "Ask the tutor" button and a bottom sheet (one instance, so it's the same conversation).
 - Exact versions only (`.npmrc` `save-exact`); Dependabot proposes upgrades monthly.

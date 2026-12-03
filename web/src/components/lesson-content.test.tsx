@@ -22,7 +22,7 @@ describe("LessonContent", () => {
     );
     expect(screen.getByRole("heading", { name: /Features and labels/ })).toBeInTheDocument();
     expect(screen.getByText("feature")).toBeInTheDocument();
-    expect(screen.getByText("example")).toBeInTheDocument();
+    expect(screen.getByText("Example")).toBeInTheDocument();
     expect(screen.getByText("[image: a fruit table]")).toBeInTheDocument();
     expect(screen.queryByText("unsupported")).not.toBeInTheDocument();
   });

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { LoginForm, type LoginFormValues } from "@/components/login-form";
 import { Card } from "@/components/ui/card";
+import { Page } from "@/components/ui/page";
 import { ApiError } from "@/core/api";
 import { useLogin, useMe } from "@/core/auth";
 
@@ -29,13 +30,14 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm space-y-6 py-8">
-      <h1 className="font-mono text-2xl font-semibold">
-        <span className="text-accent">$</span> login
-      </h1>
+    <Page width="narrow" className="space-y-6 py-12">
+      <div className="space-y-1">
+        <h1 className="font-heading text-3xl font-semibold">Log in</h1>
+        <p className="text-fg-soft">Welcome back. Pick up where you left off.</p>
+      </div>
       <Card>
         <LoginForm onSubmit={submit} serverError={serverError} />
       </Card>
-    </div>
+    </Page>
   );
 }

@@ -38,14 +38,14 @@ describe("TutorChat", () => {
       });
     });
     render(<TutorChat lessonId="l1" initial={null} />);
-    await userEvent.click(screen.getByRole("radio", { name: "guide me" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Guide me" }));
     await userEvent.type(screen.getByLabelText("Your question"), "What is a dataset?{Enter}");
 
     expect(start).toHaveBeenCalledWith("l1", "socratic");
     expect(stream).toHaveBeenCalledWith("c1", "What is a dataset?", "socratic", expect.any(Function), expect.any(AbortSignal));
     expect(await screen.findByText("Look at the table. [P1]")).toBeInTheDocument();
     expect(screen.getByText("What is a dataset?")).toBeInTheDocument();
-    expect(screen.getByText("49 left today")).toBeInTheDocument();
+    expect(screen.getByText(/49 questions left today/)).toBeInTheDocument();
     expect(screen.getByLabelText("Your question")).toHaveValue("");
   });
 
@@ -60,21 +60,22 @@ describe("TutorChat", () => {
 
   it("shows today's allowance before the first question", () => {
     render(<TutorChat lessonId="l1" initial={null} initialLeft={44} />);
-    expect(screen.getByText("44 left today")).toBeInTheDocument();
+    expect(screen.getByText(/44 questions left today/)).toBeInTheDocument();
   });
 
   it("can't send when today's messages are used up", () => {
     render(<TutorChat lessonId="l1" initial={{ ...conversation, usage: { used: 50, limit: 50, left: 0 } }} />);
-    expect(screen.getByLabelText("Your question")).toBeDisabled();
-    expect(screen.getByRole("button", { name: "ask" })).toBeDisabled();
+    expect(screen.getByText("That's all your questions for today")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Your question")).not.toBeInTheDocument(); // no box to type into
+    expect(screen.queryByRole("button", { name: "Ask" })).not.toBeInTheDocument();
   });
 
   it("starts in hint-only mode when the lesson's quiz is already open", async () => {
     const stream = vi.spyOn(tutor, "streamTurn").mockResolvedValue();
     render(<TutorChat lessonId="l1" initial={conversation} quizOpen />);
-    expect(screen.getByText(/gives hints only/)).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "explain" })).toBeDisabled();
-    expect(screen.getByRole("radio", { name: "hint" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByText(/Hints only/)).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Explain" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "Hint" })).toHaveAttribute("aria-checked", "true");
     await userEvent.type(screen.getByLabelText("Your question"), "Q1?{Enter}");
     expect(stream).toHaveBeenCalledWith("c1", "Q1?", "hint", expect.any(Function), expect.any(AbortSignal));
   });
@@ -86,6 +87,6 @@ describe("TutorChat", () => {
     });
     render(<TutorChat lessonId="l1" initial={conversation} />);
     await userEvent.type(screen.getByLabelText("Your question"), "Answer to Q1?{Enter}");
-    expect(await screen.findByText(/gives hints only/)).toBeInTheDocument();
+    expect(await screen.findByText(/Hints only/)).toBeInTheDocument();
   });
 });

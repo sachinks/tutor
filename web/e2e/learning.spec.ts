@@ -23,19 +23,19 @@ test("a quiz starts exactly one attempt, shows the result and updates progress",
 
   await logIn(page, accounts.enrolled, password);
   await page.goto(`/lessons/${ids["What is data?"]}`);
-  await page.getByRole("link", { name: "take the quiz →" }).click();
+  await page.getByRole("link", { name: "Start quiz" }).click();
   for (const [i, option] of WHAT_IS_DATA_ANSWERS.entries()) {
     await answerQuestion(page, option, i === WHAT_IS_DATA_ANSWERS.length - 1);
   }
-  await expect(page.getByText("// result")).toBeVisible();
-  await expect(page.locator("main")).toContainText("3/3");
+  await expect(page.getByText("Your result")).toBeVisible();
+  await expect(page.locator("main")).toContainText("3 / 3");
 
   await page.getByRole("link", { name: "back to course" }).click();
   await expect(page.getByText("1/3 lessons finished")).toBeVisible();
   await expect(page.getByRole("link", { name: "What is data? (finished)" })).toBeVisible();
 
   await page.goto(`/lessons/${ids["What is data?"]}`);
-  await expect(page.getByRole("link", { name: "take the quiz →" })).toBeVisible(); // not "continue the quiz"
+  await expect(page.getByRole("link", { name: "Start quiz" })).toBeVisible(); // not "continue the quiz"
   expect(starts).toBe(1); // submitting must never start a second attempt (#87 regression)
 });
 

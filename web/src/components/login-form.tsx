@@ -44,12 +44,12 @@ export function LoginForm({ onSubmit, serverError }: Props) {
         {...register("password")}
       />
       {serverError ? (
-        <p role="alert" className="rounded-md border border-danger/50 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
           {serverError}
         </p>
       ) : null}
       <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? "logging in…" : "log in"}
+        {isSubmitting ? "Logging in…" : "Log in"}
       </Button>
     </form>
   );
