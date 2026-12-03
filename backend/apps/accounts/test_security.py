@@ -65,6 +65,36 @@ class ClientIpTests(SimpleTestCase):
             with self.subTest(token=token, ip=ip):
                 self.assertEqual(client_ip(self.proxied(token, ip)), "203.0.113.9")  # the usual X-Forwarded-For rule
 
+    def edge(self, cf=None, xff="198.51.100.7, 104.22.17.40, 10.30.105.19"):
+        extra = {"REMOTE_ADDR": "10.0.0.1", "HTTP_X_FORWARDED_FOR": xff}
+        if cf is not None:
+            extra["HTTP_CF_CONNECTING_IP"] = cf
+        return RequestFactory().get("/", **extra)
+
+    @override_settings(TUTOR_TRUSTED_PROXIES=1, TUTOR_CLIENT_IP_HEADER="CF-Connecting-IP")
+    def test_the_edge_header_names_the_visitor_on_render(self):
+        # D56: Render appends internal hops to X-Forwarded-For (the hosted audit log showed 10.x addresses).
+        self.assertEqual(client_ip(self.edge("198.51.100.7")), "198.51.100.7")
+
+    @override_settings(TUTOR_TRUSTED_PROXIES=1, TUTOR_CLIENT_IP_HEADER="CF-Connecting-IP")
+    def test_a_missing_or_bad_edge_header_falls_back(self):
+        for cf in (None, "", "nonsense"):
+            with self.subTest(cf=cf):
+                self.assertEqual(client_ip(self.edge(cf)), "10.30.105.19")  # today's X-Forwarded-For rule
+
+    @override_settings(TUTOR_TRUSTED_PROXIES=1, TUTOR_CLIENT_IP_HEADER="")
+    def test_the_edge_header_is_ignored_unless_configured(self):
+        self.assertEqual(client_ip(self.edge("198.51.100.7")), "10.30.105.19")
+
+    @override_settings(
+        TUTOR_TRUSTED_PROXIES=1, TUTOR_CLIENT_IP_HEADER="CF-Connecting-IP", TUTOR_WEB_PROXY_TOKEN="s3cret-token"
+    )
+    def test_the_web_proxy_wins_over_the_edge_header(self):
+        # Through the web app the edge header names the web server; the proxy's header names the visitor.
+        request = self.edge("10.31.127.5")
+        request.META.update({"HTTP_X_TUTOR_PROXY_TOKEN": "s3cret-token", "HTTP_X_TUTOR_CLIENT_IP": "198.51.100.7"})
+        self.assertEqual(client_ip(request), "198.51.100.7")
+
     @override_settings(TUTOR_TRUSTED_PROXIES=1, TUTOR_WEB_PROXY_TOKEN="")
     def test_no_secret_configured_means_the_header_is_never_trusted(self):
         self.assertEqual(client_ip(self.proxied("", "198.51.100.7")), "203.0.113.9")

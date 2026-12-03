@@ -44,6 +44,10 @@ FRONTEND_URL = env("FRONTEND_URL", "http://localhost:3000")  # used in links sen
 # Number of reverse proxies in front of Django that append to X-Forwarded-For (Render: 1). With 0 the
 # header is ignored, because a client can set it to anything. Used for rate limits and audit IPs.
 TUTOR_TRUSTED_PROXIES = int(env("TUTOR_TRUSTED_PROXIES", "0"))
+# A header the edge network sets to the visitor's IP and overwrites if a visitor sends it, e.g. "CF-Connecting-IP" on
+# Render (Cloudflare sits in front of every Render service). Preferred over X-Forwarded-For, whose hop count Render
+# doesn't document (D56). Empty = not used.
+TUTOR_CLIENT_IP_HEADER = env("TUTOR_CLIENT_IP_HEADER", "")
 # Shared secret with the web app's proxy (web/src/proxy.ts). Requests carrying it may name the visitor's IP in
 # X-Tutor-Client-IP, because the web app sits between the visitor and Django and would otherwise be "the client" for
 # every request (D55). Empty = the header is never trusted.

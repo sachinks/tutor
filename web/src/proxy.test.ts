@@ -21,6 +21,23 @@ describe("proxy (D55)", () => {
     expect(header("x-tutor-proxy-token")).toBe("s3cret");
   });
 
+  it("prefers the edge network's header to X-Forwarded-For (D56)", () => {
+    vi.stubEnv("TUTOR_WEB_PROXY_TOKEN", "s3cret");
+    vi.stubEnv("TUTOR_TRUSTED_PROXIES", "1");
+    vi.stubEnv("TUTOR_CLIENT_IP_HEADER", "CF-Connecting-IP");
+    const header = forwarded({ "cf-connecting-ip": "198.51.100.7", "x-forwarded-for": "198.51.100.7, 10.30.105.19" });
+    expect(header("x-tutor-client-ip")).toBe("198.51.100.7");
+  });
+
+  it("falls back to X-Forwarded-For when the edge header is missing or not an IP", () => {
+    vi.stubEnv("TUTOR_WEB_PROXY_TOKEN", "s3cret");
+    vi.stubEnv("TUTOR_TRUSTED_PROXIES", "1");
+    vi.stubEnv("TUTOR_CLIENT_IP_HEADER", "CF-Connecting-IP");
+    expect(forwarded({ "x-forwarded-for": "203.0.113.9" })("x-tutor-client-ip")).toBe("203.0.113.9");
+    const bad = forwarded({ "cf-connecting-ip": "nonsense", "x-forwarded-for": "203.0.113.9" });
+    expect(bad("x-tutor-client-ip")).toBe("203.0.113.9");
+  });
+
   it("drops what a visitor sends under those names", () => {
     vi.stubEnv("TUTOR_WEB_PROXY_TOKEN", "");
     const header = forwarded({ "x-tutor-client-ip": "1.1.1.1", "x-tutor-proxy-token": "guess" });

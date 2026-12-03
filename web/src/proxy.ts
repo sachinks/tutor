@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { visitorIp } from "@/core/client-ip";
+import { edgeIp, visitorIp } from "@/core/client-ip";
 
 /**
  * Runs before /api/* is forwarded to Django (next.config.ts). Django sees the web server as "the client" for every
@@ -14,7 +14,11 @@ export function proxy(request: NextRequest) {
   headers.delete("x-tutor-proxy-token");
 
   const token = process.env.TUTOR_WEB_PROXY_TOKEN;
-  const ip = visitorIp(request.headers.get("x-forwarded-for"), Number(process.env.TUTOR_TRUSTED_PROXIES ?? "0"));
+  // Prefer the edge network's own header (D56): Render's X-Forwarded-For hop count isn't documented.
+  const edgeHeader = process.env.TUTOR_CLIENT_IP_HEADER;
+  const ip =
+    (edgeHeader ? edgeIp(request.headers.get(edgeHeader)) : null) ??
+    visitorIp(request.headers.get("x-forwarded-for"), Number(process.env.TUTOR_TRUSTED_PROXIES ?? "0"));
   if (token && ip) {
     headers.set("x-tutor-client-ip", ip);
     headers.set("x-tutor-proxy-token", token);
