@@ -20,10 +20,13 @@ export default function Landing() {
         <Link href="/courses" className={buttonClass("secondary")}>
           Browse courses
         </Link>
-        <Link href="/path" className={buttonClass("ghost")}>
-          See the learning path
+        <Link href="/explore" className={buttonClass("ghost")}>
+          Take the interest check
         </Link>
       </div>
+      <Link href="/path" className="inline-block font-semibold text-accent hover:text-accent-hover">
+        See the five-stage learning path →
+      </Link>
     </Page>
   );
 }

@@ -28,11 +28,13 @@ PUBLIC = {
     ("POST", "/api/v1/auth/signup/student"),
     ("POST", "/api/v1/auth/signup/parent"),
     ("POST", "/api/v1/auth/login"),
+    # The consent text itself, read before agreeing (D54); throttled.
     ("GET", "/api/v1/consent/current"),
-    (
-        "GET",
-        "/api/v1/site",
-    ),  # signup_open + demo flags for the web app (D55); no data  # the consent text itself; read before agreeing (D54), throttled
+    # signup_open, demo and demo_payments flags for the web app (D55, D58); no data.
+    ("GET", "/api/v1/site"),
+    # The exploratory test (S3, D60): questions without what the options mean, and scoring that stores nothing.
+    ("GET", "/api/v1/exploratory"),
+    ("POST", "/api/v1/exploratory/score"),
     ("GET", "/api/v1/consent/link/{token}"),
     ("POST", "/api/v1/consent/link/{token}/report"),
     ("GET", "/api/v1/catalogue/facets"),

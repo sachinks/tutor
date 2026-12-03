@@ -1,8 +1,13 @@
 import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
 
-import { latestMessage, randomMobile } from "./helpers";
+import { latestMessage, randomMobile, resetAccounts } from "./helpers";
 
 const PASSWORD = "Signup-Pass-2026"; // e2e-only accounts with fresh mobile numbers, never demo people
+
+// Each journey creates several accounts: start with fresh rate-limit counters (dev-only reset), as a new visitor would.
+test.beforeEach(async ({ request }) => {
+  await resetAccounts(request);
+});
 
 /** A student signs up with a parent's mobile and lands on the waiting screen; returns the approval token. */
 async function signUpStudent(page: Page, request: APIRequestContext, name: string) {

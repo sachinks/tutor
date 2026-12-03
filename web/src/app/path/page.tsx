@@ -49,7 +49,12 @@ export default function PathPage() {
           From strong foundations to frontier AI, one stage at a time
         </h1>
         <p className="max-w-2xl text-fg-soft">
-          Every course sits on one of five stages. Start where you are; each stage builds on the one before.
+          Every course sits on one of five stages. Start where you are; each stage builds on the one before. Not sure
+          what you enjoy?{" "}
+          <Link href="/explore" className="font-semibold text-accent hover:text-accent-hover">
+            Take the interest check
+          </Link>
+          .
         </p>
         <div className="max-w-xs">
           <Select
