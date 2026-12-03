@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -33,7 +34,12 @@ export default function LoginPage() {
     <Page width="narrow" className="space-y-6 py-12">
       <div className="space-y-1">
         <h1 className="font-heading text-3xl font-semibold">Log in</h1>
-        <p className="text-fg-soft">Welcome back. Pick up where you left off.</p>
+        <p className="text-fg-soft">
+          Welcome back. New to TUTOR?{" "}
+          <Link href="/signup" className="font-semibold text-accent hover:text-accent-hover">
+            Create a student account
+          </Link>
+        </p>
       </div>
       <Card>
         <LoginForm onSubmit={submit} serverError={serverError} />

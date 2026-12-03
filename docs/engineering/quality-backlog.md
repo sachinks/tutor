@@ -22,6 +22,7 @@ Priority: **P1** fix before the next feature milestone · **P2** fix before stag
 | Q23 | Tests | LLM gateway paths where both providers fail, and embedding failover, are untested (gateway.py 82%); Gemini provider is tested only with fakes (67%) | Add the failure-path tests; test Gemini against the real API before relying on it | P3 |
 | Q21 | Performance | Streaming no longer holds a worker (ASGI + async relay, #53) but tutor turns have never been load-tested | Load-test concurrent tutor turns with Locust before real students | P2 |
 | Q20 | Dependencies | `ai/` tests: Starlette 1.7 warns that its TestClient on `httpx` is deprecated in favour of `httpx2` | When FastAPI/Starlette document the replacement, switch the test client and pin it; until then the warning is harmless | P3 |
+| Q25 | AI (offline) | The mock tutor misses definitions written as "… is the **X**: …" in lessons and answers off-topic | The planned lesson-quoting mock (D48) recognises every definition form used in the seed lessons, with a test per form | P3 |
 | Q17 | Load | Locust scenarios exist (`qa/locustfile.py`) but have never been run on production-like infrastructure | Run against a staging copy of production, record p95 per endpoint against NFR-PERF-1 before launch | P3 |
 
 Closed so far: Q19 (atomic throttle via Redis Lua, #54), Q1 (DB pagination), Q2 (N+1 + query-budget tests), Q3 (rate limits + login lockout), Q4 (role-based
