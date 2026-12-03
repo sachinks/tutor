@@ -53,7 +53,8 @@ export default function QuizPage() {
       </Page>
     );
   }
-  if (!quiz.data) return <Page><Notice>Loading…</Notice></Page>;
+  // The course decides whether the tutor sits beside the quiz: wait for it, so the question doesn't jump sideways.
+  if (!quiz.data || (!lesson.data && !lesson.isError) || course.isLoading) return <Page><Notice>Loading…</Notice></Page>;
 
   const items = quiz.data.items;
   const courseSlug = lesson.data?.course_slug ?? "";

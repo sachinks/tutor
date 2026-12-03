@@ -38,7 +38,9 @@ export default function LessonPage() {
       </Page>
     );
   }
-  if (!lesson.data) return <Page><Notice>Loading…</Notice></Page>;
+  // Wait for the course too: it decides the layout (chapter list, tutor column), and showing the text first would
+  // make it jump sideways when the tutor arrives.
+  if (!lesson.data || course.isLoading) return <Page><Notice>Loading…</Notice></Page>;
 
   const l = lesson.data;
   const c = course.data;
