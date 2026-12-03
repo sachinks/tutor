@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AccountNotice } from "@/components/account-notice";
 import { AwaitingApproval } from "@/components/awaiting-approval";
 import { CourseCard } from "@/components/course-card";
+import { InterestCard } from "@/components/interest-card";
 import { ParentHome } from "@/components/parent-home";
 import { ParentRequests } from "@/components/parent-requests";
 import { TodayCard } from "@/components/today-card";
@@ -52,6 +53,7 @@ export default function HomePage() {
           ) : today.data ? (
             <TodayCard today={today.data} />
           ) : null}
+          <InterestCard />
 
           <section className="space-y-4">
             <div className="flex items-baseline justify-between gap-3">
