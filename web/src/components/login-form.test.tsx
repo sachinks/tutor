@@ -8,7 +8,7 @@ describe("LoginForm", () => {
   it("asks for both fields before submitting", async () => {
     const onSubmit = vi.fn();
     render(<LoginForm onSubmit={onSubmit} />);
-    await userEvent.click(screen.getByRole("button", { name: "log in" }));
+    await userEvent.click(screen.getByRole("button", { name: "Log in" }));
     expect(await screen.findByText("Enter your email or mobile number.")).toBeInTheDocument();
     expect(screen.getByText("Enter your password.")).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
@@ -19,7 +19,7 @@ describe("LoginForm", () => {
     render(<LoginForm onSubmit={onSubmit} />);
     await userEvent.type(screen.getByLabelText("Email or mobile"), "  esha@test.tutor ");
     await userEvent.type(screen.getByLabelText("Password"), "secret-pass");
-    await userEvent.click(screen.getByRole("button", { name: "log in" }));
+    await userEvent.click(screen.getByRole("button", { name: "Log in" }));
     expect(onSubmit).toHaveBeenCalledWith(
       { identifier: "esha@test.tutor", password: "secret-pass" },
       expect.anything(),

@@ -11,15 +11,15 @@ export function QuizResultView({ result, courseSlug }: { result: QuizResult; cou
   return (
     <Card className="space-y-5">
       <div>
-        <p className="font-mono text-xs text-muted">{"// result"}</p>
-        <p className="font-mono text-3xl font-semibold">
-          <span className="text-accent">{result.score}</span>/{result.max_score}
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">Your result</h2>
+        <p className="font-heading text-4xl font-semibold">
+          <span className="text-accent">{result.score}</span> / {result.max_score}
         </p>
       </div>
 
       {result.course_completed ? (
-        <p role="status" className="rounded-md border border-accent p-3 font-mono text-sm text-accent">
-          course completed. well done!
+        <p role="status" className="rounded-xl bg-success-soft p-3 font-semibold text-success">
+          Course completed. Well done!
         </p>
       ) : null}
 
@@ -28,7 +28,7 @@ export function QuizResultView({ result, courseSlug }: { result: QuizResult; cou
           {result.skill_changes.map((change) => (
             <li key={change.skill} className="flex justify-between gap-3 text-sm">
               <span>{change.name}</span>
-              <span className="font-mono text-muted">
+              <span className="text-muted">
                 {percent(change.before)} →{" "}
                 <span className={change.after >= change.before ? "text-accent" : "text-danger"}>{percent(change.after)}</span>
               </span>
@@ -40,11 +40,11 @@ export function QuizResultView({ result, courseSlug }: { result: QuizResult; cou
       <div className="flex flex-wrap gap-3">
         {result.next_lesson_id ? (
           <Link href={`/lessons/${result.next_lesson_id}`} className={buttonClass("primary")}>
-            next lesson →
+            Next chapter →
           </Link>
         ) : null}
-        <Link href={`/courses/${courseSlug}`} className={buttonClass("ghost")}>
-          back to course
+        <Link href={`/courses/${courseSlug}`} className={buttonClass("secondary")}>
+          Back to course
         </Link>
       </div>
     </Card>

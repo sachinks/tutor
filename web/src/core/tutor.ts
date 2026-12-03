@@ -8,9 +8,9 @@ import { readSse } from "./sse";
 
 export type Mode = "explain" | "socratic" | "hint";
 export const MODES: { value: Mode; label: string }[] = [
-  { value: "explain", label: "explain" },
-  { value: "socratic", label: "guide me" },
-  { value: "hint", label: "hint" },
+  { value: "explain", label: "Explain" },
+  { value: "socratic", label: "Guide me" },
+  { value: "hint", label: "Hint" },
 ];
 export type Conversation = components["schemas"]["ConversationDetailOut"];
 export type Citation = { label: string; heading: string };

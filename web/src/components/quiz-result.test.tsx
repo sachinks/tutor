@@ -19,8 +19,8 @@ describe("QuizResultView", () => {
     );
     expect(screen.getByText("Tell features from labels")).toBeInTheDocument();
     expect(screen.getByText("61%")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "next lesson →" })).toHaveAttribute("href", "/lessons/l2");
-    expect(screen.getByRole("link", { name: "back to course" })).toHaveAttribute("href", "/courses/ai-foundations");
+    expect(screen.getByRole("link", { name: "Next chapter →" })).toHaveAttribute("href", "/lessons/l2");
+    expect(screen.getByRole("link", { name: "Back to course" })).toHaveAttribute("href", "/courses/ai-foundations");
   });
 
   it("celebrates a completed course", () => {
@@ -30,7 +30,7 @@ describe("QuizResultView", () => {
         result={{ score: 3, max_score: 3, course_completed: true, next_lesson_id: null, skill_changes: [] }}
       />,
     );
-    expect(screen.getByRole("status")).toHaveTextContent("course completed");
-    expect(screen.queryByRole("link", { name: "next lesson →" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Course completed");
+    expect(screen.queryByRole("link", { name: "Next chapter →" })).not.toBeInTheDocument();
   });
 });

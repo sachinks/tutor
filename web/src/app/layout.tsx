@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, Lexend } from "next/font/google";
 
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
@@ -7,22 +7,24 @@ import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
+// Lexend was designed for reading ease; used for headings only (D49).
+const lexend = Lexend({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-lexend" });
 
 export const metadata: Metadata = {
   title: { default: "TUTOR", template: "%s · TUTOR" },
-  description: "Learn lesson by lesson, practise, and master every skill.",
+  description: "Learn chapter by chapter, ask the tutor while you read, and master every skill.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
+    <html lang="en" className={`${inter.variable} ${lexend.variable}`}>
       <body className="min-h-dvh font-sans antialiased">
         <Providers>
           <SiteHeader />
-          <main className="mx-auto w-full max-w-3xl px-4 py-8">{children}</main>
+          {/* Each page sets its own width: reading pages are wide (chapters + text + tutor), forms are narrow. */}
+          <main className="w-full">{children}</main>
         </Providers>
       </body>
     </html>

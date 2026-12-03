@@ -5,6 +5,7 @@ import { CourseCard } from "@/components/course-card";
 import { TodayCard } from "@/components/today-card";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
+import { Page } from "@/components/ui/page";
 import { useRequireLogin } from "@/core/auth";
 import { errorText } from "@/core/errors";
 import { useMyCourses, useToday } from "@/core/learning";
@@ -16,14 +17,12 @@ export default function HomePage() {
   const courses = useMyCourses(active);
   const today = useToday(active);
 
-  if (me.isError) return <Notice tone="danger">{errorText(me.error)}</Notice>;
-  if (!me.data) return <Notice>loading…</Notice>;
+  if (me.isError) return <Page><Notice tone="danger">{errorText(me.error)}</Notice></Page>;
+  if (!me.data) return <Page><Notice>Loading…</Notice></Page>;
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-mono text-2xl font-semibold">
-        hello, <span className="text-accent">{me.data.full_name.split(" ")[0]}</span>
-      </h1>
+    <Page className="space-y-8">
+      <h1 className="font-heading text-3xl font-semibold">Hello, {me.data.full_name.split(" ")[0]}</h1>
 
       {!active ? (
         <AccountNotice studentStatus={student?.status ?? null} />
@@ -35,20 +34,20 @@ export default function HomePage() {
             <TodayCard today={today.data} />
           ) : null}
 
-          <section className="space-y-3">
-            <h2 className="font-mono text-sm text-muted">{"// my courses"}</h2>
+          <section className="space-y-4">
+            <h2 className="font-heading text-xl font-semibold">My courses</h2>
             {courses.isError ? (
               <Notice tone="danger">{errorText(courses.error)}</Notice>
             ) : !courses.data ? (
-              <Notice>loading…</Notice>
+              <Notice>Loading…</Notice>
             ) : courses.data.length === 0 ? (
               <Card>
-                <p className="text-sm text-muted">
+                <p className="text-fg-soft">
                   No courses yet. Courses you enrol in, or start through a free lesson, show up here.
                 </p>
               </Card>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 {courses.data.map((course) => (
                   <CourseCard key={course.id} course={course} />
                 ))}
@@ -57,6 +56,6 @@ export default function HomePage() {
           </section>
         </>
       )}
-    </div>
+    </Page>
   );
 }

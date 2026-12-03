@@ -7,6 +7,7 @@ import { LessonList } from "@/components/lesson-list";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
+import { Page } from "@/components/ui/page";
 import { Progress } from "@/components/ui/progress";
 import { ApiError } from "@/core/api";
 import { useMe } from "@/core/auth";
@@ -22,17 +23,17 @@ export default function CoursePage() {
   if (course.isError) {
     const notFound = course.error instanceof ApiError && course.error.status === 404;
     return (
-      <div className="space-y-4">
+      <Page className="space-y-4">
         <Notice tone="danger">
           {notFound ? "Course not found." : "Can't load this course right now. Please try again."}
         </Notice>
-        <Link href={me.data ? "/home" : "/"} className="font-mono text-sm text-accent hover:underline">
-          ← back
+        <Link href={me.data ? "/home" : "/"} className="text-sm font-semibold text-accent hover:text-accent-hover">
+          ← Back
         </Link>
-      </div>
+      </Page>
     );
   }
-  if (!course.data) return <Notice>loading…</Notice>;
+  if (!course.data) return <Page><Notice>Loading…</Notice></Page>;
 
   const c = course.data;
   const lessons = c.modules.flatMap((m) => m.lessons).filter((l) => l.has_content);
@@ -40,21 +41,24 @@ export default function CoursePage() {
   const percent = lessons.length ? (100 * finished) / lessons.length : 0;
 
   return (
-    <div className="space-y-6">
+    <Page className="space-y-6">
       {me.data ? (
-        <Link href="/home" className="font-mono text-sm text-muted hover:text-accent">
-          ← home
-        </Link>
+        <nav aria-label="Breadcrumb" className="text-sm text-muted">
+          <Link href="/home" className="hover:text-accent">
+            Home
+          </Link>{" "}
+          / {c.title}
+        </nav>
       ) : null}
 
       <header className="space-y-2">
-        <h1 className="font-mono text-2xl font-semibold">{c.title}</h1>
-        {c.boards.length ? <p className="font-mono text-xs text-muted">{c.boards.join(" / ")}</p> : null}
-        {c.summary ? <p className="text-sm">{c.summary}</p> : null}
+        <h1 className="font-heading text-3xl font-semibold">{c.title}</h1>
+        {c.boards.length ? <p className="text-sm text-muted">{c.boards.join(" / ")}</p> : null}
+        {c.summary ? <p className="max-w-2xl text-fg-soft">{c.summary}</p> : null}
         <div className="flex flex-wrap gap-2 pt-1">
           {c.enrolled ? <Badge tone="accent">enrolled</Badge> : null}
           {!c.enrolled && c.price_paise > 0 ? <Badge>{formatRupees(c.price_paise)}</Badge> : null}
-          {c.includes_ai_tutor ? <Badge>ai tutor</Badge> : null}
+          {c.includes_ai_tutor ? <Badge tone="accent">AI tutor</Badge> : null}
         </div>
       </header>
 
@@ -62,7 +66,7 @@ export default function CoursePage() {
       {lessons.length && (c.enrolled || finished > 0) ? (
         <div className="space-y-2">
           <Progress value={percent} label="course progress" />
-          <p className="font-mono text-xs text-muted">
+          <p className="text-sm text-muted">
             {finished}/{lessons.length} lessons finished
           </p>
         </div>
@@ -70,12 +74,12 @@ export default function CoursePage() {
 
       {c.modules.map((module) => (
         <Card key={module.position} className="p-4 sm:p-6">
-          <h2 className="font-mono text-sm text-muted">
-            {String(module.position).padStart(2, "0")} · {module.title}
+          <h2 className="font-heading text-lg font-semibold">
+            <span className="text-muted">{module.position}.</span> {module.title}
           </h2>
           <LessonList lessons={module.lessons} enrolled={c.enrolled} />
         </Card>
       ))}
-    </div>
+    </Page>
   );
 }

@@ -15,14 +15,15 @@ describe("TodayCard", () => {
         }}
       />,
     );
-    expect(screen.getByText("3 days")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Integers" })).toHaveAttribute("href", "/lessons/l1");
+    expect(screen.getByText(/3-day streak/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Integers" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Start reading" })).toHaveAttribute("href", "/lessons/l1");
     expect(screen.getByRole("link", { name: "Adding integers" })).toHaveAttribute("href", "/lessons/l0");
   });
 
   it("handles an empty plan", () => {
     render(<TodayCard today={{ streak_days: 0, next_lesson: null, review: null, next_session: null }} />);
-    expect(screen.getByText("no streak yet")).toBeInTheDocument();
-    expect(screen.getByText("No new lesson planned for today.")).toBeInTheDocument();
+    expect(screen.getByText(/No streak yet/)).toBeInTheDocument();
+    expect(screen.getByText("No new chapter planned for today.")).toBeInTheDocument();
   });
 });

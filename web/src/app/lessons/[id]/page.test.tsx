@@ -52,9 +52,9 @@ describe("LessonPage", () => {
     expect(await screen.findByRole("heading", { name: "Reading a timetable" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /quiz/ })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "mark as finished" }));
-    expect(await screen.findByText(/lesson finished/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "next lesson →" })).toHaveAttribute("href", "/lessons/l10");
+    await userEvent.click(screen.getByRole("button", { name: "Mark as finished" }));
+    expect(await screen.findByText(/Chapter finished/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Next chapter →" })).toHaveAttribute("href", "/lessons/l10");
     expect(calls).toContain("/api/v1/lessons/{lesson_id}/finish");
   });
 });

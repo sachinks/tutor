@@ -1,68 +1,99 @@
 @import "tailwindcss";
 
-/* Neutral but geeky (D45): dark first, one terminal-green accent, monospace for headings and numbers.
-   Every colour lives here, so a brand palette replaces it in one place. */
+/* TUTOR look (D49): light first, calm and friendly, one blue accent; Lexend for headings, Inter for text.
+   Every colour lives here as a token, so a brand palette replaces it in one place. Dark follows the device. */
 :root {
-  --bg: #0d1117;
-  --surface: #161b22;
-  --border: #30363d;
-  --fg: #e6edf3;
-  --muted: #8b949e;
-  --accent: #3fb950;
-  --accent-fg: #0d1117;
-  --danger: #f85149;
-  --grid: rgb(255 255 255 / 0.03);
-  color-scheme: dark;
+  --bg: #f6f7fa;
+  --surface: #ffffff;
+  --subtle: #f1f3f7;
+  --border: #e3e7ee;
+  --border-strong: #cdd3dd;
+  --fg: #1b2430;
+  --fg-soft: #3a4554;
+  --muted: #5b6675;
+  --accent: #2f4fc4;
+  --accent-hover: #203a99;
+  --accent-soft: #edf1ff;
+  --accent-fg: #ffffff;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --success: #1e6b44;
+  --success-soft: #e8f5ee;
+  --warn: #6b3a00;
+  --warn-soft: #fff4e5;
+  --shadow: 0 6px 18px rgb(27 36 48 / 0.18);
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #f6f8fa;
-    --surface: #ffffff;
-    --border: #d0d7de;
-    --fg: #1f2328;
-    --muted: #59636e;
-    --accent: #1a7f37;
-    --accent-fg: #ffffff;
-    --danger: #cf222e;
-    --grid: rgb(0 0 0 / 0.04);
-    color-scheme: light;
+    --bg: #0f141b;
+    --surface: #161d26;
+    --subtle: #1d2530;
+    --border: #2a3441;
+    --border-strong: #3a4554;
+    --fg: #e6ebf2;
+    --fg-soft: #c5cdd8;
+    --muted: #9aa5b4;
+    --accent: #8aa2f5;
+    --accent-hover: #b0c0f8;
+    --accent-soft: #1e2a4d;
+    --accent-fg: #0f141b;
+    --danger: #f97066;
+    --danger-soft: #3a1714;
+    --success: #6fd09a;
+    --success-soft: #16301f;
+    --warn: #f5c27a;
+    --warn-soft: #3a2a12;
+    --shadow: 0 6px 18px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
   }
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
   --color-accent-fg: var(--accent-fg);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+  --font-heading: var(--font-lexend), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
   background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 32px 32px;
   color: var(--fg);
 }
 
-@keyframes blink {
-  50% { opacity: 0; }
+/* The tutor's "typing" marker: three dots that pulse (still for people who prefer reduced motion). */
+@keyframes typing {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
 }
-
-.cursor::after {
-  content: "_";
-  margin-left: 2px;
-  color: var(--accent);
-  animation: blink 1s step-end infinite;
+.typing span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 3px;
+  border-radius: 9999px;
+  background: var(--muted);
+  animation: typing 1.2s infinite;
 }
-
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
 @media (prefers-reduced-motion: reduce) {
-  .cursor::after { animation: none; }
+  .typing span { animation: none; opacity: 0.6; }
 }

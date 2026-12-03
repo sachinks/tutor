@@ -5,7 +5,7 @@ import { lessonIds, logIn, resetAccounts } from "./helpers";
 /** Sends a question and waits until the tutor's reply has arrived and finished streaming (not just until the button
  * is back: that is also true a split second before the reply starts, which hid a real bug on fast machines). */
 async function ask(page: import("@playwright/test").Page, question: string) {
-  const replies = page.getByText(/^tutor · /);
+  const replies = page.getByText(/^Tutor · /);
   const before = await replies.count();
   await page.getByLabel("Your question").fill(question);
   await page.getByLabel("Your question").press("Enter");
@@ -18,17 +18,17 @@ test("the tutor answers from the lesson and follows up with an example", async (
   const ids = await lessonIds(request);
   await logIn(page, accounts.enrolled, password);
   await page.goto(`/lessons/${ids["What is data?"]}`);
-  await expect(page.getByText("50 left today")).toBeVisible(); // shown before the first question
+  await expect(page.getByText("50 questions left today")).toBeVisible(); // shown before the first question
 
   await ask(page, "What is a feature?"); // plural in the lesson ("features"): mock embeddings v2
   const chat = page.locator("[aria-live=polite]");
   await expect(chat).toContainText("features");
-  await expect(chat).toContainText("sources:");
+  await expect(chat).toContainText("Sources:");
   await expect(chat).not.toContainText("outside this lesson");
 
   await ask(page, "yes");
   await expect(chat).toContainText("cricket scorecard");
-  await expect(page.getByText("48 left today")).toBeVisible();
+  await expect(page.getByText("48 questions left today")).toBeVisible();
 });
 
 test("while the lesson's quiz is open the tutor gives hints only, and stays that way", async ({ page, request }) => {
@@ -36,11 +36,11 @@ test("while the lesson's quiz is open the tutor gives hints only, and stays that
   const ids = await lessonIds(request);
   await logIn(page, accounts.enrolled, password);
   await page.goto(`/lessons/${ids["What is data?"]}/quiz`);
-  await expect(page.getByText("question 1/3")).toBeVisible(); // the attempt is open now
+  await expect(page.getByText("Question 1 of 3")).toBeVisible(); // the attempt is open now
 
   await page.goto(`/lessons/${ids["What is data?"]}`);
-  await expect(page.getByRole("link", { name: "continue the quiz →" })).toBeVisible();
-  await expect(page.getByText(/gives hints only/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continue quiz" })).toBeVisible();
+  await expect(page.getByText(/Hints only/)).toBeVisible();
   await expect(page.getByRole("radio", { name: "explain" })).toBeDisabled();
 
   await ask(page, "Which column is the label?");
@@ -67,5 +67,5 @@ test("a failed turn shows the server's message and keeps the daily allowance", a
   await expect(page.locator("[aria-live=polite]").getByRole("alert")).toContainText(
     "The AI tutor is switched off right now.",
   );
-  await expect(page.getByText("50 left today")).toBeVisible();
+  await expect(page.getByText("50 questions left today")).toBeVisible();
 });

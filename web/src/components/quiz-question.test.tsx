@@ -32,7 +32,7 @@ describe("QuizQuestion", () => {
   it("checks only after an option is picked", async () => {
     const onAnswer = vi.fn();
     render(<QuizQuestion {...props} onAnswer={onAnswer} />);
-    const check = screen.getByRole("button", { name: "check" });
+    const check = screen.getByRole("button", { name: "Check answer" });
     expect(check).toBeDisabled();
     await userEvent.click(screen.getByLabelText("Name"));
     await userEvent.click(check);
@@ -44,7 +44,7 @@ describe("QuizQuestion", () => {
     render(<QuizQuestion {...props} hints={["The label is what we predict."]} hintsLeft={1} onHint={onHint} />);
     expect(screen.getByText("The label is what we predict.")).toBeInTheDocument();
     expect(screen.getByText(/lowers the credit/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "hint (1 left)" }));
+    await userEvent.click(screen.getByRole("button", { name: "Show a hint (1 left)" }));
     expect(onHint).toHaveBeenCalled();
   });
 
@@ -64,11 +64,11 @@ describe("QuizQuestion", () => {
         }}
       />,
     );
-    expect(screen.getByRole("status")).toHaveTextContent("✗ not quite");
+    expect(screen.getByRole("status")).toHaveTextContent("✗ Not quite");
     expect(screen.getByText("Colour is observed, so it's a feature.")).toBeInTheDocument();
     expect(screen.getByLabelText("Colour")).toBeDisabled();
-    expect(screen.queryByRole("button", { name: "check" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "see results" }));
+    expect(screen.queryByRole("button", { name: "Check answer" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "See results" }));
     expect(onNext).toHaveBeenCalled();
   });
 });

@@ -32,6 +32,8 @@ test("a session that ends mid-quiz sends the student to log in (any 401)", async
   await logIn(page, accounts.enrolled, password);
   await page.goto(`/lessons/${ids["What is data?"]}/quiz`);
   await page.getByLabel("Name", { exact: true }).check();
+  // The tutor beside the quiz loads its own data; let it finish, so the 401 comes from the student's click.
+  await expect(page.getByText(/questions left today/)).toBeVisible();
 
   await context.clearCookies(); // the session ends (logged out elsewhere, expired, password changed)
   await page.getByRole("button", { name: "check" }).click();

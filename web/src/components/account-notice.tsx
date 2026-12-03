@@ -14,7 +14,7 @@ export function AccountNotice({ studentStatus }: { studentStatus: string | null 
       : (STUDENT_MESSAGES[studentStatus] ?? "Your account can't start lessons right now. Please contact support.");
   return (
     <Card>
-      <p className="text-sm">{message}</p>
+      <p className="text-fg-soft">{message}</p>
     </Card>
   );
 }

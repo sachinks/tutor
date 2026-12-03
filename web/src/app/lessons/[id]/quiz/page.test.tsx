@@ -50,9 +50,9 @@ describe("QuizPage", () => {
       </Providers>,
     );
     await userEvent.click(await screen.findByLabelText("Name"));
-    await userEvent.click(screen.getByRole("button", { name: "check" }));
-    await userEvent.click(await screen.findByRole("button", { name: "see results" }));
-    expect(await screen.findByText("back to course")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    await userEvent.click(await screen.findByRole("button", { name: "See results" }));
+    expect(await screen.findByText("Back to course")).toBeInTheDocument();
 
     await new Promise((r) => setTimeout(r, 50)); // let any refetch triggered by the submit run
     await waitFor(() =>
