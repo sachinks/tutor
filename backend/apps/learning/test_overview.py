@@ -164,3 +164,58 @@ class ParentChildProgressTests(QueryBudgetMixin, TestCase):
             post(kabir, f"/attempts/{aid}/submit")
 
         self.assertQueriesDoNotGrow(lambda: parent.get(self.url()), more_history, budget=16)
+
+
+class FreeLessonPlanTests(LoopBase):
+    """A course started through its free module (D52): Today and the course card suggest free lessons, never locked."""
+
+    def setUp(self):
+        from apps.content.models import ContentVersion
+
+        # The seed's paid module has no content; publish its lesson so there is a locked lesson to wrongly point at.
+        author = User.objects.create_user(email="author@example.com", password="Author-pass-2026", full_name="Author")
+        ContentVersion.objects.create(
+            lesson=self.paid_lesson,
+            version_no=1,
+            status=ContentVersion.Status.PUBLISHED,
+            body={"sections": []},
+            author=author,
+        )
+        self.course = self.course
+        lessons = Lesson.objects.filter(module__course=self.course, versions__status="published").distinct()
+        self.free = list(lessons.filter(module_id=self.course.free_module_id).order_by("module__position", "position"))
+        self.locked = lessons.exclude(module_id=self.course.free_module_id)
+        self.assertGreaterEqual(len(self.free), 2)
+        self.assertEqual(list(self.locked), [self.paid_lesson])
+
+    def card(self, client):
+        return next(c for c in client.get("/api/v1/student/courses").json()["courses"] if c["slug"] == self.course.slug)
+
+    def test_today_suggests_the_next_free_lesson_of_a_started_course(self):
+        _, client = self.make_student()
+        self.assertIsNone(client.get("/api/v1/student/today").json()["next_lesson"])  # nothing started yet
+        client.get(f"/api/v1/lessons/{self.free[0].id}")  # opening a free lesson starts the course
+        today = client.get("/api/v1/student/today").json()["next_lesson"]
+        self.assertEqual(today["id"], str(self.free[0].id))
+        self.assertEqual(self.card(client)["next_lesson"]["id"], str(self.free[0].id))
+
+        finish(client, self.free[0].slug)
+        self.assertEqual(client.get("/api/v1/student/today").json()["next_lesson"]["id"], str(self.free[1].id))
+
+    def test_after_the_free_lessons_nothing_points_at_a_locked_lesson(self):
+        _, client = self.make_student()
+        for lesson in self.free:
+            self.assertEqual(finish(client, lesson.slug).status_code, 200)
+        self.assertIsNone(client.get("/api/v1/student/today").json()["next_lesson"])
+        card = self.card(client)
+        self.assertIsNone(card["next_lesson"])
+        self.assertFalse(card["completed"])
+        self.assertEqual(card["lessons_finished"], len(self.free))
+
+    def test_an_enrolled_student_continues_into_the_paid_lessons(self):
+        student, client = self.make_student()
+        Entitlement.objects.create(student=student, product_type="course", product_id=self.course.id)
+        for lesson in self.free:
+            finish(client, lesson.slug)
+        nxt = client.get("/api/v1/student/today").json()["next_lesson"]
+        self.assertIn(nxt["id"], {str(i) for i in self.locked.values_list("id", flat=True)})

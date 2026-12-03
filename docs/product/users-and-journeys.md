@@ -25,12 +25,12 @@ for all screens; "Implemented" refers to the backend behaviour behind the screen
 |---|---|---|---|---|
 | P1 | Approval link | Sees who asked, what data is collected and why; approves or reports "not my child" | Must verify own contact first; consent stored with the exact text version and IP; link valid 7 days | Implemented |
 | P2 | Add a child directly | Parent creates the child's account; consent given in the same step | Child needs own email or mobile in v1 (C8) | Implemented |
-| P3 | Dashboard | All children: activity, trend, sessions, pending requests, alerts | | Planned |
+| P3 | Dashboard | All children: activity, trend, sessions, pending requests, alerts | | First version in the web app (D53): each child's status, chapters finished, courses, streak; sessions, pending requests and alerts planned |
 | P4 | Checkout | Approve and pay a child's request (UPI/card/netbanking) | Idempotent; entitlement from verified webhook only | Planned |
 | P5 | Payments | History, receipts, active enrolments | | Planned |
-| P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Planned |
+| P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Implemented in the web app (D53): mastery by level, recent quizzes, courses; attendance and tutor topic summary planned |
 | P7 | Weekly report | Email + in-app summary written by AI from learner-record facts | | Planned |
-| P8 | Consent settings | Withdraw (pauses at once) or restore consent; export or delete child's data | Data deleted 30 days after withdrawal unless restored | Withdraw/restore implemented; export/delete planned |
+| P8 | Consent settings | Withdraw (pauses at once) or restore consent; export or delete child's data | Data deleted 30 days after withdrawal unless restored | Withdraw/restore implemented (web: pause / turn back on, D53); export/delete planned |
 
 ## Teacher (author, reviewer, batch teacher)
 

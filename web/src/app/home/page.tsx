@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AccountNotice } from "@/components/account-notice";
 import { AwaitingApproval } from "@/components/awaiting-approval";
 import { CourseCard } from "@/components/course-card";
+import { ParentHome } from "@/components/parent-home";
 import { TodayCard } from "@/components/today-card";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -34,7 +35,9 @@ export default function HomePage() {
 
       {unverified ? <VerifyContact destination={contact} /> : null}
 
-      {student?.status === "awaiting_consent" ? (
+      {me.data.account_type === "parent" ? (
+        <ParentHome items={me.data.children ?? []} />
+      ) : student?.status === "awaiting_consent" ? (
         <AwaitingApproval />
       ) : !active ? (
         <AccountNotice studentStatus={student?.status ?? null} />

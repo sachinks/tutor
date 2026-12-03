@@ -39,6 +39,11 @@ describe("CourseCard", () => {
     expect(screen.getByText("free lessons")).toBeInTheDocument();
   });
 
+  it("says the free chapters are done instead of pointing at a locked one", () => {
+    render(<CourseCard course={{ ...base, enrolled: false, next_lesson: null }} />);
+    expect(screen.getByText("Free chapters done. The rest comes with the full course.")).toBeInTheDocument();
+  });
+
   it("shows completed instead of a next lesson", () => {
     render(<CourseCard course={{ ...base, completed: true, percent: 100, lessons_finished: 10 }} />);
     expect(screen.getByText("completed")).toBeInTheDocument();

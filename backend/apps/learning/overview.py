@@ -12,7 +12,7 @@ from apps.content.models import ContentVersion
 
 from .access import entitled_course_ids
 from .models import CourseCompletion, LessonProgress, MasteryState
-from .planner import streak_days
+from .planner import openable, streak_days
 
 RECENT_QUIZZES = 5
 
@@ -58,11 +58,12 @@ def course_progress(student, entitled: set | None = None) -> list[dict]:
     completed = set(
         CourseCompletion.objects.filter(student=student, course_id__in=ids).values_list("course_id", flat=True)
     )
-    # First unfinished lesson per course in course order: one row per course (PostgreSQL DISTINCT ON).
+    # First unfinished lesson the student can open, per course in course order (PostgreSQL DISTINCT ON). For a course
+    # started through its free module that is the next free lesson, never a locked one (D52).
     next_lessons = {
         row["module__course_id"]: row
         for row in _published_lessons()
-        .filter(module__course_id__in=ids)
+        .filter(openable(entitled, started), module__course_id__in=ids)
         .exclude(id__in=finished.values("lesson_id"))
         .order_by("module__course_id", "module__position", "position")
         .distinct("module__course_id")

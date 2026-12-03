@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 
+from django.db.models import F, Q
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
@@ -13,14 +14,29 @@ from .access import entitled_course_ids
 from .models import LessonProgress, MasteryState
 
 
+def started_course_ids(student):
+    """Courses the student has opened a lesson in (a subquery, not a list: no extra round trip)."""
+    return LessonProgress.objects.filter(student=student).values("lesson__module__course_id")
+
+
+def openable(course_ids, started) -> Q:
+    """Every lesson of an entitled course, plus the free module of a course started through it.
+
+    The same rule as `access.can_open_lesson`, so "next" never points at a lesson the student can't open (D52).
+    """
+    return Q(module__course_id__in=course_ids) | Q(
+        module__course_id__in=started, module_id=F("module__course__free_module_id")
+    )
+
+
 def accessible_lessons(student, course_ids=None):
-    """Lessons in entitled courses, in course order (school chapter order within a course)."""
+    """Lessons the student can open (`openable`), in course order (school chapter order within a course)."""
     if course_ids is None:
         course_ids = entitled_course_ids(student)
 
     return (
         Lesson.objects.filter(
-            module__course_id__in=course_ids,
+            openable(course_ids, started_course_ids(student)),
             module__course__status=PublishStatus.PUBLISHED,
             versions__status=ContentVersion.Status.PUBLISHED,
         )

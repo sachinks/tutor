@@ -10,3 +10,10 @@ export function formatRupees(paise: number): string {
 export function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
+
+const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+
+/** "3 Dec", in IST (the server's TIME_ZONE): a quiz at 1 a.m. in Kolkata belongs to that day. */
+export function formatDay(iso: string): string {
+  return day.format(new Date(iso));
+}

@@ -1,11 +1,11 @@
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
 
 import { latestMessage, randomMobile } from "./helpers";
 
 const PASSWORD = "Signup-Pass-2026"; // e2e-only accounts with fresh mobile numbers, never demo people
 
 /** A student signs up with a parent's mobile and lands on the waiting screen; returns the approval token. */
-async function signUpStudent(page: Page, request: import("@playwright/test").APIRequestContext, name: string) {
+async function signUpStudent(page: Page, request: APIRequestContext, name: string) {
   const student = randomMobile();
   const parent = randomMobile();
   await page.goto("/signup");
@@ -31,6 +31,24 @@ async function parentPage(browser: Browser, token: string) {
   return page;
 }
 
+/** A new parent creates their account on the link page, verifies their mobile and approves the child. */
+async function approveAsNewParent(p: Page, request: APIRequestContext, parent: string, child: string) {
+  await expect(p.getByRole("heading", { name: `Approve ${child}'s account` })).toBeVisible();
+  await p.getByLabel("Your name").fill(`Parent of ${child}`);
+  await p.getByLabel("Your mobile or email").fill(parent);
+  await p.getByLabel("Password").fill(PASSWORD);
+  await p.getByRole("button", { name: "Create parent account" }).click();
+
+  const code = await latestMessage(request, parent, /code is (\d{6})/);
+  await p.getByLabel("Code").fill(code);
+  await p.getByRole("button", { name: "Verify" }).click();
+
+  await p.getByLabel(`You are ${child}'s`).selectOption("mother");
+  await p.getByLabel(new RegExp(`I am ${child}'s parent or guardian`)).check();
+  await p.getByRole("button", { name: `Approve and let ${child} start` }).click();
+  await expect(p.getByRole("heading", { name: `${child} can start learning now` })).toBeVisible();
+}
+
 test("a student signs up, a parent approves through the link, and the student can start", async ({
   page,
   browser,
@@ -45,20 +63,7 @@ test("a student signs up, a parent approves through the link, and the student ca
   await expect(page.getByRole("heading", { name: "Confirm your mobile" })).toHaveCount(0);
 
   const p = await parentPage(browser, token);
-  await expect(p.getByRole("heading", { name: "Approve Riya's account" })).toBeVisible();
-  await p.getByLabel("Your name").fill("Parent Signup");
-  await p.getByLabel("Your mobile or email").fill(parent);
-  await p.getByLabel("Password").fill(PASSWORD);
-  await p.getByRole("button", { name: "Create parent account" }).click();
-
-  const code = await latestMessage(request, parent, /code is (\d{6})/);
-  await p.getByLabel("Code").fill(code);
-  await p.getByRole("button", { name: "Verify" }).click();
-
-  await p.getByLabel("You are Riya's").selectOption("mother");
-  await p.getByLabel(/I am Riya's parent or guardian/).check();
-  await p.getByRole("button", { name: /Approve and let Riya start/ }).click();
-  await expect(p.getByRole("heading", { name: "Riya can start learning now" })).toBeVisible();
+  await approveAsNewParent(p, request, parent, "Riya");
 
   await page.reload(); // the student's own session: approved now
   await expect(page.getByRole("heading", { name: "My courses" })).toBeVisible();
@@ -72,6 +77,8 @@ test("a student signs up, a parent approves through the link, and the student ca
   await expect(page.getByRole("heading", { level: 1, name: "What are rational numbers?" })).toBeVisible();
   await page.goto("/home");
   await expect(page.getByRole("link", { name: /Mathematics · Class 8/ })).toBeVisible();
+  // Today suggests the free chapter they opened (D52), not "nothing planned".
+  await expect(page.getByRole("heading", { level: 2, name: "What are rational numbers?" })).toBeVisible();
 });
 
 test("a parent who didn't expect the link can report and block it", async ({ page, browser, request }) => {
@@ -85,4 +92,34 @@ test("a parent who didn't expect the link can report and block it", async ({ pag
   await expect(p.getByRole("heading", { name: "This link can't be used any more" })).toBeVisible();
   await page.reload(); // and the student is still waiting
   await expect(page.getByText(/A parent needs to approve your account/)).toBeVisible();
+});
+
+test("a parent sees their child on the dashboard and can pause and turn the account back on", async ({
+  page,
+  browser,
+  request,
+}) => {
+  const { parent, token } = await signUpStudent(page, request, "Dev Dashboard");
+  const p = await parentPage(browser, token);
+  await approveAsNewParent(p, request, parent, "Dev");
+
+  await p.getByRole("link", { name: "See Dev's progress" }).click();
+  await expect(p.getByRole("heading", { name: "Your children" })).toBeVisible();
+  await expect(p.getByText("0 chapters finished · 0 courses · no streak yet")).toBeVisible();
+  await p.getByRole("link", { name: /Dev Dashboard/ }).click();
+  await expect(p.getByRole("heading", { level: 1, name: "Dev Dashboard" })).toBeVisible();
+  await expect(p.getByText("Learning", { exact: true })).toBeVisible();
+
+  await p.getByRole("button", { name: "Pause Dev's account" }).click();
+  await p.getByRole("button", { name: "Pause the account" }).click();
+  await expect(p.getByRole("status")).toHaveText("Dev's account is paused.");
+  await expect(p.getByText("Paused", { exact: true })).toBeVisible();
+
+  await page.goto("/home"); // the child's own session is stopped at once
+  await expect(page.getByText(/Your account is paused/)).toBeVisible();
+
+  await p.getByRole("button", { name: "Turn the account back on" }).click();
+  await expect(p.getByText("Learning", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "My courses" })).toBeVisible();
 });
