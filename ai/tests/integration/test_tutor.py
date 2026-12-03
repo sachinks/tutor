@@ -169,7 +169,7 @@ def test_a_first_turn_streams_meta_deltas_and_a_final_answer(database_url, world
     assert (meta["model"], meta["provider"], meta["prompt_version"], meta["safety_version"], meta["mode"]) == (
         "mock-tutor-v1",
         "mock",
-        "tutor/v1",
+        "tutor/v2",
         "safety/v1",
         "explain",
     )

@@ -19,7 +19,7 @@ def write(directory, name, version, body):
 def test_the_shipped_prompts_load_and_are_complete():
     registry = PromptRegistry.load(REAL_DIR)
     tutor = registry.active("tutor")
-    assert tutor.ref == "tutor/v1"
+    assert tutor.ref == "tutor/v2"
     assert set(tutor.sections) == set(SCHEMAS["tutor"])
     assert "DRAFT" in tutor.body  # safety wording awaits sign-off (design §7)
     assert len(tutor.checksum) == 64

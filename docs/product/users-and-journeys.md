@@ -1,29 +1,29 @@
 # Users and journeys
 
-Each step is marked **Implemented** (backend API exists and is tested) or **Planned**. The web app (Next.js) is planned
-for all screens; "Implemented" refers to the backend behaviour behind the screen.
+Each step is marked **Implemented** (backend API exists and is tested), **Web** (also has a screen in the web app,
+`web/`) or **Planned**. The hosted demo runs the web app at `tutor-web` with sign-up closed (D55).
 
 ## Student
 
 | # | Step | What happens | Rules | Status |
 |---|---|---|---|---|
 | S1 | Browse | Home, catalogue, 5-stage path, featured courses and batches | No account needed; centre batches shown only to Kolkata visitors | Course catalogue implemented (web `/courses`, D51); path, programmes and batches planned |
-| S2 | Course page | Skills taught, modules and lessons, price, free first module | Programme pages skip courses already completed and reduce the price pro rata | Implemented (pro-rata planned) |
+| S2 | Course page | Skills taught, modules and lessons, price, free first module | Programme pages skip courses already completed and reduce the price pro rata | Implemented, Web (`/courses/[slug]`; pro-rata planned) |
 | S3 | Exploratory test | 12 questions, about 10 minutes; result across Science / Commerce / Humanities / AI & Technology | Nothing saved unless the student opts in after consent | Planned |
-| S4 | Sign up | Name, class, board, city, own mobile/email, password, **parent's contact** | No date of birth stored; own contact verified by code | Implemented |
-| S5 | Waiting for parent | Can browse and read free lessons; resend link (3/day) or change parent contact | No enrolment, payment, tutor or stored learning data | Implemented |
+| S4 | Sign up | Name, class, board, city, own mobile/email, password, **parent's contact** | No date of birth stored; own contact verified by code | Implemented, Web (`/signup`; own contact verified on home, D50) |
+| S5 | Waiting for parent | Can browse and read free lessons; resend link (3/day) or change parent contact | No enrolment, payment, tutor or stored learning data | Implemented, Web (home: resend link, change parent contact) |
 | S6 | Warm-up check | 10–15 adaptive questions that step down to earlier-class skills | Produces first mastery scores and bridge lessons | Planned |
 | S7 | Choose and enrol | Course, programme or batch → request to parent → parent pays | Access only after server-verified payment | Entitlements implemented; payments planned |
-| S8 | Today | Next lesson, one weak-skill review, next batch session, streak | Chosen from the learner record | Implemented (session planned) |
-| S9 | Lesson + AI tutor | Lesson sections; tutor panel with Explain / Socratic / Hint | Answers only from published content; ~50 messages/day | Lesson implemented; tutor planned |
-| S10 | Quiz | About 5 questions, hints (each costs 25% of credit), instant feedback, misconception notes | Answers never sent to the browser in advance | Implemented |
+| S8 | Today | Next lesson, one weak-skill review, next batch session, streak | Chosen from the learner record | Implemented, Web (home Today card incl. free-lesson courses, D52; sessions planned) |
+| S9 | Lesson + AI tutor | Lesson sections; tutor panel with Explain / Socratic / Hint | Answers only from published content; ~50 messages/day | Implemented, Web (chapter with the tutor beside it, D40, D49; Explain / Guide me / Hint; numbered sources, D57) |
+| S10 | Quiz | About 5 questions, hints (each costs 25% of credit), instant feedback, misconception notes | Answers never sent to the browser in advance | Implemented, Web (`/lessons/[id]/quiz`) |
 | S11 | My record | Mastery per skill, completed courses, quiz history, attendance | Parent sees the same record | Implemented (attendance planned) |
 
 ## Parent
 
 | # | Step | What happens | Rules | Status |
 |---|---|---|---|---|
-| P1 | Approval link | Sees who asked, what data is collected and why; approves or reports "not my child" | Must verify own contact first; consent stored with the exact text version and IP; link valid 7 days | Implemented |
+| P1 | Approval link | Sees who asked, what data is collected and why; approves or reports "not my child" | Must verify own contact first; consent stored with the exact text version and IP; link valid 7 days | Implemented, Web (`/approve/[token]`, D50, D54) |
 | P2 | Add a child directly | Parent creates the child's account; consent given in the same step | Child needs own email or mobile in v1 (C8) | Implemented (web `/children/new`, D54) |
 | P3 | Dashboard | All children: activity, trend, sessions, pending requests, alerts | | First version in the web app (D53): each child's status, chapters finished, courses, streak; sessions, pending requests and alerts planned |
 | P4 | Checkout | Approve and pay a child's request (UPI/card/netbanking) | Idempotent; entitlement from verified webhook only | Planned |

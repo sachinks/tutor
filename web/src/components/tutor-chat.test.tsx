@@ -43,7 +43,7 @@ describe("TutorChat", () => {
 
     expect(start).toHaveBeenCalledWith("l1", "socratic");
     expect(stream).toHaveBeenCalledWith("c1", "What is a dataset?", "socratic", expect.any(Function), expect.any(AbortSignal));
-    expect(await screen.findByText("Look at the table. [P1]")).toBeInTheDocument();
+    expect(await screen.findByText("Look at the table.¹")).toBeInTheDocument();
     expect(screen.getByText("What is a dataset?")).toBeInTheDocument();
     expect(screen.getByText(/49 questions left today/)).toBeInTheDocument();
     expect(screen.getByLabelText("Your question")).toHaveValue("");
