@@ -167,6 +167,21 @@ audited.
 | POST | `/warmup/attempts/{id}/answer` | Student✓ (owner) | `{choice_index}` → the next question, or `status: done` with `result{skills[{code, name, ready, in_this_course}], bridge_lessons[], ready_count, course_skill_count}`; 409 once done |
 | GET | `/warmup/attempts/{id}` | Student✓ (owner) | The same, for a reload |
 
+### Content studio (D62)
+
+Roles come from role grants (author, reviewer, curriculum lead, super admin) scoped by subject and class; other users get `403`.
+
+| Method | Path | Who | Returns |
+|---|---|---|---|
+| GET | `/studio/home` | Studio role | `{roles, lessons[{id, title, course_title, published_version_no, can_author, can_review, can_publish, working}], to_review[], to_publish[]}` |
+| POST | `/studio/lessons/{id}/drafts` | Author | A new draft copied from the live text (`201`), or the open version (`200`) |
+| GET | `/studio/versions/{id}` | Any studio role on the lesson | `{…, status, sections[], live_sections[], comments[], allowed{edit, submit, review, publish}, checklist[]}` |
+| PUT | `/studio/versions/{id}` | Author (own, draft or changes requested) | `{sections[{heading, text}], ai_used}` → the version |
+| POST | `/studio/versions/{id}/submit` | Author (own) | Status `in_review` |
+| POST | `/studio/versions/{id}/review` | Reviewer (not the author) | `{decision: approve\|request_changes, comment, checklist[4 bools]}`; approve needs every tick, changes need a comment (`400`) |
+| POST | `/studio/versions/{id}/publish` | Curriculum lead / super admin | Publishes an approved version and re-indexes the tutor |
+| POST | `/studio/versions/{id}/assist` | Author (editable version) | `{heading, notes}` → `{text, provider}`; `503 feature_unavailable` without an AI service, `503 tutor_unavailable` when it fails |
+
 ## Planned
 
 | Area | Endpoints |
@@ -174,7 +189,7 @@ audited.
 | Commerce (real payments) | `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay` (Razorpay replaces the demo checkout; entitlements only from verified webhooks) |
 | Parent views | `GET /parent/dashboard`, `…/tutor-topics`, `…/tutor-flags` (flagged chats in full, D13), `…/reports`, `…/export`, `DELETE /parent/children/{id}` |
 | Batches | `GET /batches/{id}`, `GET /student/batches`, teacher roster, sessions and attendance |
-| Teacher studio | Application, outlines, lesson/question versions, submit, review queue, approve / request changes, AI assist, media upload |
+| Teacher studio | Application, outlines, question versions, media upload (lesson versions, review and AI assist are implemented, D62) |
 | Admin (custom) | Home, publish queue, publish / roll back, safety flags, AI usage, settings, applications, refunds |
 
 ## AI service interface (internal)
@@ -190,3 +205,4 @@ Called only by Django, with a service token. Full contract (request/response sha
 | POST | `/v1/tutor/turns` | Student sends a tutor message (streamed) |
 | POST | `/v1/safety/check` | Classifying text outside a tutor turn |
 | POST | `/v1/grading/short-answer` | A written answer is submitted (after the tutor) |
+| POST | `/v1/assist/section` | An author asks for an AI draft of one lesson section (D62) |

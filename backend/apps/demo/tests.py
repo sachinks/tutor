@@ -385,8 +385,22 @@ class EndToEndAccountTests(TestCase):
 
         e2e.reset()  # again: same accounts, history gone, enrolment kept
         self.assertFalse(LessonProgress.objects.filter(student=enrolled).exists())
-        self.assertEqual(User.objects.filter(email__startswith="e2e-").count(), 3)
+        self.assertEqual(User.objects.filter(email__startswith="e2e-").count(), 6)
         self.assertEqual(Entitlement.objects.filter(student=enrolled).count(), 1)
+
+    def test_reset_gives_the_studio_teachers_physics_roles_and_drops_their_open_drafts(self):
+        from apps.content.models import ContentVersion
+        from apps.demo import e2e
+        from apps.studio import services as studio
+
+        data = e2e.reset()
+        author = User.objects.get(email=data["teachers"]["author"])
+        lesson = Lesson.objects.get(module__course__slug="physics-class-11", title="SI units")
+        version, _ = studio.start_draft(author, lesson.id)
+        self.assertEqual(version.status, ContentVersion.Status.DRAFT)
+        e2e.reset()
+        self.assertFalse(ContentVersion.objects.filter(pk=version.pk).exists())
+        self.assertEqual(author.role_grants.filter(revoked_at__isnull=True).count(), 1)  # not duplicated
 
     def test_the_endpoint_is_not_mounted_without_dev_tools(self):
         self.assertEqual(Client().post("/api/v1/dev/e2e/reset").status_code, 404)

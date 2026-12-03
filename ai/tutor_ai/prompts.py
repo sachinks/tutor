@@ -42,6 +42,11 @@ SCHEMAS: dict[str, dict[str, frozenset[str]]] = {
         "quiz_guard": frozenset(),
         "context": frozenset({"lesson_title", "passages"}),
     },
+    # Content-studio assist (D62): drafts one lesson section for a teacher to edit.
+    "assist": {
+        "system": frozenset({"class_label", "words"}),
+        "draft": frozenset({"lesson_title", "heading", "notes"}),
+    },
 }
 
 

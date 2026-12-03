@@ -41,11 +41,18 @@ def stored(database_url):
         }
 
 
+REAL_ASSIST = (AI_DIR / "prompts" / "assist" / "v1.md").read_text(encoding="utf-8")
+
+
 def prompt_dir(tmp_path, **versions):
+    """Tutor versions as given, plus the shipped assist prompt (every known prompt must have a version)."""
     for version, body in versions.items():
         path = tmp_path / "tutor" / f"{version}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")
+    assist = tmp_path / "assist" / "v1.md"
+    assist.parent.mkdir(parents=True, exist_ok=True)
+    assist.write_text(REAL_ASSIST, encoding="utf-8")
     return tmp_path
 
 

@@ -40,9 +40,9 @@ Roles are granted per subject and class. A person may hold several roles but **n
 |---|---|---|---|
 | T1 | Apply | Subjects, classes, boards, roles, mode, qualifications | Planned |
 | T2 | Application status | Applied → under review → approved per subject/class/role | Planned |
-| T3 | Teacher home | Roles, drafts, review queue, upcoming sessions | Planned |
-| T4 | Content studio | Write lessons (sections become tutor chunks) and questions (skill, difficulty, hints, misconceptions); AI assist output is labelled "AI draft" | Versioning implemented; studio API planned |
-| T5 | Review queue | Checklist (facts, reading level, skill tag, no answer giveaway); approve or request changes | Versioning implemented; review API planned |
+| T3 | Teacher home | Roles, drafts, review queue, upcoming sessions | Implemented, Web (`/studio`, D62); upcoming sessions with batches |
+| T4 | Content studio | Write lessons (sections become tutor chunks) and questions (skill, difficulty, hints, misconceptions); AI assist output is labelled "AI draft" | Lessons implemented, Web (`/studio/versions/[id]`, "Draft with AI", D62); question editing planned |
+| T5 | Review queue | Checklist (facts, reading level, skill tag, no answer giveaway); approve or request changes | Implemented, Web (D62) |
 | T6 | Batch teacher | Roster (names and classes only), meeting link per session, attendance, class skills summary | Planned |
 
 ## Admin
@@ -52,7 +52,7 @@ Roles are granted per subject and class. A person may hold several roles but **n
 | A1 | Admin home (numbers and queues) | All admin roles | Planned |
 | A2 | Users and roles | Super admin | Implemented in Django admin |
 | A3 | Catalogue and curriculum (outlines, skills, prerequisites, programmes, prices) | Curriculum lead | Implemented in Django admin |
-| A4 | Publishing (publish, roll back; re-indexes tutor content) | Curriculum lead | Publish action implemented; re-index planned |
+| A4 | Publishing (publish, roll back; re-indexes tutor content) | Curriculum lead | Publish implemented, Web (studio, D62) with tutor re-index; roll back planned |
 | A5 | Batches and centres | Operations | Planned |
 | A6 | Tutor applications | Operations | Planned |
 | A7 | Payments and support (manual refunds in v1) | Operations | Manual refunds in Django admin (Orders, D58); web screen planned |

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 import { AccountNotice } from "@/components/account-notice";
 import { AwaitingApproval } from "@/components/awaiting-approval";
@@ -17,6 +19,7 @@ import { VerifyContact } from "@/components/verify-contact";
 import { useRequireLogin } from "@/core/auth";
 import { errorText } from "@/core/errors";
 import { useMyCourses, useToday } from "@/core/learning";
+import { STUDIO_ROLES } from "@/core/studio";
 
 export default function HomePage() {
   const me = useRequireLogin();
@@ -24,6 +27,13 @@ export default function HomePage() {
   const active = student?.status === "active";
   const courses = useMyCourses(active);
   const today = useToday(active);
+  const router = useRouter();
+  // Staff with content roles work in the studio (T3); home has nothing else for them yet.
+  const staff = me.data && me.data.account_type !== "student" && me.data.account_type !== "parent";
+  const toStudio = !!staff && (me.data?.roles ?? []).some((r) => STUDIO_ROLES.has(r.role));
+  useEffect(() => {
+    if (toStudio) router.replace("/studio");
+  }, [toStudio, router]);
 
   if (me.isError) return <Page><Notice tone="danger">{errorText(me.error)}</Notice></Page>;
   if (!me.data) return <Page><Notice>Loading…</Notice></Page>;

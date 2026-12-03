@@ -16,6 +16,7 @@ from apps.core.errors import install_error_handlers
 from apps.core.throttling import api_throttle
 from apps.discovery.api import exploratory_router, warmup_router  # also registers /student/exploratory
 from apps.learning.api import student_router  # also registers /lessons/{id} and /finish
+from apps.studio.api import studio_router
 from apps.tutor.api import tutor_router
 
 api = NinjaAPI(
@@ -79,6 +80,7 @@ api.add_router("/tutor", tutor_router)
 api.add_router("/enrolment-requests", enrolment_router)
 api.add_router("/exploratory", exploratory_router)
 api.add_router("/warmup", warmup_router)
+api.add_router("/studio", studio_router)
 
 # Tester tools: only when DEBUG and TUTOR_DEV_TOOLS=true (docs/testing/tester-guide.md). Never in production.
 if settings.DEBUG and settings.TUTOR_DEV_TOOLS:

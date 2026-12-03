@@ -28,8 +28,8 @@ CI runs `npm ci`, `npm audit` (production packages) and `npm run check` in the `
 ## End-to-end tests (Playwright)
 
 Real browser through the whole stack: this web app → Django → AI service (mock) → PostgreSQL. They use the demo
-content and three test students (`e2e-*@test.tutor`) that are reset before every test, so the demo people are never
-touched. The reset endpoint exists only with `DEBUG` and `TUTOR_DEV_TOOLS=true`.
+content, three test students and three studio teachers (Physics Class 11 only) (`e2e-*@test.tutor`) that are reset
+before every test, so the demo people are never touched; the studio test stops before publishing. The reset endpoint exists only with `DEBUG` and `TUTOR_DEV_TOOLS=true`.
 
 ```bash
 npx playwright install --with-deps chromium   # once per machine
@@ -47,7 +47,7 @@ job builds everything from scratch and uploads the report and server logs when a
 ```
 web/
 ├─ e2e/                Playwright end-to-end tests (helpers.ts: account reset, login, answer keys)
-├─ src/app/            pages (App Router): / landing, /login, /home, /courses/[slug], /lessons/[id], /lessons/[id]/quiz, /courses, /path, /explore, /warmup/[slug], /programmes/[slug], /signup, /approve/[token], /children/[id], /children/new, /checkout/[id], /payments
+├─ src/app/            pages (App Router): / landing, /login, /home, /courses/[slug], /lessons/[id], /lessons/[id]/quiz, /courses, /path, /explore, /warmup/[slug], /programmes/[slug], /signup, /approve/[token], /children/[id], /children/new, /checkout/[id], /payments, /studio, /studio/versions/[id]
 ├─ src/components/     UI building blocks (ui/) and screen components with their tests (*.test.tsx)
 ├─ src/core/           api.ts (typed client + CSRF), auth.ts (me / login / logout hooks),
 │                      learning.ts (courses, today, course page), lesson.ts (lesson, finish, quiz),

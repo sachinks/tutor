@@ -82,6 +82,7 @@ INSTALLED_APPS = [
     "apps.tutor",
     "apps.demo",
     "apps.discovery",
+    "apps.studio",
 ]
 
 MIDDLEWARE = [
