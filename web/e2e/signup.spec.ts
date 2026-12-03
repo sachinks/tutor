@@ -118,8 +118,44 @@ test("a parent sees their child on the dashboard and can pause and turn the acco
   await page.goto("/home"); // the child's own session is stopped at once
   await expect(page.getByText(/Your account is paused/)).toBeVisible();
 
-  await p.getByRole("button", { name: "Turn the account back on" }).click();
+  await p.getByRole("button", { name: "Turn the account back on" }).click(); // consent again: read and tick (D54)
+  await expect(p.getByLabel("Consent text")).toBeVisible();
+  await p.getByLabel(/I am Dev's parent or guardian/).check();
+  await p.getByRole("button", { name: "Agree and turn it on" }).click();
   await expect(p.getByText("Learning", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "My courses" })).toBeVisible();
+});
+
+test("a parent adds a child directly and the child can log in and start at once", async ({ page, browser, request }) => {
+  const { parent, token } = await signUpStudent(page, request, "Isha First"); // gives us a verified parent
+  const p = await parentPage(browser, token);
+  await approveAsNewParent(p, request, parent, "Isha");
+  await p.goto("/home");
+
+  const child = randomMobile();
+  await p.getByRole("link", { name: "Add a child" }).click();
+  await p.getByLabel("Child's name").fill("Kabir Added");
+  await p.getByLabel("Child's email or mobile").fill(child);
+  await p.getByLabel("Password for your child").fill(PASSWORD);
+  await p.getByLabel("Class").selectOption("8");
+  await p.getByLabel("Board").selectOption("CBSE");
+  await p.getByLabel("City").fill("Kolkata");
+  await expect(p.getByLabel("Consent text")).toBeVisible();
+  await p.getByLabel(/I am this child's parent or guardian/).check();
+  await p.getByRole("button", { name: "Add child" }).click();
+  await expect(p.getByRole("heading", { level: 1, name: "Kabir Added" })).toBeVisible();
+  await expect(p.getByText("Learning", { exact: true })).toBeVisible();
+
+  const kid = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+  const k = await kid.newPage();
+  await k.goto("/login");
+  await k.getByLabel("Email or mobile").fill(child);
+  await k.getByLabel("Password").fill(PASSWORD);
+  await k.getByRole("button", { name: "Log in" }).click();
+  await expect(k.getByRole("heading", { name: "My courses" })).toBeVisible(); // active: no approval step
+  await expect(k.getByRole("heading", { name: "Confirm your mobile" })).toBeVisible();
+  await k.getByLabel("Code").fill(await latestMessage(request, child, /code is (\d{6})/));
+  await k.getByRole("button", { name: "Verify" }).click();
+  await expect(k.getByRole("heading", { name: "Confirm your mobile" })).toHaveCount(0);
 });

@@ -219,7 +219,7 @@ export default function ApprovePage() {
             serverError={error}
             onApprove={(relationship) =>
               attempt(async () => {
-                await approve.mutateAsync(relationship);
+                await approve.mutateAsync({ relationship, consentVersion: link.data.consent_version });
                 setDone("approved");
               })
             }

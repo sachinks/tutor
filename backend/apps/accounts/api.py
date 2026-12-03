@@ -22,7 +22,9 @@ from .schemas import (
     AddChildIn,
     ApproveIn,
     ChildOut,
+    ConsentAcceptIn,
     ConsentLinkOut,
+    ConsentTextOut,
     LoginIn,
     MeOut,
     OkOut,
@@ -133,6 +135,13 @@ def change_parent_contact(request, payload: ParentContactIn):
     return {"ok": True, "message": "A new approval link was sent."}
 
 
+@consent_router.get("/current", response=ConsentTextOut, throttle=consent_link_throttle)
+def current_text(request):
+    """The consent text in force, for a parent to read before adding a child or turning an account back on (D54)."""
+    text = services.current_consent_text()
+    return {"consent_version": text.version, "consent_text": text.body}
+
+
 @consent_router.get("/link/{token}", response=ConsentLinkOut, throttle=consent_link_throttle)
 def link_details(request, token: str):
     req = services.get_request_for_token(token)
@@ -151,7 +160,9 @@ def approve(request, token: str, payload: ApproveIn):
     if not payload.accept:
         raise ApiError(400, "validation_error", "Tick the consent box to approve.", {"accept": "required"})
     req = services.get_request_for_token(token)
-    services.approve_request(req, request.user, payload.relationship, ip=client_ip(request))
+    services.approve_request(
+        req, request.user, payload.relationship, ip=client_ip(request), consent_version=payload.consent_version
+    )
     return {"ok": True, "message": "Approved. Your child can now start learning."}
 
 
@@ -181,6 +192,6 @@ def withdraw(request, child_id: UUID):
 
 
 @parent_router.post("/children/{child_id}/consent/restore", response=OkOut)
-def restore(request, child_id: UUID):
-    services.restore_consent(request.user, child_id, ip=client_ip(request))
+def restore(request, child_id: UUID, payload: ConsentAcceptIn):
+    services.restore_consent(request.user, child_id, payload.accept, payload.consent_version, ip=client_ip(request))
     return {"ok": True, "message": "Consent restored."}

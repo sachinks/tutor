@@ -239,7 +239,9 @@ def main():
         r.status_code == 403 and r.json()["error"]["code"] == "consent_required",
         r.text,
     )
-    check("P3 parent restores consent", parent.post(f"/parent/children/{child_id}/consent/restore").status_code == 200)
+    version = parent.get("/consent/current").json()["consent_version"]
+    r = parent.post(f"/parent/children/{child_id}/consent/restore", {"accept": True, "consent_version": version})
+    check("P3 parent restores consent", r.status_code == 200, r.text)
     check("P4 lesson open again", student.get(f"/lessons/{lesson_id}").status_code == 200)
 
     outsider = Client(args.base)

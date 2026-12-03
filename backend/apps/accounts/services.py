@@ -289,8 +289,29 @@ def _current_consent_text():
     return text
 
 
+def current_consent_text():
+    """The consent text a parent reads before agreeing (public: the terms are not secret)."""
+    return _current_consent_text()
+
+
+def accepted_consent_text(accept: bool, version: str | None):
+    """The current consent text, if the parent ticked the box under exactly that version (D54).
+
+    Every path that records consent goes through here, so nothing is stored that the parent didn't read and accept.
+    `version` None is accepted only for the approval link's older clients, which show the text on the same page.
+    """
+    if not accept:
+        raise ApiError(400, "validation_error", "Tick the box to agree to the terms.", {"accept": "required"})
+    text = _current_consent_text()
+    if version is not None and version != text.version:
+        raise ApiError(
+            409, "consent_changed", "The terms were updated while you were reading. Please read them again and agree."
+        )
+    return text
+
+
 @transaction.atomic
-def approve_request(req, parent, relationship, ip=None):
+def approve_request(req, parent, relationship, ip=None, consent_version=None):
     _require_parent(parent)
     parent_contacts = set()
     for contact in (parent.email, parent.mobile):
@@ -304,7 +325,7 @@ def approve_request(req, parent, relationship, ip=None):
     student = req.student
     if parent.pk == student.pk:
         raise ApiError(403, "forbidden", "A student can't approve their own account.")
-    text = _current_consent_text()
+    text = accepted_consent_text(True, consent_version)  # the view has already checked the tick
     link = GuardianLink.objects.filter(student=student, is_primary=True, ended_at__isnull=True).first()
     if link and link.parent_id != parent.pk:
         raise ApiError(409, "already_has_guardian", "This child already has a guardian on TUTOR.")
@@ -333,7 +354,7 @@ def add_child(parent, data, ip=None):
     email, mobile = _clean_own_contacts(data.email, data.mobile)
     class_level, board = _class_and_board(data.class_number, data.board_code)
     _check_password(data.password, data.full_name, email)
-    text = _current_consent_text()
+    text = accepted_consent_text(data.accept, data.consent_version)
     child = User.objects.create_user(
         email=email, mobile=mobile, password=data.password, full_name=data.full_name.strip(), account_type="student"
     )
@@ -348,6 +369,7 @@ def add_child(parent, data, ip=None):
     link = GuardianLink.objects.create(parent=parent, student=child, relationship=data.relationship)
     consent = ConsentRecord.objects.create(guardian_link=link, consent_text=text, given_ip=ip)
     audit.record(parent, "consent.given", consent, after={"student": str(child.pk), "text": text.version}, ip=ip)
+    _send_own_verification(child)  # like a child who signs up: they prove their own contact from their home page
     return child
 
 
@@ -383,12 +405,13 @@ def withdraw_consent(parent, student_id, ip=None):
 
 
 @transaction.atomic
-def restore_consent(parent, student_id, ip=None):
+def restore_consent(parent, student_id, accept: bool, version: str, ip=None):
     link = _parent_link(parent, student_id)
     profile = link.student.student_profile
     if profile.status != StudentProfile.Status.PAUSED:
         raise ApiError(409, "conflict", "Consent is not withdrawn.")
-    consent = ConsentRecord.objects.create(guardian_link=link, consent_text=_current_consent_text(), given_ip=ip)
+    text = accepted_consent_text(accept, version)
+    consent = ConsentRecord.objects.create(guardian_link=link, consent_text=text, given_ip=ip)
     profile.status = StudentProfile.Status.ACTIVE
     profile.save(update_fields=["status", "updated_at"])
     audit.record(parent, "consent.restored", consent, ip=ip)

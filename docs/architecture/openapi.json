@@ -3,6 +3,10 @@
     "schemas": {
       "AddChildIn": {
         "properties": {
+          "accept": {
+            "title": "Accept",
+            "type": "boolean"
+          },
           "board_code": {
             "maxLength": 10,
             "minLength": 1,
@@ -18,6 +22,12 @@
           "class_number": {
             "title": "Class Number",
             "type": "integer"
+          },
+          "consent_version": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Consent Version",
+            "type": "string"
           },
           "email": {
             "anyOf": [
@@ -80,7 +90,9 @@
           "password",
           "class_number",
           "board_code",
-          "city"
+          "city",
+          "accept",
+          "consent_version"
         ],
         "title": "AddChildIn",
         "type": "object"
@@ -146,6 +158,19 @@
           "accept": {
             "title": "Accept",
             "type": "boolean"
+          },
+          "consent_version": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Version"
           },
           "relationship": {
             "default": "guardian",
@@ -448,6 +473,27 @@
         "title": "CompletedCourseOut",
         "type": "object"
       },
+      "ConsentAcceptIn": {
+        "description": "The parent ticked the box under the consent text, and which version of the text they read (D54).",
+        "properties": {
+          "accept": {
+            "title": "Accept",
+            "type": "boolean"
+          },
+          "consent_version": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Consent Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accept",
+          "consent_version"
+        ],
+        "title": "ConsentAcceptIn",
+        "type": "object"
+      },
       "ConsentLinkOut": {
         "properties": {
           "child_first_name": {
@@ -474,6 +520,24 @@
           "consent_text"
         ],
         "title": "ConsentLinkOut",
+        "type": "object"
+      },
+      "ConsentTextOut": {
+        "properties": {
+          "consent_text": {
+            "title": "Consent Text",
+            "type": "string"
+          },
+          "consent_version": {
+            "title": "Consent Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consent_version",
+          "consent_text"
+        ],
+        "title": "ConsentTextOut",
         "type": "object"
       },
       "ConversationDetailOut": {
@@ -2793,6 +2857,29 @@
         ]
       }
     },
+    "/api/v1/consent/current": {
+      "get": {
+        "description": "The consent text in force, for a parent to read before adding a child or turning an account back on (D54).",
+        "operationId": "apps_accounts_api_current_text",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentTextOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Current Text",
+        "tags": [
+          "consent"
+        ]
+      }
+    },
     "/api/v1/consent/link/{token}": {
       "get": {
         "operationId": "apps_accounts_api_link_details",
@@ -3264,6 +3351,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentAcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {

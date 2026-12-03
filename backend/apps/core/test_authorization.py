@@ -7,6 +7,7 @@
 3. CSRF is enforced on logged-in state changes.
 """
 
+import json
 import re
 import uuid
 from io import StringIO
@@ -14,7 +15,7 @@ from io import StringIO
 from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 
-from apps.accounts.models import User
+from apps.accounts.models import ConsentText, User
 from apps.catalogue.models import Lesson
 from apps.demo.people import BY_KEY
 
@@ -27,6 +28,7 @@ PUBLIC = {
     ("POST", "/api/v1/auth/signup/student"),
     ("POST", "/api/v1/auth/signup/parent"),
     ("POST", "/api/v1/auth/login"),
+    ("GET", "/api/v1/consent/current"),  # the consent text itself; read before agreeing (D54), throttled
     ("GET", "/api/v1/consent/link/{token}"),
     ("POST", "/api/v1/consent/link/{token}/report"),
     ("GET", "/api/v1/catalogue/facets"),
@@ -142,13 +144,17 @@ class LearningAccessMatrixTests(TestCase):
 
     def test_parents_act_only_on_their_own_children(self):
         rohan = User.objects.get(mobile=BY_KEY["rohan"].mobile).id
+        accept = json.dumps({"accept": True, "consent_version": ConsentText.current().version})
         for key in ("parent", "priya", "kabir"):
             with self.subTest(who=key):
-                response = self.client_for(key).post(f"/api/v1/parent/children/{rohan}/consent/restore")
+                response = self.client_for(key).post(
+                    f"/api/v1/parent/children/{rohan}/consent/restore", data=accept, content_type="application/json"
+                )
                 self.assertEqual(response.status_code, 404)
-        self.assertEqual(
-            self.client_for("farhan").post(f"/api/v1/parent/children/{rohan}/consent/restore").status_code, 200
+        response = self.client_for("farhan").post(
+            f"/api/v1/parent/children/{rohan}/consent/restore", data=accept, content_type="application/json"
         )
+        self.assertEqual(response.status_code, 200, response.content)
 
 
 @override_settings(TUTOR_DEMO_DATA=True, TUTOR_DEMO_PASSWORD=PASSWORD)
