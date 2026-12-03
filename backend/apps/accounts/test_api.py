@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.test import Client, TestCase
 
-from apps.accounts.models import ApprovalRequest, StudentProfile, User
+from apps.accounts.models import ApprovalRequest, ConsentText, StudentProfile, User
 from apps.core import messaging
 from apps.operations.models import AuditLog
 
@@ -100,6 +100,16 @@ class SignupAndApprovalFlow(ApiTestCase):
         res = post(self.parent_client, f"/consent/link/{token}/approve", {"accept": True})
         self.assertEqual(res.status_code, 410)
 
+    def test_approval_refuses_an_out_of_date_text(self):
+        self.signup_student()
+        token = link_token(last_message_to("+919800000002"))
+        self.signup_verified_parent()
+        res = post(self.parent_client, f"/consent/link/{token}/approve", consent(consent_version="2020-01-v0"))
+        self.assertEqual(res.json()["error"]["code"], "consent_changed")
+        self.assertEqual(self.student_client.get("/api/v1/me").json()["student"]["status"], "awaiting_consent")
+        res = post(self.parent_client, f"/consent/link/{token}/approve", consent())  # read again, agree: works
+        self.assertEqual(res.status_code, 200, res.content)
+
     def test_parent_must_verify_contact_first(self):
         self.signup_student()
         token = link_token(last_message_to("+919800000002"))
@@ -183,45 +193,72 @@ class LoginAndErrors(ApiTestCase):
         )
 
 
+def consent(**overrides):
+    """The tick and the version of the text the parent read (D54)."""
+    return {"accept": True, "consent_version": ConsentText.current().version, **overrides}
+
+
+CHILD = {
+    "full_name": "Arjun Sen",
+    "email": "arjun@example.com",
+    "password": "Child-2026-ok",
+    "class_number": 10,
+    "board_code": "ICSE",
+    "city": "Kolkata",
+}
+
+
 class ParentManagesChildren(ApiTestCase):
     def test_add_child_withdraw_and_restore(self):
         self.signup_verified_parent()
-        res = post(
-            self.parent_client,
-            "/parent/children",
-            {
-                "full_name": "Arjun Sen",
-                "email": "arjun@example.com",
-                "password": "Child-2026-ok",
-                "class_number": 10,
-                "board_code": "ICSE",
-                "city": "Kolkata",
-                "relationship": "mother",
-            },
-        )
+        res = post(self.parent_client, "/parent/children", {**CHILD, "relationship": "mother", **consent()})
         self.assertEqual(res.status_code, 201, res.content)
         child_id = res.json()["id"]
         self.assertEqual(res.json()["status"], "active")
 
         self.assertEqual(post(self.parent_client, f"/parent/children/{child_id}/consent/withdraw").status_code, 200)
         self.assertEqual(StudentProfile.objects.get(user_id=child_id).status, "paused")
-        self.assertEqual(post(self.parent_client, f"/parent/children/{child_id}/consent/restore").status_code, 200)
+        res = post(self.parent_client, f"/parent/children/{child_id}/consent/restore", consent())
+        self.assertEqual(res.status_code, 200, res.content)
         self.assertEqual(StudentProfile.objects.get(user_id=child_id).status, "active")
+
+    def test_an_added_child_is_sent_a_code_for_their_own_contact(self):
+        self.signup_verified_parent()
+        post(self.parent_client, "/parent/children", {**CHILD, **consent()})
+        self.assertRegex(last_message_to("arjun@example.com"), r"code is \d{6}")
+
+    def test_adding_a_child_needs_the_tick_and_the_current_text(self):
+        self.signup_verified_parent()
+        for body, status, code in (
+            ({**CHILD, **consent(accept=False)}, 400, "validation_error"),
+            ({**CHILD, **consent(consent_version="2020-01-v0")}, 409, "consent_changed"),
+            (CHILD, 400, "validation_error"),  # no tick, no version: refused before anything happens
+        ):
+            with self.subTest(status=status, code=code):
+                res = post(self.parent_client, "/parent/children", body)
+                self.assertEqual(res.status_code, status, res.content)
+                self.assertEqual(res.json()["error"]["code"], code)
+        self.assertFalse(User.objects.filter(email="arjun@example.com").exists())
+
+    def test_turning_back_on_needs_the_tick_and_the_current_text(self):
+        self.signup_verified_parent()
+        child_id = post(self.parent_client, "/parent/children", {**CHILD, **consent()}).json()["id"]
+        post(self.parent_client, f"/parent/children/{child_id}/consent/withdraw")
+        path = f"/parent/children/{child_id}/consent/restore"
+        self.assertEqual(post(self.parent_client, path, consent(accept=False)).status_code, 400)
+        stale = post(self.parent_client, path, consent(consent_version="2020-01-v0"))
+        self.assertEqual(stale.json()["error"]["code"], "consent_changed")
+        self.assertEqual(StudentProfile.objects.get(user_id=child_id).status, "paused")
+
+    def test_current_consent_text_is_public(self):
+        res = Client().get("/api/v1/consent/current")
+        self.assertEqual(res.status_code, 200)
+        current = ConsentText.current()
+        self.assertEqual(res.json(), {"consent_version": current.version, "consent_text": current.body})
 
     def test_other_parent_cannot_touch_child(self):
         self.signup_verified_parent()
-        res = post(
-            self.parent_client,
-            "/parent/children",
-            {
-                "full_name": "Arjun Sen",
-                "email": "arjun@example.com",
-                "password": "Child-2026-ok",
-                "class_number": 10,
-                "board_code": "ICSE",
-                "city": "Kolkata",
-            },
-        )
+        res = post(self.parent_client, "/parent/children", {**CHILD, **consent()})
         child_id = res.json()["id"]
         stranger = Client()
         User.objects.create_user(email="x@example.com", password="Stranger-2026", full_name="X", account_type="parent")

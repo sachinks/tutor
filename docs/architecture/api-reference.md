@@ -85,12 +85,13 @@ Permission shorthand: **Public** · **Auth** (any logged-in user) · **Student�
 |---|---|---|---|
 | POST | `/consent/requests/resend` | Student | Resend the approval link (3/day) |
 | PATCH | `/consent/requests/parent-contact` | Student | Replace the parent contact; old links expire |
+| GET | `/consent/current` | Public | `{consent_version, consent_text}`: the text a parent reads before adding a child or turning an account back on (D54) |
 | GET | `/consent/link/{token}` | Public | Child's first name, class, current consent text |
-| POST | `/consent/link/{token}/approve` | Parent (verified) | `{relationship, accept: true}` → student active |
+| POST | `/consent/link/{token}/approve` | Parent (verified) | `{relationship, accept: true, consent_version?}` → student active; `409 consent_changed` if the version read is no longer current |
 | POST | `/consent/link/{token}/report` | Public | "Not my child": blocks the request |
-| POST | `/parent/children` | Parent (verified) | Create a child account with consent |
+| POST | `/parent/children` | Parent (verified) | Create a child account (active) with consent: child's details + `{accept: true, consent_version}` (`409 consent_changed` if not current); sends the child a code to verify their own contact |
 | POST | `/parent/children/{id}/consent/withdraw` | Parent (guardian) | Pause the child's account |
-| POST | `/parent/children/{id}/consent/restore` | Parent (guardian) | Reactivate |
+| POST | `/parent/children/{id}/consent/restore` | Parent (guardian) | Reactivate = consent again: `{accept: true, consent_version}` (`409 consent_changed` if not current) |
 | GET | `/parent/children/{id}/progress` | Parent (guardian) | Child, courses with progress (as `/student/courses`), mastery summary by level, last 5 quizzes, lessons finished, streak. Never tutor chat text (D40). Anyone else: 404 |
 
 ### Catalogue (public)

@@ -2,9 +2,10 @@
 
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, unwrap } from "./api";
+import { api, ApiError, unwrap } from "./api";
 import type { components } from "./api-schema";
 import { ME_KEY } from "./auth";
+import { contactFields, type Relationship } from "./signup";
 
 /** The parent dashboard (journeys P3, P6, P8; D53). The children come with /me; everything else is per child. */
 
@@ -31,19 +32,75 @@ export function useChildrenProgress(children: Child[]) {
   });
 }
 
-/** Pause (withdraw consent) or turn back on (give consent again). Both change the child's status in /me. */
+export const CONSENT_KEY = ["consent", "current"] as const;
+
+/** The consent text in force, to read before adding a child or turning an account back on (D54). */
+export function useCurrentConsent(enabled = true) {
+  return useQuery({
+    queryKey: CONSENT_KEY,
+    enabled,
+    queryFn: async () => unwrap(await api.GET("/api/v1/consent/current")),
+  });
+}
+
+/** After "consent_changed" (409) the parent must read the new text: fetch it again. */
+export function isConsentChanged(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "consent_changed";
+}
+
+/**
+ * Pause (withdraw consent) or turn back on. Turning back on is consent again, so it carries the version of the text
+ * the parent just read and ticked (D54). Both change the child's status in /me.
+ */
 export function useConsentChange(childId: string) {
   const client = useQueryClient();
+  const path = { params: { path: { child_id: childId } } };
   return useMutation({
-    mutationFn: async (action: "withdraw" | "restore") =>
+    mutationFn: async (change: { action: "withdraw" } | { action: "restore"; consentVersion: string }) =>
       unwrap(
-        action === "withdraw"
-          ? await api.POST("/api/v1/parent/children/{child_id}/consent/withdraw", { params: { path: { child_id: childId } } })
-          : await api.POST("/api/v1/parent/children/{child_id}/consent/restore", { params: { path: { child_id: childId } } }),
+        change.action === "withdraw"
+          ? await api.POST("/api/v1/parent/children/{child_id}/consent/withdraw", path)
+          : await api.POST("/api/v1/parent/children/{child_id}/consent/restore", {
+              ...path,
+              body: { accept: true, consent_version: change.consentVersion },
+            }),
       ),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ME_KEY });
       void client.invalidateQueries({ queryKey: progressKey(childId) });
+    },
+    onError: (error) => {
+      if (isConsentChanged(error)) void client.invalidateQueries({ queryKey: CONSENT_KEY });
+    },
+  });
+}
+
+export type AddChildValues = {
+  full_name: string;
+  contact: string;
+  password: string;
+  class_number: number;
+  board_code: string;
+  city: string;
+  school_name: string;
+  relationship: Relationship;
+};
+
+/** Add a child directly (P2): their account, active at once, with the parent's consent to the text they read. */
+export function useAddChild() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ values, consentVersion }: { values: AddChildValues; consentVersion: string }) => {
+      const { contact, ...rest } = values;
+      return unwrap(
+        await api.POST("/api/v1/parent/children", {
+          body: { ...rest, ...contactFields(contact), accept: true, consent_version: consentVersion },
+        }),
+      );
+    },
+    onSuccess: () => void client.invalidateQueries({ queryKey: ME_KEY }),
+    onError: (error) => {
+      if (isConsentChanged(error)) void client.invalidateQueries({ queryKey: CONSENT_KEY });
     },
   });
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
+import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { type Child, CHILD_STATUS, useChildrenProgress } from "@/core/parent";
 import { plural } from "@/core/format";
@@ -13,18 +14,26 @@ export function ParentHome({ items }: { items: Child[] }) {
 
   if (items.length === 0) {
     return (
-      <Card>
+      <Card className="space-y-4">
         <p className="text-fg-soft">
-          No children linked yet. When your child signs up with your mobile or email, we send you a link to approve
-          their account, and they appear here.
+          No children linked yet. Add your child&apos;s account here, or ask them to sign up with your mobile or email:
+          we&apos;ll send you a link to approve it.
         </p>
+        <Link href="/children/new" className={buttonClass("primary")}>
+          Add a child
+        </Link>
       </Card>
     );
   }
 
   return (
     <section aria-label="Your children" className="space-y-4">
-      <h2 className="font-heading text-xl font-semibold">Your children</h2>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-heading text-xl font-semibold">Your children</h2>
+        <Link href="/children/new" className="text-sm font-semibold text-accent hover:text-accent-hover">
+          Add a child
+        </Link>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {items.map((child, i) => {
           const status = CHILD_STATUS[child.status] ?? { label: child.status, tone: "muted" as const };

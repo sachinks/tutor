@@ -66,6 +66,16 @@ class LoginIn(Schema):
     password: Password
 
 
+ConsentVersion = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
+
+
+class ConsentAcceptIn(Schema):
+    """The parent ticked the box under the consent text, and which version of the text they read (D54)."""
+
+    accept: bool
+    consent_version: ConsentVersion
+
+
 class AddChildIn(_NeedsContact):
     full_name: Name
     password: Password
@@ -74,11 +84,14 @@ class AddChildIn(_NeedsContact):
     city: City
     school_name: School = ""
     relationship: Relationship = "guardian"
+    accept: bool
+    consent_version: ConsentVersion
 
 
 class ApproveIn(Schema):
     relationship: Relationship = "guardian"
     accept: bool
+    consent_version: Optional[ConsentVersion] = None  # checked when sent (the web app always sends it, D54)
 
 
 class ParentContactIn(Schema):
@@ -123,6 +136,11 @@ class MeOut(Schema):
     parent: Optional[ParentOut] = None
     children: list[ChildOut] = []
     roles: list[RoleOut] = []
+
+
+class ConsentTextOut(Schema):
+    consent_version: str
+    consent_text: str
 
 
 class ConsentLinkOut(Schema):

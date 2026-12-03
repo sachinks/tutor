@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, unwrap } from "./api";
+import { api, ApiError, unwrap } from "./api";
 import { ME_KEY, switchAccount } from "./auth";
 
 /** Sign-up and parent approval (D10, API_CONTRACTS §2.1–2.2). The server decides everything; these only call it. */
@@ -76,15 +76,22 @@ export function useConsentLink(token: string) {
 
 export type Relationship = "mother" | "father" | "guardian" | "other";
 
+/** Approve with the version of the text the parent read; the server refuses if it changed meanwhile (D54). */
 export function useApprove(token: string) {
+  const client = useQueryClient();
   return useMutation({
-    mutationFn: async (relationship: Relationship) =>
+    mutationFn: async ({ relationship, consentVersion }: { relationship: Relationship; consentVersion: string }) =>
       unwrap(
         await api.POST("/api/v1/consent/link/{token}/approve", {
           params: { path: { token } },
-          body: { relationship, accept: true },
+          body: { relationship, accept: true, consent_version: consentVersion },
         }),
       ),
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === "consent_changed") {
+        void client.invalidateQueries({ queryKey: ["consent-link", token] }); // show the new text
+      }
+    },
   });
 }
 

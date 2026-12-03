@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { ConsentTerms } from "@/components/consent-terms";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
@@ -129,7 +130,7 @@ export function VerifyCodeForm({
   );
 }
 
-const RELATIONSHIPS: { value: Relationship; label: string }[] = [
+export const RELATIONSHIPS: { value: Relationship; label: string }[] = [
   { value: "mother", label: "Mother" },
   { value: "father", label: "Father" },
   { value: "guardian", label: "Guardian" },
@@ -167,15 +168,7 @@ export function ApproveForm({
         }
       }}
     >
-      <h2 className="font-heading text-lg font-semibold">What you&apos;re agreeing to</h2>
-      <div
-        tabIndex={0}
-        aria-label="Consent text"
-        className="max-h-64 space-y-2 overflow-y-auto rounded-lg bg-subtle p-4 text-[15px] leading-relaxed whitespace-pre-line text-fg-soft"
-      >
-        {consentText}
-      </div>
-      <p className="text-xs text-muted">Version {consentVersion}</p>
+      <ConsentTerms text={consentText} version={consentVersion} />
       <Select
         label={`You are ${childName}'s`}
         value={relationship}

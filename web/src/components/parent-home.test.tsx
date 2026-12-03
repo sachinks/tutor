@@ -40,5 +40,6 @@ describe("ParentHome", () => {
       </Providers>,
     );
     expect(screen.getByText(/No children linked yet/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add a child" })).toHaveAttribute("href", "/children/new");
   });
 });
