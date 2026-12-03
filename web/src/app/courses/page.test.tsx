@@ -53,10 +53,10 @@ describe("Courses page", () => {
     render(<Providers><CoursesPage /></Providers>);
     expect(await screen.findByRole("link", { name: /Science · Class 8/ })).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith("/api/v1/catalogue/items", {
-      params: { query: { type: "course", class_number: 8, board: "CBSE", page: 1, page_size: 12 } },
+      params: { query: { class_number: 8, board: "CBSE", page: 1, page_size: 12 } },
     });
     expect(screen.getByLabelText("Class")).toHaveValue("8");
-    expect(screen.getByRole("status")).toHaveTextContent("1 course");
+    expect(screen.getByRole("status")).toHaveTextContent("1 result");
   });
 
   it("shows a visitor every course and writes a chosen filter to the URL", async () => {
@@ -64,7 +64,7 @@ describe("Courses page", () => {
     render(<Providers><CoursesPage /></Providers>);
     await screen.findByRole("link", { name: /Science · Class 8/ });
     expect(get).toHaveBeenCalledWith("/api/v1/catalogue/items", {
-      params: { query: { type: "course", page: 1, page_size: 12 } },
+      params: { query: { page: 1, page_size: 12 } },
     });
     await userEvent.selectOptions(screen.getByLabelText("Board"), "ICSE");
     expect(replace).toHaveBeenCalledWith("/courses?class=all&board=ICSE&subject=all", { scroll: false });

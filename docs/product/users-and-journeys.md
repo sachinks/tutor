@@ -7,7 +7,7 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 
 | # | Step | What happens | Rules | Status |
 |---|---|---|---|---|
-| S1 | Browse | Home, catalogue, 5-stage path, featured courses and batches | No account needed; centre batches shown only to Kolkata visitors | Course catalogue implemented (web `/courses`, D51); path, programmes and batches planned |
+| S1 | Browse | Home, catalogue, 5-stage path, featured courses and batches | No account needed; centre batches shown only to Kolkata visitors | Web: catalogue `/courses` (D51, programmes too), learning path `/path` and programme pages `/programmes/[slug]` (D59); batches planned |
 | S2 | Course page | Skills taught, modules and lessons, price, free first module | Programme pages skip courses already completed and reduce the price pro rata | Implemented, Web (`/courses/[slug]`; pro-rata planned) |
 | S3 | Exploratory test | 12 questions, about 10 minutes; result across Science / Commerce / Humanities / AI & Technology | Nothing saved unless the student opts in after consent | Planned |
 | S4 | Sign up | Name, class, board, city, own mobile/email, password, **parent's contact** | No date of birth stored; own contact verified by code | Implemented, Web (`/signup`; own contact verified on home, D50) |

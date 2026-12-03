@@ -12,11 +12,15 @@ export function UnlockCard({
   title,
   pricePaise,
   includesTutor,
+  productType = "course",
+  what,
 }: {
   courseId: string;
   title: string;
   pricePaise: number;
   includesTutor: boolean;
+  productType?: "course" | "programme";
+  what?: string; // what the price buys, when it isn't one course's chapters
 }) {
   const requests = useMyRequests(true);
   const ask = useAskToUnlock();
@@ -34,11 +38,13 @@ export function UnlockCard({
           ? "They'll see it on their TUTOR home and can unlock it in a minute. You can keep reading the free chapters."
           : declined
             ? "Your parent said not now. You can ask again whenever you're ready."
-            : `The first chapters are free. Every chapter${includesTutor ? ", the AI tutor" : ""} and all quizzes for ${formatRupees(pricePaise)}, paid by a parent.`}
+            : what
+              ? `${what} for ${formatRupees(pricePaise)}, paid by a parent.`
+              : `The first chapters are free. Every chapter${includesTutor ? ", the AI tutor" : ""} and all quizzes for ${formatRupees(pricePaise)}, paid by a parent.`}
       </p>
       {pending ? null : (
         <Button
-          onClick={() => ask.mutate({ product_type: "course", product_id: courseId })}
+          onClick={() => ask.mutate({ product_type: productType, product_id: courseId })}
           disabled={ask.isPending || requests.isLoading}
         >
           {ask.isPending ? "Sending…" : declined ? "Ask again" : "Ask a parent to unlock"}
