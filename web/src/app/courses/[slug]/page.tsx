@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { LessonList } from "@/components/lesson-list";
+import { UnlockCard } from "@/components/unlock-card";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
@@ -61,6 +62,10 @@ export default function CoursePage() {
           {c.includes_ai_tutor ? <Badge tone="accent">AI tutor</Badge> : null}
         </div>
       </header>
+
+      {me.data?.student?.status === "active" && c.enrolled === false && c.price_paise > 0 ? (
+        <UnlockCard courseId={c.id} title={c.title} pricePaise={c.price_paise} includesTutor={c.includes_ai_tutor} />
+      ) : null}
 
       {/* Progress only for a course the student is enrolled in or has started; 0/4 on a course they never opened is noise. */}
       {lessons.length && (c.enrolled || finished > 0) ? (

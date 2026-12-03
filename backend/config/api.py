@@ -10,6 +10,8 @@ from ninja.security import django_auth
 from apps.accounts.api import auth_router, consent_router, me_router, parent_router
 from apps.assessment.api import attempts_router  # also registers /lessons/{id}/quiz/start
 from apps.catalogue.api import catalogue_router, courses_router, lessons_router, programmes_router
+from apps.commerce.api import enrolment_router  # also registers /parent/requests, /parent/payments, /student/…
+from apps.commerce.services import demo_payments_on
 from apps.core.errors import install_error_handlers
 from apps.core.throttling import api_throttle
 from apps.learning.api import student_router  # also registers /lessons/{id} and /finish
@@ -48,13 +50,18 @@ def health(request):
 class SiteOut(Schema):
     signup_open: bool
     demo: bool
+    demo_payments: bool
 
 
 @api.get("/site", tags=["system"], auth=None, response=SiteOut)
 def site(request):
     """What the web app needs to know about this installation: whether sign-up is open and whether it's a demo with
     made-up data (the web app then shows the tester banner). Public; reveals nothing else (D55)."""
-    return {"signup_open": settings.TUTOR_SIGNUP_OPEN, "demo": settings.TUTOR_DEMO_DATA}
+    return {
+        "signup_open": settings.TUTOR_SIGNUP_OPEN,
+        "demo": settings.TUTOR_DEMO_DATA,
+        "demo_payments": demo_payments_on(),
+    }
 
 
 api.add_router("/auth", auth_router)
@@ -68,6 +75,7 @@ api.add_router("/lessons", lessons_router)
 api.add_router("/student", student_router)
 api.add_router("/attempts", attempts_router)
 api.add_router("/tutor", tutor_router)
+api.add_router("/enrolment-requests", enrolment_router)
 
 # Tester tools: only when DEBUG and TUTOR_DEV_TOOLS=true (docs/testing/tester-guide.md). Never in production.
 if settings.DEBUG and settings.TUTOR_DEV_TOOLS:

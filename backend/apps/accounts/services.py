@@ -285,6 +285,11 @@ def get_request_for_token(raw_token):
     return req
 
 
+def require_parent(parent):
+    """A parent account with a verified contact; other apps use this too."""
+    _require_parent(parent)
+
+
 def _require_parent(parent):
     if not hasattr(parent, "parent_profile"):
         raise ApiError(403, "forbidden", "Only a parent account can do this.")

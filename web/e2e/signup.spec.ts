@@ -159,3 +159,33 @@ test("a parent adds a child directly and the child can log in and start at once"
   await k.getByRole("button", { name: "Verify" }).click();
   await expect(k.getByRole("heading", { name: "Confirm your mobile" })).toHaveCount(0);
 });
+
+test("a student asks to unlock a course, the parent pays in the demo checkout, and the course opens", async ({
+  page,
+  browser,
+  request,
+}) => {
+  const { parent, token } = await signUpStudent(page, request, "Nia Unlock");
+  const p = await parentPage(browser, token);
+  await approveAsNewParent(p, request, parent, "Nia");
+
+  await page.goto("/courses/mathematics-class-8");
+  await expect(page.getByRole("link", { name: "Solving linear equations" })).toHaveCount(0); // locked
+  await page.getByRole("button", { name: "Ask a parent to unlock" }).click();
+  await expect(page.getByText("Request sent to your parent")).toBeVisible();
+
+  await p.goto("/home");
+  await expect(p.getByText("Nia asked to unlock Mathematics · Class 8")).toBeVisible();
+  await p.getByRole("link", { name: "Review and pay" }).click();
+  await expect(p.getByText(/Demo checkout: no money moves/)).toBeVisible();
+  await p.getByRole("radio", { name: /Debit or credit card/ }).check();
+  await p.getByRole("button", { name: "Pay ₹999" }).click();
+  await expect(p.getByRole("heading", { name: "Payment successful" })).toBeVisible();
+  await p.getByRole("link", { name: "View receipt" }).click();
+  await expect(p.getByRole("heading", { name: "Receipt" })).toBeVisible();
+  await expect(p.getByText(/Demo payment: no money was charged/)).toBeVisible();
+
+  await page.reload(); // the student's own session: the whole course is open now
+  await expect(page.getByRole("link", { name: "Solving linear equations" })).toBeVisible();
+  await expect(page.getByText("Request sent to your parent")).toHaveCount(0);
+});
