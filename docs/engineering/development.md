@@ -125,6 +125,23 @@ code paths (atomic rate-limit window, lockout): `sudo apt install -y redis-serve
 then set `REDIS_URL=redis://localhost:6379/0`. The test suite always uses an in-memory cache, so Redis behaviour is
 checked separately.
 
+## Docker: fresh-install check (D48)
+
+Daily development runs directly in WSL (above). Docker is for trying TUTOR and for proving that a fresh clone still
+installs: `compose.yaml` at the repository root builds the backend, the AI service and the web app from
+`backend/Dockerfile`, `ai/Dockerfile` and `web/Dockerfile` (build context = repository root; `.dockerignore` keeps every
+`.env` out of the images) and runs them with PostgreSQL + pgvector. Settings come from `docker/tutor.env` (shared,
+no real secrets) and `docker/local.env` (yours, git-ignored); your `.env` is never read. Django's start-up
+(`docker/django-start.sh`) migrates, seeds the demo world and re-indexes the lessons on every start, so changing
+`TUTOR_AI_PROFILE` in `docker/local.env` and running `docker compose up -d --build --wait` again is enough to switch.
+
+The CI job `docker` builds the stack from scratch on every PR, walks the local journey (`backend/qa/smoke_test.py`)
+against it and checks that every lesson is indexed. Run it on purpose after changing dependencies, migrations,
+Dockerfiles or start-up steps. The stack uses the same ports as the local servers (3000, 8000, 8001; database on 5433):
+stop the local servers first, or move the stack with `TUTOR_DOCKER_WEB_PORT` / `_API_PORT` / `_AI_PORT` / `_DB_PORT`.
+For the `ollama` profile the AI container reaches Ollama on your machine at `host.docker.internal:11434`; Ollama must
+listen beyond localhost for that (`OLLAMA_HOST=0.0.0.0`).
+
 ## Web app (`web/`)
 
 Node 22+ (24 recommended). With Django on `:8000`: `cd web && npm install && npm run dev`, then open

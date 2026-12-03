@@ -17,6 +17,24 @@ and everything they do builds one evidence-based **learner record** (mastery per
 
 Start with [`docs/README.md`](docs/README.md).
 
+## Try TUTOR with Docker
+
+The quickest way to run everything (PostgreSQL + pgvector, the AI service, Django, the web app) on your machine. Needs
+only Docker with the Compose plugin; no API keys.
+
+```bash
+docker compose up -d --build --wait   # first build takes several minutes
+```
+
+Open http://localhost:3000 and log in as a demo person, for example `esha@test.tutor` (enrolled student) with the local
+demo password `Test-Pass-2026` (all demo accounts: [`docs/testing/demo-data.md`](docs/testing/demo-data.md)). Admin:
+http://localhost:8000/admin/. The AI tutor uses the offline `mock` profile; to use Gemini or your own Ollama, put
+`TUTOR_AI_PROFILE` (and `TUTOR_GEMINI_API_KEY`) in `docker/local.env` and run the command again (see "AI providers").
+
+`docker compose down` stops it and keeps your data; `docker compose down -v` also deletes the database. This stack is
+for trying TUTOR and checking a fresh install, not for deployment. Ports bind to your machine only; if something else
+uses 3000/8000/8001/5433, set `TUTOR_DOCKER_WEB_PORT`, `…_API_PORT`, `…_AI_PORT`, `…_DB_PORT`.
+
 ## Run the backend locally (WSL / Linux)
 
 Requirements: Python 3.12, PostgreSQL 16 with pgvector.
