@@ -1,5 +1,6 @@
 # TUTOR on your machine with Docker (D48): PostgreSQL + pgvector, the AI service, Django and the web app.
-#   docker compose up --build        then open http://localhost:3000 (demo logins: docs/testing/demo-data.md)
+#   ./setup.sh                       asks for the AI setup, starts everything, checks it, prints the logins
+#   docker compose up -d --build     start without questions; then open http://localhost:3000
 #   docker compose down              stop (data is kept in the "pgdata" volume); add -v to delete it
 # For trying TUTOR and checking a fresh install, not for deployment. Settings: docker/tutor.env, with your own
 # overrides in docker/local.env (git-ignored). Your .env is never used. Ports bind to this machine only (127.0.0.1);
@@ -9,7 +10,7 @@ name: tutor
 x-env: &env
   env_file:
     - path: docker/tutor.env
-    - path: docker/local.env
+    - path: ${TUTOR_DOCKER_LOCAL_ENV:-docker/local.env}  # written by ./setup.sh
       required: false
 
 services:

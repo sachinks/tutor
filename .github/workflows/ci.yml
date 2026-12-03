@@ -202,21 +202,19 @@ jobs:
             web.log
           retention-days: 7
 
-  # Fresh install with Docker (D48): build every image from scratch, start the Compose stack with the mock AI, then
-  # walk the whole local journey against it and check every lesson was indexed. Catches a broken Dockerfile,
+  # Fresh install with Docker (D48): ./setup.sh builds every image from scratch, starts the Compose stack with the mock
+  # AI and checks each layer; then walk the whole local journey against it and check every lesson was indexed. Catches a broken Dockerfile,
   # dependency, migration or start-up step that the other jobs (which install directly) would miss.
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build and start the stack (waits until every service is healthy)
-        run: docker compose up -d --build --wait --wait-timeout 900
+      - name: Fresh install with the setup script (mock AI; it also checks every layer and one tutor turn)
+        run: ./setup.sh --profile mock --yes
       - name: Local journey against the stack (sign-up, consent, lesson, quiz)
         run: pip install -q requests && python backend/qa/smoke_test.py --base http://127.0.0.1:8000
       - name: Every published lesson is indexed by the AI service
         run: docker compose exec -T django python manage.py sync_ai_index --all --strict
-      - name: The web app answers and forwards /api to Django
-        run: curl -fsS http://localhost:3000/ > /dev/null && curl -fsS http://localhost:3000/api/v1/health
       - name: Container logs (on failure)
         if: failure()
         run: docker compose logs --no-color --tail 200
