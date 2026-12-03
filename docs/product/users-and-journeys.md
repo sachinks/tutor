@@ -13,7 +13,7 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 | S4 | Sign up | Name, class, board, city, own mobile/email, password, **parent's contact** | No date of birth stored; own contact verified by code | Implemented, Web (`/signup`; own contact verified on home, D50) |
 | S5 | Waiting for parent | Can browse and read free lessons; resend link (3/day) or change parent contact | No enrolment, payment, tutor or stored learning data | Implemented, Web (home: resend link, change parent contact) |
 | S6 | Warm-up check | 10–15 adaptive questions that step down to earlier-class skills | Produces first mastery scores and bridge lessons | Planned |
-| S7 | Choose and enrol | Course, programme or batch → request to parent → parent pays | Access only after server-verified payment | Entitlements implemented; payments planned |
+| S7 | Choose and enrol | Course, programme or batch → request to parent → parent pays | Access only after server-verified payment | Web with the demo checkout (D58): ask a parent to unlock on the course page; real payments (Razorpay) and batches planned |
 | S8 | Today | Next lesson, one weak-skill review, next batch session, streak | Chosen from the learner record | Implemented, Web (home Today card incl. free-lesson courses, D52; sessions planned) |
 | S9 | Lesson + AI tutor | Lesson sections; tutor panel with Explain / Socratic / Hint | Answers only from published content; ~50 messages/day | Implemented, Web (chapter with the tutor beside it, D40, D49; Explain / Guide me / Hint; numbered sources, D57) |
 | S10 | Quiz | About 5 questions, hints (each costs 25% of credit), instant feedback, misconception notes | Answers never sent to the browser in advance | Implemented, Web (`/lessons/[id]/quiz`) |
@@ -26,8 +26,8 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 | P1 | Approval link | Sees who asked, what data is collected and why; approves or reports "not my child" | Must verify own contact first; consent stored with the exact text version and IP; link valid 7 days | Implemented, Web (`/approve/[token]`, D50, D54) |
 | P2 | Add a child directly | Parent creates the child's account; consent given in the same step | Child needs own email or mobile in v1 (C8) | Implemented (web `/children/new`, D54) |
 | P3 | Dashboard | All children: activity, trend, sessions, pending requests, alerts | | First version in the web app (D53): each child's status, chapters finished, courses, streak; sessions, pending requests and alerts planned |
-| P4 | Checkout | Approve and pay a child's request (UPI/card/netbanking) | Idempotent; entitlement from verified webhook only | Planned |
-| P5 | Payments | History, receipts, active enrolments | | Planned |
+| P4 | Checkout | Approve and pay a child's request (UPI/card/netbanking) | Idempotent; entitlement from verified webhook only | Web with the demo checkout (D58): requests on the parent's home, checkout (UPI / card / netbanking), no money moves |
+| P5 | Payments | History, receipts, active enrolments | | Web (D58): payments list and printable receipts |
 | P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Implemented in the web app (D53): mastery by level, recent quizzes, courses; attendance and tutor topic summary planned |
 | P7 | Weekly report | Email + in-app summary written by AI from learner-record facts | | Planned |
 | P8 | Consent settings | Withdraw (pauses at once) or restore consent; export or delete child's data | Data deleted 30 days after withdrawal unless restored | Withdraw/restore implemented (web: pause / turn back on, D53); export/delete planned |
@@ -55,7 +55,7 @@ Roles are granted per subject and class. A person may hold several roles but **n
 | A4 | Publishing (publish, roll back; re-indexes tutor content) | Curriculum lead | Publish action implemented; re-index planned |
 | A5 | Batches and centres | Operations | Planned |
 | A6 | Tutor applications | Operations | Planned |
-| A7 | Payments and support (manual refunds in v1) | Operations | Planned |
+| A7 | Payments and support (manual refunds in v1) | Operations | Manual refunds in Django admin (Orders, D58); web screen planned |
 | A8 | Safety and AI (flags, usage, limits) | Operations | Planned |
 | A9 | Audit log (read-only) | All admin roles | Implemented |
 | A10 | Dashboards | Leadership | Planned |

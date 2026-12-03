@@ -841,6 +841,98 @@
         "title": "DisciplineOut",
         "type": "object"
       },
+      "EnrolmentRequestIn": {
+        "properties": {
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_type": {
+            "enum": [
+              "course",
+              "programme"
+            ],
+            "title": "Product Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_type",
+          "product_id"
+        ],
+        "title": "EnrolmentRequestIn",
+        "type": "object"
+      },
+      "EnrolmentRequestOut": {
+        "properties": {
+          "child_id": {
+            "format": "uuid",
+            "title": "Child Id",
+            "type": "string"
+          },
+          "child_name": {
+            "title": "Child Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_type": {
+            "title": "Product Type",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "product_type",
+          "product_id",
+          "title",
+          "price_paise",
+          "status",
+          "created_at",
+          "child_id",
+          "child_name"
+        ],
+        "title": "EnrolmentRequestOut",
+        "type": "object"
+      },
       "FacetsOut": {
         "properties": {
           "boards": {
@@ -1569,6 +1661,73 @@
         "title": "OkOut",
         "type": "object"
       },
+      "OrderOut": {
+        "properties": {
+          "amount_paise": {
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "child_name": {
+            "title": "Child Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "paid_at": {
+            "format": "date-time",
+            "title": "Paid At",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "refunded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refunded At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "child_name",
+          "amount_paise",
+          "method",
+          "provider",
+          "status",
+          "paid_at"
+        ],
+        "title": "OrderOut",
+        "type": "object"
+      },
       "OtpSendIn": {
         "properties": {
           "destination": {
@@ -1741,6 +1900,24 @@
           "new_password"
         ],
         "title": "PasswordResetIn",
+        "type": "object"
+      },
+      "PayDemoIn": {
+        "properties": {
+          "method": {
+            "enum": [
+              "upi",
+              "card",
+              "netbanking"
+            ],
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "PayDemoIn",
         "type": "object"
       },
       "PositionIn": {
@@ -1989,6 +2166,10 @@
             "title": "Demo",
             "type": "boolean"
           },
+          "demo_payments": {
+            "title": "Demo Payments",
+            "type": "boolean"
+          },
           "signup_open": {
             "title": "Signup Open",
             "type": "boolean"
@@ -1996,7 +2177,8 @@
         },
         "required": [
           "signup_open",
-          "demo"
+          "demo",
+          "demo_payments"
         ],
         "title": "SiteOut",
         "type": "object"
@@ -3105,6 +3287,54 @@
         ]
       }
     },
+    "/api/v1/enrolment-requests": {
+      "post": {
+        "description": "A student asks their parent to unlock a course or programme. Asking again returns the pending request (200).",
+        "operationId": "apps_commerce_api_ask_to_unlock",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrolmentRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrolmentRequestOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrolmentRequestOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Ask To Unlock",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Health check for Render: 200 when the app is up and can reach the database, 503 otherwise.\n\nThe status code matters: Render only switches traffic to a new version whose health check succeeds.",
@@ -3479,6 +3709,209 @@
         ]
       }
     },
+    "/api/v1/parent/payments": {
+      "get": {
+        "operationId": "apps_commerce_api_payments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrderOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Payments",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/parent/payments/{order_id}": {
+      "get": {
+        "operationId": "apps_commerce_api_payment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Payment",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/parent/requests": {
+      "get": {
+        "operationId": "apps_commerce_api_parent_requests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EnrolmentRequestOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Parent Requests",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/parent/requests/{request_id}/decline": {
+      "post": {
+        "operationId": "apps_commerce_api_decline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrolmentRequestOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Decline",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/parent/requests/{request_id}/pay-demo": {
+      "post": {
+        "description": "Demo checkout: no money moves (D58). Send an Idempotency-Key so a retry never pays twice.",
+        "operationId": "apps_commerce_api_pay_demo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayDemoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Pay Demo",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
     "/api/v1/programmes/{slug}": {
       "get": {
         "description": "Pro-rata price for courses a student already completed arrives with the learner record (C1).",
@@ -3560,6 +3993,37 @@
         "summary": "My Courses",
         "tags": [
           "learning"
+        ]
+      }
+    },
+    "/api/v1/student/enrolment-requests": {
+      "get": {
+        "operationId": "apps_commerce_api_my_requests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EnrolmentRequestOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "My Requests",
+        "tags": [
+          "commerce"
         ]
       }
     },

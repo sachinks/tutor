@@ -17,3 +17,10 @@ const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", t
 export function formatDay(iso: string): string {
   return day.format(new Date(iso));
 }
+
+const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+
+/** "3 Dec 2026", in IST: for receipts and anything that must name the year. */
+export function formatDate(iso: string): string {
+  return date.format(new Date(iso));
+}
