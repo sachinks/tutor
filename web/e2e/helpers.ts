@@ -34,3 +34,22 @@ export async function answerQuestion(page: Page, option: string, last = false) {
   await expect(page.getByRole("status")).toBeVisible();
   await page.getByRole("button", { name: last ? "see results" : "next question" }).click();
 }
+
+/** A fresh Indian mobile number (10 digits starting with 9) for sign-ups that must not collide between runs. */
+export function randomMobile(): string {
+  return "9" + String(Date.now() % 1e6).padStart(6, "0") + String(Math.floor(Math.random() * 1000)).padStart(3, "0");
+}
+
+/** The newest text the server "sent" to a contact that matches `pattern` (dev outbox, local and CI only):
+ * approval links and one-time codes. Returns the first capture group. */
+export async function latestMessage(request: APIRequestContext, mobile: string, pattern: RegExp): Promise<string> {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const response = await request.get(`/api/v1/dev/outbox?to=${encodeURIComponent(`+91${mobile}`)}`);
+    for (const message of (await response.json()) as { text: string }[]) {
+      const match = pattern.exec(message.text);
+      if (match?.[1]) return match[1];
+    }
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+  throw new Error(`no message to +91${mobile} matching ${pattern}`);
+}

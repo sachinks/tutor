@@ -14,9 +14,14 @@ export default function Landing() {
         Lessons chapter by chapter, quizzes that show which skills you have really mastered, and an AI tutor beside
         every chapter that answers only from your lessons.
       </p>
-      <Link href="/login" className={buttonClass("primary")}>
-        Log in
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/signup" className={buttonClass("primary")}>
+          Create a student account
+        </Link>
+        <Link href="/login" className={buttonClass("secondary")}>
+          Log in
+        </Link>
+      </div>
     </Page>
   );
 }
