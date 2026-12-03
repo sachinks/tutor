@@ -1,0 +1,23 @@
+# Docker build context = the repository root (compose.yaml). Keep secrets and local artefacts out of every image.
+.env
+**/.env
+**/.env.*
+!.env.example
+docker/local.env
+.git
+.github
+**/__pycache__
+**/*.pyc
+**/.venv*
+**/node_modules
+web/.next
+web/playwright-report
+web/test-results
+web/tsconfig.tsbuildinfo
+backend/logs
+backend/staticfiles
+**/.coverage
+**/htmlcov
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache

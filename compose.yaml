@@ -1,0 +1,61 @@
+# TUTOR on your machine with Docker (D48): PostgreSQL + pgvector, the AI service, Django and the web app.
+#   docker compose up --build        then open http://localhost:3000 (demo logins: docs/testing/demo-data.md)
+#   docker compose down              stop (data is kept in the "pgdata" volume); add -v to delete it
+# For trying TUTOR and checking a fresh install, not for deployment. Settings: docker/tutor.env, with your own
+# overrides in docker/local.env (git-ignored). Your .env is never used. Ports bind to this machine only (127.0.0.1);
+# change them with TUTOR_DOCKER_*_PORT if your local servers are running (they use the same defaults).
+name: tutor
+
+x-env: &env
+  env_file:
+    - path: docker/tutor.env
+    - path: docker/local.env
+      required: false
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: tutor
+      POSTGRES_PASSWORD: tutor
+      POSTGRES_DB: tutor
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${TUTOR_DOCKER_DB_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tutor -d tutor"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  ai:
+    <<: *env
+    build: { context: ., dockerfile: ai/Dockerfile }
+    depends_on:
+      db: { condition: service_healthy }
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # the ollama profile reaches Ollama running on your machine
+    ports:
+      - "127.0.0.1:${TUTOR_DOCKER_AI_PORT:-8001}:8001"
+
+  django:
+    <<: *env
+    build: { context: ., dockerfile: backend/Dockerfile }
+    depends_on:
+      db: { condition: service_healthy }
+      ai: { condition: service_healthy }
+    environment:
+      DJANGO_CSRF_TRUSTED_ORIGINS: "http://localhost:${TUTOR_DOCKER_WEB_PORT:-3000},http://127.0.0.1:${TUTOR_DOCKER_WEB_PORT:-3000}"
+    ports:
+      - "127.0.0.1:${TUTOR_DOCKER_API_PORT:-8000}:8000"
+
+  web:
+    build: { context: ., dockerfile: web/Dockerfile }
+    depends_on:
+      django: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:${TUTOR_DOCKER_WEB_PORT:-3000}:3000"
+
+volumes:
+  pgdata:

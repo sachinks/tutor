@@ -150,6 +150,8 @@ activemq-data/
 # Environments
 .env
 .envrc
+# Docker Compose: personal overrides (AI profile, keys); docker/tutor.env holds the shared defaults
+docker/local.env
 .venv
 env/
 venv/
