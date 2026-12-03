@@ -20,6 +20,9 @@ export default function Landing() {
         <Link href="/courses" className={buttonClass("secondary")}>
           Browse courses
         </Link>
+        <Link href="/path" className={buttonClass("ghost")}>
+          See the learning path
+        </Link>
       </div>
     </Page>
   );

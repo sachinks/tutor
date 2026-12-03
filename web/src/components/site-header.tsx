@@ -21,6 +21,9 @@ export function SiteHeader() {
           <Link href="/courses" className="text-[15px] font-semibold text-fg-soft hover:text-accent">
             Courses
           </Link>
+          <Link href="/path" className="hidden text-[15px] font-semibold text-fg-soft hover:text-accent sm:inline">
+            Path
+          </Link>
         {me.data ? (
           <div className="flex items-center gap-3">
             <span

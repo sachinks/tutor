@@ -108,7 +108,7 @@ function Catalogue() {
       ) : (
         <section aria-label="Results" className="space-y-4">
           <p role="status" className="text-sm text-muted">
-            {plural(total, "course")}
+            {plural(total, "result")}
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((item) => (
