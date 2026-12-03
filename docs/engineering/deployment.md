@@ -155,7 +155,10 @@ admin and the smoke test.
 - **Visitor IPs:** behind the web app, Django would see the web server as the client for everyone (one shared
   rate-limit bucket; the web server's IP in consent records). The web app's proxy (`web/src/proxy.ts`) therefore sends
   `X-Tutor-Client-IP` with the secret `TUTOR_WEB_PROXY_TOKEN`; Django trusts that header only with the secret
-  (`apps/core/http.client_ip`) and otherwise keeps the `X-Forwarded-For` rule. Render generates the secret on
+  (`apps/core/http.client_ip`). Both services read the visitor's IP from Cloudflare's `CF-Connecting-IP`
+  (`TUTOR_CLIENT_IP_HEADER`, D56): Render puts Cloudflare in front of every service and appends an undocumented
+  number of internal hops to `X-Forwarded-For` (the first hosted check recorded `10.x` addresses), which is kept
+  only as the fallback. Render generates the secret on
   `tutor-web` and copies it to `tutor-platform` (`fromService`); rotate by regenerating it on `tutor-web` and
   redeploying both.
 - **Sign-up is closed** on the hosted demo (`TUTOR_SIGNUP_OPEN=false`): no student or parent sign-up and no adding a

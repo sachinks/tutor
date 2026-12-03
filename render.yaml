@@ -38,7 +38,9 @@ services:
       - key: REDIS_URL
         sync: false
       - key: TUTOR_TRUSTED_PROXIES
-        value: "1"
+        value: "1"  # fallback only; Render's X-Forwarded-For hop count isn't documented (D56)
+      - key: TUTOR_CLIENT_IP_HEADER
+        value: CF-Connecting-IP  # set by Cloudflare in front of Render, overwritten if a visitor sends it (D56)
       - key: TUTOR_DEV_TOOLS
         value: "false"
       - key: TUTOR_DEMO_DATA
@@ -126,7 +128,9 @@ services:
         value: "1"
       - key: API_ORIGIN
         sync: false  # tutor-platform's https URL, e.g. https://tutor-platform-ovlg.onrender.com (needed at build time)
+      - key: TUTOR_CLIENT_IP_HEADER
+        value: CF-Connecting-IP  # the visitor's IP as Cloudflare (in front of Render) saw it (D56)
       - key: TUTOR_TRUSTED_PROXIES
-        value: "1"  # Render's proxy in front of this service appends the visitor's IP to X-Forwarded-For
+        value: "1"  # fallback only, when the header above is missing
       - key: TUTOR_WEB_PROXY_TOKEN
         generateValue: true  # random; tutor-platform reads the same value (fromService above)
