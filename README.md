@@ -20,16 +20,19 @@ Start with [`docs/README.md`](docs/README.md).
 ## Try TUTOR with Docker
 
 The quickest way to run everything (PostgreSQL + pgvector, the AI service, Django, the web app) on your machine. Needs
-only Docker with the Compose plugin; no API keys.
+only Docker with the Compose plugin (Linux, macOS, or WSL on Windows).
 
 ```bash
-docker compose up -d --build --wait   # first build takes several minutes
+./setup.sh            # asks for the AI setup: mock (offline), ollama (your own) or gemini (your own key)
 ```
 
-Open http://localhost:3000 and log in as a demo person, for example `esha@test.tutor` (enrolled student) with the local
-demo password `Test-Pass-2026` (all demo accounts: [`docs/testing/demo-data.md`](docs/testing/demo-data.md)). Admin:
-http://localhost:8000/admin/. The AI tutor uses the offline `mock` profile; to use Gemini or your own Ollama, put
-`TUTOR_AI_PROFILE` (and `TUTOR_GEMINI_API_KEY`) in `docker/local.env` and run the command again (see "AI providers").
+It checks your choice (Ollama models, or the Gemini key with one test call), builds and starts the stack (the first
+build takes several minutes), checks every layer with one real tutor question, and prints the demo logins: open
+http://localhost:3000, for example as `esha@test.tutor` (enrolled student) with the local demo password
+`Test-Pass-2026` (all demo accounts: [`docs/testing/demo-data.md`](docs/testing/demo-data.md)); admin at
+http://localhost:8000/admin/. Run `./setup.sh` again to switch the AI setup; it keeps your data. `./setup.sh --fresh`
+deletes the database and starts again from the demo data (asks you to type YES). Without questions:
+`./setup.sh --profile mock`. Your choices and keys live in `docker/local.env` (git-ignored); `.env` is never used.
 
 `docker compose down` stops it and keeps your data; `docker compose down -v` also deletes the database. This stack is
 for trying TUTOR and checking a fresh install, not for deployment. Ports bind to your machine only; if something else

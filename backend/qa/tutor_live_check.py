@@ -2,11 +2,13 @@
 
 Usage (from backend/, platform venv):  python qa/tutor_live_check.py [base URL, default: hosted demo]
 Locally the demo password is TUTOR_DEMO_PASSWORD from .env; on the hosted demo it's the Render secret.
-The demo password is asked for at the prompt and never stored or printed.
+The demo password is asked for at the prompt and never stored or printed; scripts (./setup.sh) pass it in the
+environment variable TUTOR_CHECK_PASSWORD instead.
 """
 
 import getpass
 import json
+import os
 import sys
 
 import httpx
@@ -19,7 +21,7 @@ QUESTION = "What is a dataset?"
 
 
 def main() -> int:
-    password = getpass.getpass(f"Demo password for {STUDENT}: ")
+    password = os.environ.get("TUTOR_CHECK_PASSWORD") or getpass.getpass(f"Demo password for {STUDENT}: ")
     with httpx.Client(timeout=httpx.Timeout(180, connect=60), follow_redirects=True) as s:
         s.get(API + "/auth/csrf")
         headers = {"X-CSRFToken": s.cookies.get("csrftoken", ""), "Referer": BASE}

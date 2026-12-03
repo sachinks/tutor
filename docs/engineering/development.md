@@ -131,12 +131,16 @@ Daily development runs directly in WSL (above). Docker is for trying TUTOR and f
 installs: `compose.yaml` at the repository root builds the backend, the AI service and the web app from
 `backend/Dockerfile`, `ai/Dockerfile` and `web/Dockerfile` (build context = repository root; `.dockerignore` keeps every
 `.env` out of the images) and runs them with PostgreSQL + pgvector. Settings come from `docker/tutor.env` (shared,
-no real secrets) and `docker/local.env` (yours, git-ignored); your `.env` is never read. Django's start-up
-(`docker/django-start.sh`) migrates, seeds the demo world and re-indexes the lessons on every start, so changing
-`TUTOR_AI_PROFILE` in `docker/local.env` and running `docker compose up -d --build --wait` again is enough to switch.
+no real secrets) and `docker/local.env` (yours, git-ignored, written by `./setup.sh`); your `.env` is never read.
+Django's start-up (`docker/django-start.sh`) migrates, seeds the demo world and re-indexes the lessons on every start.
+`./setup.sh` is the one entry point: it asks for the AI profile (or takes `--profile`), checks Ollama or the Gemini key,
+generates your own internal secrets once, starts the stack, checks every layer plus one tutor turn
+(`backend/qa/tutor_live_check.py` inside the Django container) and prints the logins. It runs on the host (bash), not in
+a container, because it has to check host ports and restart the stack without giving a container control of Docker.
 
-The CI job `docker` builds the stack from scratch on every PR, walks the local journey (`backend/qa/smoke_test.py`)
-against it and checks that every lesson is indexed. Run it on purpose after changing dependencies, migrations,
+The CI job `docker` runs `./setup.sh --profile mock --yes` on a clean machine (fresh build, every layer checked), walks
+the local journey (`backend/qa/smoke_test.py`) against it and checks that every lesson is indexed. The setup's own health
+check doesn't run the smoke journey, because that creates new accounts in your database each time. Run it on purpose after changing dependencies, migrations,
 Dockerfiles or start-up steps. The stack uses the same ports as the local servers (3000, 8000, 8001; database on 5433):
 stop the local servers first, or move the stack with `TUTOR_DOCKER_WEB_PORT` / `_API_PORT` / `_AI_PORT` / `_DB_PORT`.
 For the `ollama` profile the AI container reaches Ollama on your machine at `host.docker.internal:11434`; Ollama must
