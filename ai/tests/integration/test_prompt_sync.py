@@ -15,7 +15,9 @@ from tutor_ai.settings import AI_DIR
 pytestmark = pytest.mark.db
 
 REAL_V1 = (AI_DIR / "prompts" / "tutor" / "v1.md").read_text(encoding="utf-8")
-V2 = REAL_V1.replace("You are TUTOR, a patient study helper", "You are TUTOR, a friendly study helper")
+# A made-up newer version, numbered far above the shipped ones so it never collides with a real file (tutor/v2 ships).
+NEWER = REAL_V1.replace("You are TUTOR, a patient study helper", "You are TUTOR, a friendly study helper")
+SHIPPED_ACTIVE = PromptRegistry.load(AI_DIR / "prompts").active("tutor").version
 
 
 def sync(database_url, directory):
@@ -48,20 +50,20 @@ def prompt_dir(tmp_path, **versions):
 
 
 def test_versions_are_recorded_and_the_newest_is_active(database_url, tmp_path):
-    directory = prompt_dir(tmp_path, v1=REAL_V1, v2=V2)
+    directory = prompt_dir(tmp_path, v1=REAL_V1, v90=NEWER)
     sync(database_url, directory)
     sync(database_url, directory)  # idempotent
     rows = stored(database_url)
     registry = PromptRegistry.load(directory)
     assert rows[("tutor", "v1")] == (registry.get("tutor", "v1").checksum, False)
-    assert rows[("tutor", "v2")] == (registry.get("tutor", "v2").checksum, True)
+    assert rows[("tutor", "v90")] == (registry.get("tutor", "v90").checksum, True)
 
 
-def test_going_back_to_the_shipped_prompts_reactivates_v1(database_url):
-    sync(database_url, AI_DIR / "prompts")  # v2 above stays recorded but inactive
+def test_going_back_to_the_shipped_prompts_reactivates_the_shipped_version(database_url):
+    sync(database_url, AI_DIR / "prompts")  # v90 above stays recorded but inactive
     rows = stored(database_url)
-    assert rows[("tutor", "v1")][1] is True
-    assert rows.get(("tutor", "v2"), (None, False))[1] is False
+    assert rows[("tutor", SHIPPED_ACTIVE)][1] is True
+    assert rows.get(("tutor", "v90"), (None, False))[1] is False
 
 
 def test_an_edited_version_is_refused(database_url, tmp_path):

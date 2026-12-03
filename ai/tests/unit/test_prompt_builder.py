@@ -45,7 +45,7 @@ def test_layout_is_system_then_history_then_the_new_message():
     assert "Lesson: Photosynthesis" in system
     assert "[P1] What plants need\nPlants need light, water and carbon dioxide." in system
     assert built.passage_ids == {"P1": PASSAGES[0].chunk_id, "P2": PASSAGES[1].chunk_id}
-    assert (built.prompt_ref, built.mode, built.history_used, built.history_dropped) == ("tutor/v1", "explain", 2, 0)
+    assert (built.prompt_ref, built.mode, built.history_used, built.history_dropped) == (TUTOR.ref, "explain", 2, 0)
     assert built.estimated_tokens > 0
 
 
