@@ -159,11 +159,18 @@ audited.
 | POST | `/exploratory/results` | Student✓ | Same body → saves the result on the student's profile (opt-in, S3); 201 |
 | GET | `/student/exploratory` | Student✓ | The latest saved result, or 204 |
 
+### Warm-up check (D61)
+
+| Method | Path | Who | What |
+|---|---|---|---|
+| POST | `/warmup/{course_slug}/start` | Student✓ | A new warm-up with its first question `{stem, options}` (201) |
+| POST | `/warmup/attempts/{id}/answer` | Student✓ (owner) | `{choice_index}` → the next question, or `status: done` with `result{skills[{code, name, ready, in_this_course}], bridge_lessons[], ready_count, course_skill_count}`; 409 once done |
+| GET | `/warmup/attempts/{id}` | Student✓ (owner) | The same, for a reload |
+
 ## Planned
 
 | Area | Endpoints |
 |---|---|
-| Warm-up | `POST /warmup/{subject}/start`, `POST /warmup/attempts/{id}/answer`, `GET /warmup/attempts/{id}/result` |
 | Commerce (real payments) | `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay` (Razorpay replaces the demo checkout; entitlements only from verified webhooks) |
 | Parent views | `GET /parent/dashboard`, `…/tutor-topics`, `…/tutor-flags` (flagged chats in full, D13), `…/reports`, `…/export`, `DELETE /parent/children/{id}` |
 | Batches | `GET /batches/{id}`, `GET /student/batches`, teacher roster, sessions and attendance |
