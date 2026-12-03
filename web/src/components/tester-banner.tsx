@@ -7,7 +7,7 @@ export function TesterBanner() {
   const site = useSite();
   if (!site.data?.demo) return null;
   return (
-    <p role="note" className="bg-warn-soft px-4 py-1.5 text-center text-sm text-warn">
+    <p role="note" className="bg-warn-soft px-4 print:hidden py-1.5 text-center text-sm text-warn">
       Test version with made-up data. Please don&apos;t enter real personal details.
     </p>
   );

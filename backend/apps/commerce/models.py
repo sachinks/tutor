@@ -1,5 +1,7 @@
-"""Commerce (DATA_MODEL.md §10). This step adds only Entitlement: the single source of truth for access (C6).
-Orders, payments and refunds arrive with the Razorpay step; until then admins can grant entitlements by hand."""
+"""Commerce (DATA_MODEL.md §10). Entitlement is the single source of truth for access (C6).
+
+Enrolment requests and orders follow journeys S7, P4 and P5. Until the Razorpay step, an order is paid only through the
+demo checkout (D58): it moves no money and works only where TUTOR_DEMO_PAYMENTS and TUTOR_DEMO_DATA are both on."""
 
 import uuid
 from datetime import timedelta
@@ -25,7 +27,10 @@ class Entitlement(models.Model):
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="entitlements")
     product_type = models.CharField(max_length=10, choices=ProductType.choices)
     product_id = models.UUIDField()
-    source = models.CharField(max_length=20, default="admin_grant", help_text="admin_grant | payment")
+    source = models.CharField(max_length=20, default="admin_grant", help_text="admin_grant | payment | demo_payment")
+    order = models.ForeignKey(
+        "commerce.Order", null=True, blank=True, on_delete=models.SET_NULL, related_name="entitlements"
+    )
     starts_at = models.DateTimeField(default=timezone.now)
     ends_at = models.DateTimeField(null=True, blank=True, help_text="Empty = no end (recorded courses, C7).")
     revoked_at = models.DateTimeField(null=True, blank=True)
@@ -45,3 +50,71 @@ class Entitlement(models.Model):
         return cls.objects.filter(
             student=student, revoked_at__isnull=True, starts_at__lte=now + CLOCK_SKEW_ALLOWANCE
         ).filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))
+
+
+class EnrolmentRequest(models.Model):
+    """A student asks a parent to unlock a course or programme (S7). The parent pays or declines (P4)."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting for the parent"
+        PAID = "paid", "Paid"
+        DECLINED = "declined", "Declined"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="enrolment_requests")
+    product_type = models.CharField(max_length=10, choices=Entitlement.ProductType.choices)
+    product_id = models.UUIDField()
+    title = models.CharField(max_length=150, help_text="The product's title when asked (kept if it is renamed).")
+    price_paise = models.PositiveIntegerField(help_text="The price when asked; the order charges this.")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["student", "product_type", "product_id"],
+                condition=Q(status="pending"),
+                name="one_pending_request_per_product",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.student} asks for {self.title} ({self.status})"
+
+
+class Order(models.Model):
+    """One payment for one enrolment request (P4, P5). `provider` is "demo" until Razorpay (D58)."""
+
+    class Status(models.TextChoices):
+        PAID = "paid", "Paid"
+        REFUNDED = "refunded", "Refunded"
+
+    class Method(models.TextChoices):
+        UPI = "upi", "UPI"
+        CARD = "card", "Card"
+        NETBANKING = "netbanking", "Netbanking"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    number = models.CharField(max_length=24, unique=True, help_text="Receipt number shown to the parent.")
+    request = models.OneToOneField(EnrolmentRequest, on_delete=models.PROTECT, related_name="order")
+    parent = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders")
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    amount_paise = models.PositiveIntegerField()
+    method = models.CharField(max_length=12, choices=Method.choices)
+    provider = models.CharField(max_length=20, default="demo")
+    idempotency_key = models.CharField(max_length=80, null=True, blank=True, unique=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PAID)
+    paid_at = models.DateTimeField(default=timezone.now)
+    refunded_at = models.DateTimeField(null=True, blank=True)
+    refund_reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-paid_at"]
+
+    def __str__(self):
+        return f"{self.number} · {self.request.title} · {self.status}"

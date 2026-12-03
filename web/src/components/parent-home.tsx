@@ -32,8 +32,11 @@ export function ParentHome({ items }: { items: Child[] }) {
 
   return (
     <section aria-label="Your children" className="space-y-4">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="font-heading text-xl font-semibold">Your children</h2>
+        <Link href="/payments" className="ml-auto text-sm font-semibold text-accent hover:text-accent-hover">
+          Payments
+        </Link>
         {canAdd ? (
           <Link href="/children/new" className="text-sm font-semibold text-accent hover:text-accent-hover">
             Add a child

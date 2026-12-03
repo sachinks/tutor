@@ -58,6 +58,8 @@ services:
         sync: false  # same value as on tutor-ai-us
       - key: FRONTEND_URL
         sync: false  # the web app's URL, e.g. https://tutor-web.onrender.com: links in messages to parents point here
+      - key: TUTOR_DEMO_PAYMENTS
+        value: "true"  # demo checkout, no money moves (D58); also needs TUTOR_DEMO_DATA. Real payments: Razorpay step
       - key: TUTOR_SIGNUP_OPEN
         value: "false"  # hosted demo: no new accounts until real SMS/email and the final consent text exist (D55)
       - key: TUTOR_WEB_PROXY_TOKEN

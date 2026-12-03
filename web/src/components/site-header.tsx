@@ -12,7 +12,7 @@ export function SiteHeader() {
   const router = useRouter();
   const first = me.data?.full_name.split(" ")[0] ?? "";
   return (
-    <header className="border-b border-border bg-surface">
+    <header className="border-b border-border bg-surface print:hidden">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href={me.data ? "/home" : "/"} className="font-heading text-xl font-semibold text-fg">
           tutor

@@ -27,6 +27,7 @@ Every error body also carries `request_id` (same value as the `X-Request-ID` res
 | 403 | `consent_required` | Student is waiting for, or lost, parental consent |
 | 403 | `contact_not_verified` | Parent must verify mobile/email first |
 | 403 | `not_entitled` | Lesson needs an enrolment |
+| 403 | `payments_unavailable` | No checkout here: the demo checkout needs `TUTOR_DEMO_PAYMENTS` and demo data (D58) |
 | 403 | `signup_closed` | New accounts are switched off here (`TUTOR_SIGNUP_OPEN=false`, the hosted demo, D55) |
 | 404 | `not_found` | |
 | 409 | `already_registered` / `already_has_guardian` / `conflict` | State doesn't allow the action |
@@ -135,12 +136,26 @@ last message (D40); flagged chats until the flag is closed plus 90 days.
 | DELETE | `/tutor/conversations/{id}` | Student✓ (owner) | Delete; a flagged chat is only hidden from the student |
 | POST | `/tutor/conversations/{id}/messages` | Student✓ + entitled (owner) | `{message ≤ 500, mode}` → **Server-Sent Events**: `meta` {mode, conversation_id} → `delta` {text}… → `final` {message_id, text, mode, blocked, replaced, off_topic, citations[{label, heading}], helplines[{name, phone, note}], personal_data_hidden} or `error` {code: tutor_unavailable \| tutor_timeout \| lesson_not_ready \| server_error, message}. Checks (consent, entitlement, AI service, daily limit) answer with JSON errors before the stream starts. Only the `final` event is stored; a failed turn doesn't count against the limit. `final.text` replaces whatever was streamed. Sent with `Cache-Control: no-cache, no-transform` and `X-Accel-Buffering: no` so proxies (Next.js gzip, nginx) don't hold the stream back; measure with `backend/qa/stream_check.py`. |
 
+### Enrolment and payments (demo checkout, D58)
+
+| Method | Path | Who | What |
+|---|---|---|---|
+| POST | `/enrolment-requests` | Student✓ | `{product_type, product_id}` → a request to the child's parents (201; asking again returns the pending one, 200); parents get a message. 409 if free, already owned or no parent |
+| GET | `/student/enrolment-requests` | Student | The student's requests and their status |
+| GET | `/parent/requests` | Parent (verified) | Requests from the parent's children: pending first, then the last 10 answered |
+| POST | `/parent/requests/{id}/decline` | Parent (guardian) | Decline; the child may ask again |
+| POST | `/parent/requests/{id}/pay-demo` | Parent (guardian) | `{method: upi | card | netbanking}` + `Idempotency-Key` header → a paid order and an entitlement, no money moved. Only where `TUTOR_DEMO_PAYMENTS` and `TUTOR_DEMO_DATA` are both on (else `403 payments_unavailable`). Paying twice returns the same order |
+| GET | `/parent/payments` · `/parent/payments/{id}` | Parent | Orders with receipt numbers (`TUT-YYYYMMDD-XXXXXX`); refunded ones show the date |
+
+Refunds are manual in v1 (Django admin → Orders → "Refund selected payments"): access ends at once and the refund is
+audited.
+
 ## Planned
 
 | Area | Endpoints |
 |---|---|
 | Exploratory test and warm-up | `GET /exploratory/{class}`, `POST /exploratory/{class}/score`, `POST /exploratory/results`, `POST /warmup/{subject}/start`, `POST /warmup/attempts/{id}/answer`, `GET /warmup/attempts/{id}/result` |
-| Commerce | `POST /enrolment-requests`, `GET /parent/requests`, `POST /parent/requests/{id}/decline`, `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay`, `GET /parent/payments`, `GET /parent/payments/{id}/receipt` |
+| Commerce (real payments) | `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay` (Razorpay replaces the demo checkout; entitlements only from verified webhooks) |
 | Parent views | `GET /parent/dashboard`, `…/tutor-topics`, `…/tutor-flags` (flagged chats in full, D13), `…/reports`, `…/export`, `DELETE /parent/children/{id}` |
 | Batches | `GET /batches/{id}`, `GET /student/batches`, teacher roster, sessions and attendance |
 | Teacher studio | Application, outlines, lesson/question versions, submit, review queue, approve / request changes, AI assist, media upload |
