@@ -291,6 +291,40 @@
         "title": "BoardOut",
         "type": "object"
       },
+      "BridgeLessonOut": {
+        "properties": {
+          "course_slug": {
+            "title": "Course Slug",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "open": {
+            "title": "Open",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lesson_id",
+          "title",
+          "course_title",
+          "course_slug",
+          "open"
+        ],
+        "title": "BridgeLessonOut",
+        "type": "object"
+      },
       "CatalogueItemOut": {
         "properties": {
           "class_number": {
@@ -2712,6 +2746,160 @@
         ],
         "title": "UsageOut",
         "type": "object"
+      },
+      "WarmupAnswerIn": {
+        "properties": {
+          "choice_index": {
+            "title": "Choice Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "choice_index"
+        ],
+        "title": "WarmupAnswerIn",
+        "type": "object"
+      },
+      "WarmupOut": {
+        "properties": {
+          "asked": {
+            "title": "Asked",
+            "type": "integer"
+          },
+          "course_slug": {
+            "title": "Course Slug",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "max_questions": {
+            "title": "Max Questions",
+            "type": "integer"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WarmupQuestionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WarmupResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "course_slug",
+          "course_title",
+          "status",
+          "asked",
+          "max_questions"
+        ],
+        "title": "WarmupOut",
+        "type": "object"
+      },
+      "WarmupQuestionOut": {
+        "properties": {
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "stem": {
+            "title": "Stem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stem",
+          "options"
+        ],
+        "title": "WarmupQuestionOut",
+        "type": "object"
+      },
+      "WarmupResultOut": {
+        "properties": {
+          "bridge_lessons": {
+            "items": {
+              "$ref": "#/components/schemas/BridgeLessonOut"
+            },
+            "title": "Bridge Lessons",
+            "type": "array"
+          },
+          "course_skill_count": {
+            "title": "Course Skill Count",
+            "type": "integer"
+          },
+          "ready_count": {
+            "title": "Ready Count",
+            "type": "integer"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/WarmupSkillOut"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "skills",
+          "bridge_lessons",
+          "ready_count",
+          "course_skill_count"
+        ],
+        "title": "WarmupResultOut",
+        "type": "object"
+      },
+      "WarmupSkillOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "in_this_course": {
+            "title": "In This Course",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "ready",
+          "in_this_course"
+        ],
+        "title": "WarmupSkillOut",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -4630,6 +4818,129 @@
         "summary": "Usage",
         "tags": [
           "tutor"
+        ]
+      }
+    },
+    "/api/v1/warmup/attempts/{warmup_id}": {
+      "get": {
+        "operationId": "apps_discovery_api_warmup_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "warmup_id",
+            "required": true,
+            "schema": {
+              "title": "Warmup Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarmupOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Warmup Detail",
+        "tags": [
+          "discovery"
+        ]
+      }
+    },
+    "/api/v1/warmup/attempts/{warmup_id}/answer": {
+      "post": {
+        "description": "No right/wrong shown per question: it's a check of where to start, not a test. The result explains.",
+        "operationId": "apps_discovery_api_answer_warmup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "warmup_id",
+            "required": true,
+            "schema": {
+              "title": "Warmup Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarmupAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarmupOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Answer Warmup",
+        "tags": [
+          "discovery"
+        ]
+      }
+    },
+    "/api/v1/warmup/{course_slug}/start": {
+      "post": {
+        "description": "Start a warm-up for a course (S6, D61); the first question comes back at once.",
+        "operationId": "apps_discovery_api_start_warmup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_slug",
+            "required": true,
+            "schema": {
+              "title": "Course Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarmupOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Start Warmup",
+        "tags": [
+          "discovery"
         ]
       }
     }

@@ -80,3 +80,21 @@ test("main pages fit a phone screen without sideways scrolling", async ({ page, 
     expect(overflow, `${path} is wider than the screen`).toBeLessThanOrEqual(0);
   }
 });
+
+test("a student takes the warm-up before a course and sees what to refresh", async ({ page, request }) => {
+  const { password, accounts } = await resetAccounts(request);
+  await logIn(page, accounts.free, password);
+  await page.goto("/courses/mathematics-class-8");
+  await page.getByRole("link", { name: /Take the warm-up/ }).click();
+  await page.getByRole("button", { name: "Start the warm-up" }).click();
+  const result = page.getByRole("heading", { name: "Skills checked" });
+  await expect(page.getByText(/question 1 \(at most 12\)/)).toBeVisible();
+  for (let i = 0; i < 12 && !(await result.isVisible()); i++) {
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/warmup/attempts/") && r.request().method() === "POST"),
+      page.locator("fieldset button").first().click(),
+    ]);
+  }
+  await expect(result).toBeVisible();
+  await expect(page.getByRole("link", { name: /Go to Mathematics · Class 8/ })).toBeVisible();
+});

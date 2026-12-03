@@ -45,3 +45,25 @@ export function useSavedResult(enabled: boolean) {
     },
   });
 }
+
+/** The warm-up check before a course (S6, D61). The server picks every next question and works out the result. */
+export type Warmup = components["schemas"]["WarmupOut"];
+
+export function useStartWarmup() {
+  return useMutation({
+    mutationFn: async (courseSlug: string) =>
+      unwrap(await api.POST("/api/v1/warmup/{course_slug}/start", { params: { path: { course_slug: courseSlug } } })),
+  });
+}
+
+export function useAnswerWarmup() {
+  return useMutation({
+    mutationFn: async ({ id, choice }: { id: number; choice: number }) =>
+      unwrap(
+        await api.POST("/api/v1/warmup/attempts/{warmup_id}/answer", {
+          params: { path: { warmup_id: id } },
+          body: { choice_index: choice },
+        }),
+      ),
+  });
+}

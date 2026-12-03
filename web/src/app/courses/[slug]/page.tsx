@@ -67,6 +67,19 @@ export default function CoursePage() {
         <UnlockCard courseId={c.id} title={c.title} pricePaise={c.price_paise} includesTutor={c.includes_ai_tutor} />
       ) : null}
 
+      {me.data?.student?.status === "active" && finished === 0 ? (
+        <Link
+          href={`/warmup/${c.slug}`}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 transition hover:border-accent"
+        >
+          <span>
+            <span className="block font-semibold">Not sure you&apos;re ready?</span>
+            <span className="text-sm text-muted">A 5-minute warm-up shows what to refresh first, even from earlier classes.</span>
+          </span>
+          <span className="text-sm font-semibold text-accent">Take the warm-up →</span>
+        </Link>
+      ) : null}
+
       {/* Progress only for a course the student is enrolled in or has started; 0/4 on a course they never opened is noise. */}
       {lessons.length && (c.enrolled || finished > 0) ? (
         <div className="space-y-2">

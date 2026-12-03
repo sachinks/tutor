@@ -77,3 +77,107 @@ class ExploratoryTests(LoopBase):
         res = post(waiting, "/exploratory/results", {"answers": answers_for("ai")})
         self.assertEqual(res.json()["error"]["code"], "consent_required")
         self.assertFalse(ExploratoryResult.objects.exists())
+
+
+from apps.assessment.models import QuestionVersion  # noqa: E402
+from apps.catalogue.models import SkillPrerequisite  # noqa: E402
+from apps.learning.models import MasteryEvent  # noqa: E402
+
+from .models import Warmup  # noqa: E402
+
+
+class WarmupTests(LoopBase):
+    """S6, D61: adaptive warm-up that steps down to prerequisites."""
+
+    def start(self, client):
+        return post(client, f"/warmup/{self.course.slug}/start", {})
+
+    def answer(self, client, w, correct):
+        version = QuestionVersion.objects.get(pk=Warmup.objects.get(pk=w["id"]).current["version"])
+        right = version.body["answer_index"]
+        choice = right if correct else (right + 1) % len(version.body["options"])
+        return post(client, f"/warmup/attempts/{w['id']}/answer", {"choice_index": choice}).json()
+
+    def test_all_right_means_ready_and_no_step_down(self):
+        student, client = self.make_student()
+        w = self.start(client).json()
+        self.assertEqual(w["status"], "in_progress")
+        self.assertNotIn("answer_index", json.dumps(w))  # the answer never reaches the browser
+        while w["status"] == "in_progress":
+            w = self.answer(client, w, correct=True)
+        self.assertEqual(w["result"]["ready_count"], w["result"]["course_skill_count"])
+        self.assertEqual(w["result"]["bridge_lessons"], [])
+        self.assertTrue(MasteryEvent.objects.filter(student=student, source="warmup").exists())
+
+    def earlier_class_prerequisite(self):
+        """An earlier course whose skill the course's first skill rests on (like Class 6 fractions → Class 8)."""
+        from apps.accounts.models import User
+        from apps.assessment.models import Question
+        from apps.catalogue.models import Course, Lesson, LessonSkill, Module, Skill
+
+        first = Skill.objects.get(pk=self.first_skill_id())
+        author = User.objects.create_user(email="au@example.com", password="Author-pass-2026", full_name="Au")
+        from apps.catalogue.models import ClassLevel
+
+        earlier = Course.objects.create(
+            slug="earlier",
+            title="Earlier course",
+            subject=self.course.subject,
+            class_level=ClassLevel.objects.get(number=6),
+            status="published",
+            price_paise=0,
+        )
+        module = Module.objects.create(course=earlier, title="Basics", position=1)
+        lesson = Lesson.objects.create(module=module, title="The basics", slug="the-basics", position=1)
+        basic = Skill.objects.create(code="TEST-BASIC-01", name="The basics", subject=self.course.subject)
+        LessonSkill.objects.create(lesson=lesson, skill=basic)
+        question = Question.objects.create(lesson=lesson, skill=basic, position=1)
+        QuestionVersion.objects.create(
+            question=question,
+            version_no=1,
+            status=QuestionVersion.Status.PUBLISHED,
+            author=author,
+            body={"stem": "Basic?", "options": ["a", "b"], "answer_index": 0},
+        )
+        SkillPrerequisite.objects.create(skill=first, requires=basic)
+        return basic
+
+    def first_skill_id(self):
+        from .warmup import _course_skills
+
+        return _course_skills(self.course)[0]
+
+    def test_a_wrong_answer_asks_about_the_earlier_prerequisite_next(self):
+        basic = self.earlier_class_prerequisite()
+        _, client = self.make_student()
+        w = self.start(client).json()
+        self.assertEqual(Warmup.objects.get(pk=w["id"]).current["skill"], self.first_skill_id())
+        w = self.answer(client, w, correct=False)
+        self.assertEqual(Warmup.objects.get(pk=w["id"]).current["skill"], basic.id)  # stepped down
+        w = self.answer(client, w, correct=False)
+        while w["status"] == "in_progress":
+            w = self.answer(client, w, correct=True)
+        result = w["result"]
+        self.assertEqual(result["ready_count"], result["course_skill_count"] - 1)
+        self.assertEqual(result["bridge_lessons"][0]["title"], "The basics")  # refresh the earlier lesson first
+        self.assertIn(
+            {"code": "TEST-BASIC-01", "name": "The basics", "ready": False, "in_this_course": False}, result["skills"]
+        )
+        self.assertLessEqual(w["asked"], w["max_questions"])
+
+    def test_only_the_student_who_started_it_and_with_consent(self):
+        _, client = self.make_student()
+        w = self.start(client).json()
+        _, other = self.make_student(email="other@example.com")
+        self.assertEqual(other.get(f"/api/v1/warmup/attempts/{w['id']}").status_code, 404)
+        _, waiting = self.make_student(status="awaiting_consent", email="wait@example.com")
+        self.assertEqual(self.start(waiting).json()["error"]["code"], "consent_required")
+        self.assertEqual(post(Client(), f"/warmup/{self.course.slug}/start", {}).status_code, 401)
+
+    def test_a_finished_warmup_takes_no_more_answers(self):
+        _, client = self.make_student()
+        w = self.start(client).json()
+        while w["status"] == "in_progress":
+            w = self.answer(client, w, correct=True)
+        res = post(client, f"/warmup/attempts/{w['id']}/answer", {"choice_index": 0})
+        self.assertEqual(res.status_code, 409)
