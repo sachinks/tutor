@@ -32,6 +32,9 @@ export function CourseCard({ course }: { course: CourseProgress }) {
         <p className="mt-3 truncate text-sm text-fg-soft">
           <span className="font-semibold text-accent">Next:</span> {course.next_lesson.title}
         </p>
+      ) : !course.enrolled && !course.completed ? (
+        // Only free lessons are open and all are done (D52): say so instead of pointing at a locked chapter.
+        <p className="mt-3 text-sm text-fg-soft">Free chapters done. The rest comes with the full course.</p>
       ) : null}
     </Link>
   );

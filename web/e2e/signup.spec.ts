@@ -72,6 +72,8 @@ test("a student signs up, a parent approves through the link, and the student ca
   await expect(page.getByRole("heading", { level: 1, name: "What are rational numbers?" })).toBeVisible();
   await page.goto("/home");
   await expect(page.getByRole("link", { name: /Mathematics · Class 8/ })).toBeVisible();
+  // Today suggests the free chapter they opened (D52), not "nothing planned".
+  await expect(page.getByRole("heading", { level: 2, name: "What are rational numbers?" })).toBeVisible();
 });
 
 test("a parent who didn't expect the link can report and block it", async ({ page, browser, request }) => {
