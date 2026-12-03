@@ -13,14 +13,6 @@ export function contactFields(contact: string): { email?: string; mobile?: strin
   return value.includes("@") ? { email: value } : { mobile: value };
 }
 
-export function useFacets() {
-  return useQuery({
-    queryKey: ["catalogue", "facets"],
-    queryFn: async () => unwrap(await api.GET("/api/v1/catalogue/facets")),
-    staleTime: 60 * 60 * 1000, // boards and classes hardly ever change
-  });
-}
-
 export type StudentSignupValues = {
   full_name: string;
   contact: string;

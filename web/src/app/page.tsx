@@ -18,8 +18,8 @@ export default function Landing() {
         <Link href="/signup" className={buttonClass("primary")}>
           Create a student account
         </Link>
-        <Link href="/login" className={buttonClass("secondary")}>
-          Log in
+        <Link href="/courses" className={buttonClass("secondary")}>
+          Browse courses
         </Link>
       </div>
     </Page>

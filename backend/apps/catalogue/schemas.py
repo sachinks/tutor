@@ -35,7 +35,9 @@ class FacetsOut(Schema):
     stages: list[StageOut]
 
 
-class ItemOut(Schema):
+# Not `ItemOut`: OpenAPI names schemas by class name, and the quiz already has an ItemOut
+# (apps/core/test_openapi_names.py).
+class CatalogueItemOut(Schema):
     type: str  # course | programme  (batch added with the batches app)
     id: UUID
     slug: str
@@ -49,7 +51,7 @@ class ItemOut(Schema):
 
 
 class ItemPageOut(Schema):
-    results: list[ItemOut]
+    results: list[CatalogueItemOut]
     page: int
     page_size: int
     total: int

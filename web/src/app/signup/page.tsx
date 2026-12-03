@@ -10,7 +10,8 @@ import { Notice } from "@/components/ui/notice";
 import { Page } from "@/components/ui/page";
 import { useMe } from "@/core/auth";
 import { errorText } from "@/core/errors";
-import { useFacets, useStudentSignup } from "@/core/signup";
+import { useFacets } from "@/core/catalogue";
+import { useStudentSignup } from "@/core/signup";
 
 export default function SignupPage() {
   const router = useRouter();

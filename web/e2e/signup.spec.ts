@@ -63,6 +63,15 @@ test("a student signs up, a parent approves through the link, and the student ca
   await page.reload(); // the student's own session: approved now
   await expect(page.getByRole("heading", { name: "My courses" })).toBeVisible();
   await expect(page.getByText(/A parent needs to approve your account/)).toHaveCount(0);
+
+  // A new student has no courses yet: the catalogue opens on their class and leads to a free chapter.
+  await page.getByRole("link", { name: "Browse courses" }).click();
+  await expect(page.getByLabel("Class")).toHaveValue("8");
+  await page.getByRole("link", { name: /Mathematics · Class 8/ }).click();
+  await page.getByRole("link", { name: "What are rational numbers?" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "What are rational numbers?" })).toBeVisible();
+  await page.goto("/home");
+  await expect(page.getByRole("link", { name: /Mathematics · Class 8/ })).toBeVisible();
 });
 
 test("a parent who didn't expect the link can report and block it", async ({ page, browser, request }) => {

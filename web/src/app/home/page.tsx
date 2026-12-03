@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
+
 import { AccountNotice } from "@/components/account-notice";
 import { AwaitingApproval } from "@/components/awaiting-approval";
 import { CourseCard } from "@/components/course-card";
 import { TodayCard } from "@/components/today-card";
+import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { Page } from "@/components/ui/page";
@@ -44,16 +47,26 @@ export default function HomePage() {
           ) : null}
 
           <section className="space-y-4">
-            <h2 className="font-heading text-xl font-semibold">My courses</h2>
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-heading text-xl font-semibold">My courses</h2>
+              {courses.data?.length ? (
+                <Link href="/courses" className="text-sm font-semibold text-accent hover:text-accent-hover">
+                  Browse courses
+                </Link>
+              ) : null}
+            </div>
             {courses.isError ? (
               <Notice tone="danger">{errorText(courses.error)}</Notice>
             ) : !courses.data ? (
               <Notice>Loading…</Notice>
             ) : courses.data.length === 0 ? (
-              <Card>
+              <Card className="space-y-4">
                 <p className="text-fg-soft">
-                  No courses yet. Courses you enrol in, or start through a free lesson, show up here.
+                  No courses yet. Every course starts with free chapters: open one and it shows up here.
                 </p>
+                <Link href="/courses" className={buttonClass("primary")}>
+                  Browse courses
+                </Link>
               </Card>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">

@@ -17,6 +17,10 @@ export function SiteHeader() {
         <Link href={me.data ? "/home" : "/"} className="font-heading text-xl font-semibold text-fg">
           tutor
         </Link>
+        <nav aria-label="Main" className="flex items-center gap-4 sm:gap-5">
+          <Link href="/courses" className="text-[15px] font-semibold text-fg-soft hover:text-accent">
+            Courses
+          </Link>
         {me.data ? (
           <div className="flex items-center gap-3">
             <span
@@ -40,6 +44,7 @@ export function SiteHeader() {
             Log in
           </Link>
         )}
+        </nav>
       </div>
     </header>
   );
