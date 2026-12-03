@@ -12,6 +12,7 @@ import { useRequireLogin } from "@/core/auth";
 import { useFacets } from "@/core/catalogue";
 import { errorText } from "@/core/errors";
 import { type AddChildValues, useAddChild, useCurrentConsent } from "@/core/parent";
+import { useSite } from "@/core/site";
 
 /** Add a child directly (P2, D54). Parents only; the child's account is active at once. */
 export default function AddChildPage() {
@@ -19,6 +20,7 @@ export default function AddChildPage() {
   const facets = useFacets();
   const consent = useCurrentConsent();
   const add = useAddChild();
+  const site = useSite();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
@@ -27,6 +29,13 @@ export default function AddChildPage() {
     return <Page><Notice tone="danger">{errorText(facets.error ?? consent.error)}</Notice></Page>;
   }
   if (!me.data || !facets.data || !consent.data) return <Page><Notice>Loading…</Notice></Page>;
+  if (site.data && !site.data.signup_open) {
+    return (
+      <Page width="narrow">
+        <Notice>Adding a child isn&apos;t open on this test version.</Notice>
+      </Page>
+    );
+  }
   if (me.data.account_type !== "parent") {
     return (
       <Page>

@@ -3,6 +3,7 @@ import { Inter, Lexend } from "next/font/google";
 
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
+import { TesterBanner } from "@/components/tester-banner";
 
 import "./globals.css";
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${inter.variable} ${lexend.variable}`}>
       <body className="min-h-dvh font-sans antialiased">
         <Providers>
+          <TesterBanner />
           <SiteHeader />
           {/* Each page sets its own width: reading pages are wide (chapters + text + tutor), forms are narrow. */}
           <main className="w-full">{children}</main>

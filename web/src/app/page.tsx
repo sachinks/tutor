@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { SignupLink } from "@/components/signup-link";
 import { buttonClass } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
 
@@ -15,9 +16,7 @@ export default function Landing() {
         every chapter that answers only from your lessons.
       </p>
       <div className="flex flex-wrap gap-3">
-        <Link href="/signup" className={buttonClass("primary")}>
-          Create a student account
-        </Link>
+        <SignupLink className={buttonClass("primary")} />
         <Link href="/courses" className={buttonClass("secondary")}>
           Browse courses
         </Link>

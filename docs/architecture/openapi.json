@@ -1983,6 +1983,24 @@
         "title": "RoleOut",
         "type": "object"
       },
+      "SiteOut": {
+        "properties": {
+          "demo": {
+            "title": "Demo",
+            "type": "boolean"
+          },
+          "signup_open": {
+            "title": "Signup Open",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signup_open",
+          "demo"
+        ],
+        "title": "SiteOut",
+        "type": "object"
+      },
       "SkillBrief": {
         "properties": {
           "code": {
@@ -3491,6 +3509,29 @@
         "summary": "Programme Detail",
         "tags": [
           "catalogue"
+        ]
+      }
+    },
+    "/api/v1/site": {
+      "get": {
+        "description": "What the web app needs to know about this installation: whether sign-up is open and whether it's a demo with\nmade-up data (the web app then shows the tester banner). Public; reveals nothing else (D55).",
+        "operationId": "config_api_site",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Site",
+        "tags": [
+          "system"
         ]
       }
     },

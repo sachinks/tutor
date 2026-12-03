@@ -33,13 +33,26 @@ describe("ParentHome", () => {
     expect(await screen.findByText("3 chapters finished · 1 course · 2 days in a row")).toBeInTheDocument();
   });
 
-  it("says how children get linked when there are none", () => {
+  it("says how children get linked when there are none, and offers to add one", async () => {
+    vi.spyOn(api, "GET").mockResolvedValue(ok({ signup_open: true, demo: false }) as never);
     render(
       <Providers>
         <ParentHome items={[]} />
       </Providers>,
     );
     expect(screen.getByText(/No children linked yet/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add a child" })).toHaveAttribute("href", "/children/new");
+    expect(await screen.findByRole("link", { name: "Add a child" })).toHaveAttribute("href", "/children/new");
+  });
+
+  it("doesn't offer to add a child where sign-up is closed (hosted demo)", async () => {
+    const get = vi.spyOn(api, "GET").mockResolvedValue(ok({ signup_open: false, demo: true }) as never);
+    render(
+      <Providers>
+        <ParentHome items={[]} />
+      </Providers>,
+    );
+    await vi.waitFor(() => expect(get).toHaveBeenCalledWith("/api/v1/site"));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByRole("link", { name: "Add a child" })).not.toBeInTheDocument();
   });
 });

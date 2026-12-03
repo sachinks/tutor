@@ -28,7 +28,11 @@ PUBLIC = {
     ("POST", "/api/v1/auth/signup/student"),
     ("POST", "/api/v1/auth/signup/parent"),
     ("POST", "/api/v1/auth/login"),
-    ("GET", "/api/v1/consent/current"),  # the consent text itself; read before agreeing (D54), throttled
+    ("GET", "/api/v1/consent/current"),
+    (
+        "GET",
+        "/api/v1/site",
+    ),  # signup_open + demo flags for the web app (D55); no data  # the consent text itself; read before agreeing (D54), throttled
     ("GET", "/api/v1/consent/link/{token}"),
     ("POST", "/api/v1/consent/link/{token}/report"),
     ("GET", "/api/v1/catalogue/facets"),

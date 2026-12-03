@@ -166,8 +166,17 @@ def _send_own_verification(user):
 # --- sign-up ---------------------------------------------------------------------
 
 
+def require_signup_open():
+    """New accounts are refused while sign-up is closed (the hosted demo, D55); existing accounts work as normal."""
+    if not settings.TUTOR_SIGNUP_OPEN:
+        raise ApiError(
+            403, "signup_closed", "Sign-up isn't open on this test version. Log in with one of the demo accounts."
+        )
+
+
 @transaction.atomic
 def signup_student(data, ip=None):
+    require_signup_open()
     email, mobile = _clean_own_contacts(data.email, data.mobile)
     parent_kind, parent_value = normalize_contact(data.parent_contact)
     if parent_value in (email, mobile):
@@ -190,6 +199,7 @@ def signup_student(data, ip=None):
 
 @transaction.atomic
 def signup_parent(data, ip=None):
+    require_signup_open()
     email, mobile = _clean_own_contacts(data.email, data.mobile)
     _check_password(data.password, data.full_name, email)
     user = User.objects.create_user(
@@ -351,6 +361,7 @@ def report_request(req, ip=None):
 @transaction.atomic
 def add_child(parent, data, ip=None):
     _require_parent(parent)
+    require_signup_open()
     email, mobile = _clean_own_contacts(data.email, data.mobile)
     class_level, board = _class_and_board(data.class_number, data.board_code)
     _check_password(data.password, data.full_name, email)

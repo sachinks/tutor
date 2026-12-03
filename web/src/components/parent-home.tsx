@@ -6,11 +6,13 @@ import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { type Child, CHILD_STATUS, useChildrenProgress } from "@/core/parent";
+import { useSite } from "@/core/site";
 import { plural } from "@/core/format";
 
 /** A parent's home (D53): each child at a glance; the card opens the child's progress page. */
 export function ParentHome({ items }: { items: Child[] }) {
   const progress = useChildrenProgress(items);
+  const canAdd = useSite().data?.signup_open === true; // closed on the hosted demo (D55)
 
   if (items.length === 0) {
     return (
@@ -19,9 +21,11 @@ export function ParentHome({ items }: { items: Child[] }) {
           No children linked yet. Add your child&apos;s account here, or ask them to sign up with your mobile or email:
           we&apos;ll send you a link to approve it.
         </p>
-        <Link href="/children/new" className={buttonClass("primary")}>
-          Add a child
-        </Link>
+        {canAdd ? (
+          <Link href="/children/new" className={buttonClass("primary")}>
+            Add a child
+          </Link>
+        ) : null}
       </Card>
     );
   }
@@ -30,9 +34,11 @@ export function ParentHome({ items }: { items: Child[] }) {
     <section aria-label="Your children" className="space-y-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-heading text-xl font-semibold">Your children</h2>
-        <Link href="/children/new" className="text-sm font-semibold text-accent hover:text-accent-hover">
-          Add a child
-        </Link>
+        {canAdd ? (
+          <Link href="/children/new" className="text-sm font-semibold text-accent hover:text-accent-hover">
+            Add a child
+          </Link>
+        ) : null}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {items.map((child, i) => {

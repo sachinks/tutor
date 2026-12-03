@@ -1,6 +1,6 @@
 # Render Blueprint — https://docs.render.com/infrastructure-as-code
 #
-# Defines the Django platform service and the FastAPI AI service. Deploy by connecting the GitHub repo to Render
+# Defines the Django platform service, the FastAPI AI service and the Next.js web app. Deploy by connecting the GitHub repo to Render
 # and selecting this file.
 #
 # Prerequisites (set up manually before first deploy):
@@ -54,6 +54,15 @@ services:
         sync: false  # https://tutor-ai-us.onrender.com (hosted demo); empty = no tutor (503 feature_unavailable)
       - key: TUTOR_AI_SERVICE_TOKEN
         sync: false  # same value as on tutor-ai-us
+      - key: FRONTEND_URL
+        sync: false  # the web app's URL, e.g. https://tutor-web.onrender.com: links in messages to parents point here
+      - key: TUTOR_SIGNUP_OPEN
+        value: "false"  # hosted demo: no new accounts until real SMS/email and the final consent text exist (D55)
+      - key: TUTOR_WEB_PROXY_TOKEN
+        fromService:  # the secret tutor-web's proxy sends with the visitor's IP (D55); one value, generated there
+          type: web
+          name: tutor-web
+          envVarKey: TUTOR_WEB_PROXY_TOKEN
 
   # ── FastAPI AI service (milestone 5, D41) ───────────────────
   # Free instances can't receive private-network traffic, so on the hosted demo Django calls this service's public
@@ -90,3 +99,34 @@ services:
         sync: false  # Neon direct connection string of the tutor_ai role (schema ai only, M7)
       - key: TUTOR_AI_SERVICE_TOKEN
         sync: false  # same value as on tutor-platform; at least 32 random characters
+
+  # ── Next.js web app (D45, D55) ──────────────────────────────
+  # Screens only: /api/* is forwarded to tutor-platform (API_ORIGIN, read when building), so cookies and CSRF are
+  # same-origin. Its proxy passes the visitor's IP to Django with a shared secret, so rate limits and consent records
+  # see the visitor, not this server. Builds API types from docs/architecture/openapi.json, so that file deploys it too.
+  - type: web
+    name: tutor-web
+    runtime: node
+    plan: free
+    region: singapore  # next to tutor-platform and the database
+    branch: main
+    autoDeployTrigger: checksPass
+    rootDir: web
+    buildFilter:
+      paths:
+        - web/**
+        - docs/architecture/openapi.json
+    healthCheckPath: /
+    buildCommand: npm ci --no-audit --no-fund && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: API_ORIGIN
+        sync: false  # tutor-platform's https URL, e.g. https://tutor-platform-ovlg.onrender.com (needed at build time)
+      - key: TUTOR_TRUSTED_PROXIES
+        value: "1"  # Render's proxy in front of this service appends the visitor's IP to X-Forwarded-For
+      - key: TUTOR_WEB_PROXY_TOKEN
+        generateValue: true  # random; tutor-platform reads the same value (fromService above)

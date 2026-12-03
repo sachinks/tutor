@@ -4,7 +4,7 @@ import logging
 
 from django.conf import settings
 from django.db import connection
-from ninja import NinjaAPI
+from ninja import NinjaAPI, Schema
 from ninja.security import django_auth
 
 from apps.accounts.api import auth_router, consent_router, me_router, parent_router
@@ -43,6 +43,18 @@ def health(request):
         logger.exception("Health check: database unreachable")
         return 503, {"ok": False, "db": False}
     return 200, {"ok": True, "db": True}
+
+
+class SiteOut(Schema):
+    signup_open: bool
+    demo: bool
+
+
+@api.get("/site", tags=["system"], auth=None, response=SiteOut)
+def site(request):
+    """What the web app needs to know about this installation: whether sign-up is open and whether it's a demo with
+    made-up data (the web app then shows the tester banner). Public; reveals nothing else (D55)."""
+    return {"signup_open": settings.TUTOR_SIGNUP_OPEN, "demo": settings.TUTOR_DEMO_DATA}
 
 
 api.add_router("/auth", auth_router)

@@ -5,7 +5,7 @@ import re
 
 from django.core.cache import cache
 from django.core.management import call_command
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 
 from apps.accounts.models import ApprovalRequest, ConsentText, StudentProfile, User
 from apps.core import messaging
@@ -264,6 +264,35 @@ class ParentManagesChildren(ApiTestCase):
         User.objects.create_user(email="x@example.com", password="Stranger-2026", full_name="X", account_type="parent")
         post(stranger, "/auth/login", {"identifier": "x@example.com", "password": "Stranger-2026"})
         self.assertEqual(post(stranger, f"/parent/children/{child_id}/consent/withdraw").status_code, 404)
+
+
+@override_settings(TUTOR_SIGNUP_OPEN=False)
+class SignupClosedTests(ApiTestCase):
+    """The hosted demo (D55): no new accounts of any kind; existing accounts log in as usual."""
+
+    def assertClosed(self, res):
+        self.assertEqual(res.status_code, 403, res.content)
+        self.assertEqual(res.json()["error"]["code"], "signup_closed")
+
+    def test_no_student_or_parent_sign_up(self):
+        self.assertClosed(post(self.student_client, "/auth/signup/student", STUDENT))
+        self.assertClosed(post(self.parent_client, "/auth/signup/parent", PARENT))
+        self.assertFalse(User.objects.filter(full_name__in=["Riya Sen", "Mita Sen"]).exists())
+        self.assertEqual(len(messaging.OUTBOX), 0)  # nothing was sent anywhere
+
+    def test_a_parent_cannot_add_a_child(self):
+        with override_settings(TUTOR_SIGNUP_OPEN=True):
+            self.signup_verified_parent()
+        self.assertClosed(post(self.parent_client, "/parent/children", {**CHILD, **consent()}))
+        self.assertFalse(User.objects.filter(email="arjun@example.com").exists())
+
+    def test_existing_accounts_still_log_in(self):
+        User.objects.create_user(email="old@example.com", password="Old-pass-2026", full_name="Old")
+        res = post(Client(), "/auth/login", {"identifier": "old@example.com", "password": "Old-pass-2026"})
+        self.assertEqual(res.status_code, 200, res.content)
+
+    def test_the_web_app_can_ask(self):
+        self.assertEqual(Client().get("/api/v1/site").json()["signup_open"], False)
 
 
 class SecureByDefaultTests(ApiTestCase):
