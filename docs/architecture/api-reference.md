@@ -150,11 +150,20 @@ last message (D40); flagged chats until the flag is closed plus 90 days.
 Refunds are manual in v1 (Django admin → Orders → "Refund selected payments"): access ends at once and the refund is
 audited.
 
+### Exploratory test (D60)
+
+| Method | Path | Who | What |
+|---|---|---|---|
+| GET | `/exploratory` | Public | `{version, questions[{id, text, options[{id, text}]}]}`; what an option means stays on the server |
+| POST | `/exploratory/score` | Public | `{answers: {q1: "q1o3", …}, class_number?}` → `{top_area, areas[{key, label, percent, blurb}], suggestions[]}`; stores nothing; all 12 answers required |
+| POST | `/exploratory/results` | Student✓ | Same body → saves the result on the student's profile (opt-in, S3); 201 |
+| GET | `/student/exploratory` | Student✓ | The latest saved result, or 204 |
+
 ## Planned
 
 | Area | Endpoints |
 |---|---|
-| Exploratory test and warm-up | `GET /exploratory/{class}`, `POST /exploratory/{class}/score`, `POST /exploratory/results`, `POST /warmup/{subject}/start`, `POST /warmup/attempts/{id}/answer`, `GET /warmup/attempts/{id}/result` |
+| Warm-up | `POST /warmup/{subject}/start`, `POST /warmup/attempts/{id}/answer`, `GET /warmup/attempts/{id}/result` |
 | Commerce (real payments) | `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay` (Razorpay replaces the demo checkout; entitlements only from verified webhooks) |
 | Parent views | `GET /parent/dashboard`, `…/tutor-topics`, `…/tutor-flags` (flagged chats in full, D13), `…/reports`, `…/export`, `DELETE /parent/children/{id}` |
 | Batches | `GET /batches/{id}`, `GET /student/batches`, teacher roster, sessions and attendance |

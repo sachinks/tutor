@@ -81,6 +81,7 @@ INSTALLED_APPS = [
     "apps.aiservice",
     "apps.tutor",
     "apps.demo",
+    "apps.discovery",
 ]
 
 MIDDLEWARE = [

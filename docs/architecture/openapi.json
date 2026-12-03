@@ -153,6 +153,33 @@
         "title": "AnswerResultOut",
         "type": "object"
       },
+      "AnswersIn": {
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "title": "AnswersIn",
+        "type": "object"
+      },
       "ApproveIn": {
         "properties": {
           "accept": {
@@ -188,6 +215,34 @@
           "accept"
         ],
         "title": "ApproveIn",
+        "type": "object"
+      },
+      "AreaOut": {
+        "properties": {
+          "blurb": {
+            "title": "Blurb",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "percent",
+          "blurb"
+        ],
+        "title": "AreaOut",
         "type": "object"
       },
       "AttemptOut": {
@@ -933,6 +988,27 @@
         "title": "EnrolmentRequestOut",
         "type": "object"
       },
+      "ExploratoryOut": {
+        "properties": {
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "questions"
+        ],
+        "title": "ExploratoryOut",
+        "type": "object"
+      },
       "FacetsOut": {
         "properties": {
           "boards": {
@@ -1661,6 +1737,24 @@
         "title": "OkOut",
         "type": "object"
       },
+      "OptionOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "OptionOut",
+        "type": "object"
+      },
       "OrderOut": {
         "properties": {
           "amount_paise": {
@@ -2024,6 +2118,32 @@
         "title": "ProgrammeOut",
         "type": "object"
       },
+      "QuestionOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "options"
+        ],
+        "title": "QuestionOut",
+        "type": "object"
+      },
       "QuizHistoryOut": {
         "properties": {
           "lesson_title": {
@@ -2088,6 +2208,52 @@
           "lessons_finished"
         ],
         "title": "RecordOut",
+        "type": "object"
+      },
+      "ResultOut": {
+        "properties": {
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AreaOut"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "saved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved At"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "top_area": {
+            "title": "Top Area",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "top_area",
+          "areas",
+          "suggestions"
+        ],
+        "title": "ResultOut",
         "type": "object"
       },
       "ReviewOut": {
@@ -2443,6 +2609,40 @@
           "course_completed"
         ],
         "title": "SubmitOut",
+        "type": "object"
+      },
+      "SuggestionOut": {
+        "properties": {
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "price_paise"
+        ],
+        "title": "SuggestionOut",
         "type": "object"
       },
       "TodayOut": {
@@ -3335,6 +3535,100 @@
         ]
       }
     },
+    "/api/v1/exploratory": {
+      "get": {
+        "description": "The 12 questions. Options carry ids only; which area an option means stays on the server.",
+        "operationId": "apps_discovery_api_questions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploratoryOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Questions",
+        "tags": [
+          "discovery"
+        ]
+      }
+    },
+    "/api/v1/exploratory/results": {
+      "post": {
+        "description": "A student with parental consent keeps the result on their profile (opt-in, S3).",
+        "operationId": "apps_discovery_api_save",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "discovery"
+        ]
+      }
+    },
+    "/api/v1/exploratory/score": {
+      "post": {
+        "description": "The result, for anyone. Nothing is stored (S3).",
+        "operationId": "apps_discovery_api_score",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Score",
+        "tags": [
+          "discovery"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Health check for Render: 200 when the app is up and can reach the database, 503 otherwise.\n\nThe status code matters: Render only switches traffic to a new version whose health check succeeds.",
@@ -4024,6 +4318,37 @@
         "summary": "My Requests",
         "tags": [
           "commerce"
+        ]
+      }
+    },
+    "/api/v1/student/exploratory": {
+      "get": {
+        "description": "The student's latest saved result, or 204 if they never saved one.",
+        "operationId": "apps_discovery_api_latest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Latest",
+        "tags": [
+          "discovery"
         ]
       }
     },

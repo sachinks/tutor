@@ -27,3 +27,15 @@ test("visitors follow the learning path to a programme and see what it bundles",
   await expect(page.getByText(/courses included/)).toBeVisible();
   await expect(page.getByRole("link", { name: /Science · Class 8/ })).toBeVisible();
 });
+
+test("anyone takes the interest check and sees where their interests point", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Take the interest check" }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  for (let i = 0; i < 12; i++) {
+    await expect(page.getByText(`Question ${i + 1} of 12`)).toBeVisible();
+    await page.locator("fieldset button").first().click();
+  }
+  await expect(page.getByRole("heading", { name: /Your interests point to/ })).toBeVisible();
+  await expect(page.getByText("All four areas")).toBeVisible();
+});
