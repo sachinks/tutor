@@ -8,6 +8,8 @@ people, so running the tests never changes what testers see, and each test start
     e2e-free@test.tutor      active Class 8 student, nothing bought (free lessons only, no tutor)
     e2e-waiting@test.tutor   waiting for parent approval (blocked from learning)
 
+    e2e-parent@test.tutor    the students' parent (sees the tutor topics and flagged chats, D64)
+
     e2e-author / e2e-reviewer / e2e-lead @test.tutor  content studio roles for Physics Class 11 only, a course no
     demo teacher works on; reset discards their unpublished versions. The studio test never publishes, so the live
     lesson testers read is untouched.
@@ -16,15 +18,21 @@ people, so running the tests never changes what testers see, and each test start
 from django.db import transaction
 from django.utils import timezone
 
-from apps.accounts.models import ConsentRecord, ConsentText, GuardianLink, RoleGrant, StudentProfile, User
+from apps.accounts.models import (
+    ConsentRecord,
+    ConsentText,
+    GuardianLink,
+    ParentProfile,
+    RoleGrant,
+    StudentProfile,
+    User,
+)
 from apps.assessment.models import Attempt
 from apps.catalogue.models import Board, ClassLevel, Course, Subject
 from apps.commerce.models import Entitlement
 from apps.content.models import ContentVersion
 from apps.learning.models import CourseCompletion, LessonProgress, MasteryEvent, MasteryState
 from apps.tutor.models import TutorConversation, UsageCounter
-
-from .testers import _guardian
 
 # A fixed password is fine here: the accounts exist only in local and CI databases with dev tools on.
 PASSWORD = "E2e-Test-Pass-2026"  # noqa: S105 - local/CI-only test accounts, see above
@@ -34,12 +42,25 @@ ACCOUNTS = {
     "waiting": ("e2e-waiting@test.tutor", "+919000000803", "Wendy Waiting", StudentProfile.Status.AWAITING_CONSENT),
 }
 ENROLLED_COURSE = "ai-foundations"
+PARENT = ("e2e-parent@test.tutor", "+919000000810", "Paro Parent")
 STUDIO_SUBJECT, STUDIO_CLASS = "physics", 11
 TEACHERS = {
     "author": ("e2e-author@test.tutor", "+919000000811", "Arun Author", "teacher", RoleGrant.Role.AUTHOR),
     "reviewer": ("e2e-reviewer@test.tutor", "+919000000812", "Rhea Reviewer", "teacher", RoleGrant.Role.REVIEWER),
     "lead": ("e2e-lead@test.tutor", "+919000000813", "Leela Lead", "staff", RoleGrant.Role.CURRICULUM_LEAD),
 }
+
+
+def _parent(now):
+    email, mobile, name = PARENT
+    user = User.objects.filter(email=email).first() or User(email=email, mobile=mobile, account_type="parent")
+    user.full_name, user.mobile, user.is_active, user.deleted_at = name, mobile, True, None
+    user.email_verified_at = user.mobile_verified_at = now
+    if not user.check_password(PASSWORD):
+        user.set_password(PASSWORD)
+    user.save()
+    ParentProfile.objects.get_or_create(user=user)
+    return user
 
 
 def _student(email, mobile, name, status, now, guardian, text):
@@ -58,6 +79,7 @@ def _student(email, mobile, name, status, now, guardian, text):
             "status": status,
         },
     )
+    GuardianLink.objects.filter(student=user, ended_at__isnull=True).exclude(parent=guardian).update(ended_at=now)
     if status == StudentProfile.Status.ACTIVE:
         link, _ = GuardianLink.objects.get_or_create(
             parent=guardian, student=user, ended_at=None, defaults={"relationship": "guardian"}
@@ -100,7 +122,7 @@ def reset() -> dict:
     """Create the e2e accounts if missing and wipe their history, entitlements included. Safe to run before every
     test. Returns what the tests need to log in."""
     now = timezone.now()
-    guardian = _guardian(now)
+    guardian = _parent(now)
     text = ConsentText.current()
     users = {}
     for key, (email, mobile, name, status) in ACCOUNTS.items():
@@ -118,5 +140,6 @@ def reset() -> dict:
     return {
         "password": PASSWORD,
         "accounts": {key: ACCOUNTS[key][0] for key in ACCOUNTS},
+        "parent": PARENT[0],
         "teachers": {key: TEACHERS[key][0] for key in TEACHERS},
     }

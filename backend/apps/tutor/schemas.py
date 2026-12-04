@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 from uuid import UUID
 
 from ninja import Schema
@@ -61,3 +61,75 @@ class ConversationOut(Schema):
 class ConversationDetailOut(ConversationOut):
     messages: list[MessageOut] = Field(default_factory=list)
     usage: UsageOut
+
+
+# ---------- oversight (D64) ----------
+
+
+class OversightMessageOut(Schema):
+    role: str
+    text: str
+    created_at: datetime
+    flagged: bool
+
+
+class TutorTopicOut(Schema):
+    lesson_title: str
+    course_title: str
+    questions: int
+    last_at: datetime
+
+
+class FlaggedChatOut(Schema):
+    conversation_id: UUID
+    lesson_title: str
+    course_title: str
+    flagged_at: datetime
+    categories: list[str]
+    severity: str
+    status: str
+    messages: list[OversightMessageOut]
+
+
+class ChildTutorOut(Schema):
+    days: int
+    topics: list[TutorTopicOut]
+    flagged: list[FlaggedChatOut]
+
+
+class SafetyFlagOut(Schema):
+    id: int
+    severity: str
+    category: str
+    category_label: str
+    stage: str
+    status: str
+    parent_visible: bool
+    student_name: str
+    class_number: Optional[int] = None
+    lesson_title: str
+    created_at: datetime
+    reviewed_by: Optional[str] = None
+    reviewed_at: Optional[datetime] = None
+    note: str
+
+
+class SafetyFlagDetailOut(SafetyFlagOut):
+    messages: list[OversightMessageOut]
+
+
+class SafetyCountsOut(Schema):
+    open: int
+    reviewed: int
+    closed: int
+
+
+class SafetyQueueOut(Schema):
+    status: str
+    counts: SafetyCountsOut
+    flags: list[SafetyFlagOut]
+
+
+class FlagUpdateIn(Schema):
+    status: Literal["reviewed", "closed"]
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""

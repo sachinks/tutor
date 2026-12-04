@@ -3,6 +3,7 @@ import { type APIRequestContext, expect, type Page } from "@playwright/test";
 export type Accounts = {
   password: string;
   accounts: { enrolled: string; free: string; waiting: string };
+  parent: string;
   teachers: { author: string; reviewer: string; lead: string };
 };
 

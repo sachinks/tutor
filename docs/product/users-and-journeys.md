@@ -28,7 +28,7 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 | P3 | Dashboard | All children: activity, trend, sessions, pending requests, alerts | | First version in the web app (D53): each child's status, chapters finished, courses, streak; sessions, pending requests and alerts planned |
 | P4 | Checkout | Approve and pay a child's request (UPI/card/netbanking) | Idempotent; entitlement from verified webhook only | Web with the demo checkout (D58): requests on the parent's home, checkout (UPI / card / netbanking), no money moves |
 | P5 | Payments | History, receipts, active enrolments | | Web (D58): payments list and printable receipts |
-| P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Implemented in the web app (D53): mastery by level, recent quizzes, courses; attendance and tutor topic summary planned |
+| P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Implemented in the web app (D53): mastery by level, recent quizzes, courses; tutor topics and flagged chats in full (D64); attendance planned |
 | P7 | Weekly report | Email + in-app summary written by AI from learner-record facts | | Planned |
 | P8 | Consent settings | Withdraw (pauses at once) or restore consent; export or delete child's data | Data deleted 30 days after withdrawal unless restored | Withdraw/restore implemented (web: pause / turn back on, D53); export/delete planned |
 
@@ -56,7 +56,7 @@ Roles are granted per subject and class. A person may hold several roles but **n
 | A5 | Batches and centres | Operations | Planned |
 | A6 | Tutor applications | Operations | Planned |
 | A7 | Payments and support (manual refunds in v1) | Operations | Manual refunds in Django admin (Orders, D58); web screen planned |
-| A8 | Safety and AI (flags, usage, limits) | Operations | Planned |
+| A8 | Safety and AI (flags, usage, limits) | Operations | Safety queue implemented, Web (`/console/safety`, D64); AI usage on the console (D63); limits in settings |
 | A9 | Audit log (read-only) | All admin roles | Implemented |
 | A10 | Dashboards | Leadership | Implemented, Web (`/console`: 14-day activity, courses, mastery, tutor health, D63) |
 

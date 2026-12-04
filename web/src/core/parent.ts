@@ -111,3 +111,16 @@ export const CHILD_STATUS: Record<string, { label: string; tone: "success" | "wa
   paused: { label: "Paused", tone: "warn" },
   awaiting_consent: { label: "Waiting for approval", tone: "muted" },
 };
+
+export type ChildTutor = components["schemas"]["ChildTutorOut"];
+
+/** What the child asked the tutor about, and in full only chats with a serious safety flag (D13, D64). */
+export function useChildTutor(childId: string, enabled = true) {
+  return useQuery({
+    queryKey: ["parent", "child", childId, "tutor"],
+    enabled,
+    retry: false,
+    queryFn: async () =>
+      unwrap(await api.GET("/api/v1/parent/children/{child_id}/tutor", { params: { path: { child_id: childId } } })),
+  });
+}
