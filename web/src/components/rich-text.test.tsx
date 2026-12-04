@@ -25,4 +25,9 @@ describe("RichText", () => {
     render(<RichText text="2 * 3 = 6" />);
     expect(screen.getByText("2 * 3 = 6")).toBeInTheDocument();
   });
+
+  it("turns AI maths marks into plain text a student can read", () => {
+    render(<RichText text={"Half a kilo is $1/2$, and $\\frac{3}{4} \\times 2$ is $3/2$. A pen costs ₹5."} />);
+    expect(screen.getByText("Half a kilo is 1/2, and 3/4 × 2 is 3/2. A pen costs ₹5.")).toBeInTheDocument();
+  });
 });

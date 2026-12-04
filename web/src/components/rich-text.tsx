@@ -2,10 +2,27 @@ import type { ReactNode } from "react";
 
 const INLINE = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g;
 
+// AI models sometimes wrap maths in TeX ($1/2$, \frac{p}{q}). Nothing here renders TeX, so it is turned into plain
+// text a student can read; a lone "$" (a price) is left alone.
+const TEX: [RegExp, string][] = [
+  [/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2"],
+  [/\\times/g, "×"],
+  [/\\div/g, "÷"],
+  [/\\cdot/g, "·"],
+  [/\\le(?![a-z])/g, "≤"],
+  [/\\ge(?![a-z])/g, "≥"],
+  [/\\neq/g, "≠"],
+  [/\$([^$\n]{1,80})\$/g, "$1"],
+];
+
+export function plainMaths(text: string): string {
+  return TEX.reduce((t, [pattern, plain]) => t.replace(pattern, plain), text);
+}
+
 /** Lesson and quiz text is Markdown from the content studio; only **bold** and *italic* are used inline.
  * It is turned into React elements, never into HTML, so content can't inject markup or scripts. */
 export function inline(text: string): ReactNode[] {
-  return text
+  return plainMaths(text)
     .split(INLINE)
     .filter(Boolean)
     .map((part, i) => {

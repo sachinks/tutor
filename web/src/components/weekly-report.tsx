@@ -45,7 +45,7 @@ export function WeeklyReport({ childId, name }: { childId: string; name: string 
           </div>
           <p className="text-xs text-muted">
             {ai
-              ? `Written by AI from ${name}'s learning record only, never from chats. The facts are on the right.`
+              ? `Written by AI from ${name}'s learning record: counts and lesson names, never what ${name} wrote. The facts are alongside.`
               : `A summary of ${name}'s learning record.`}
           </p>
         </div>
