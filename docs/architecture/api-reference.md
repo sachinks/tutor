@@ -97,6 +97,8 @@ Permission shorthand: **Public** · **Auth** (any logged-in user) · **Student�
 | POST | `/parent/children/{id}/consent/withdraw` | Parent (guardian) | Pause the child's account |
 | POST | `/parent/children/{id}/consent/restore` | Parent (guardian) | Reactivate = consent again: `{accept: true, consent_version}` (`409 consent_changed` if not current) |
 | GET | `/parent/children/{id}/progress` | Parent (guardian) | Child, courses with progress (as `/student/courses`), mastery summary by level, last 5 quizzes, lessons finished, streak. Never tutor chat text (D40). Anyone else: 404 |
+| GET | `/parent/children/{id}/export` | Parent (guardian) | A JSON file of everything held about the child (D69); audited |
+| POST | `/parent/children/{id}/delete` | Parent (guardian) | `{confirm: child's first name, now: bool}` → `{deleted, deletes_on}`; pauses at once, deletes after 30 days or now (D69) |
 | GET | `/parent/alerts` | Parent (verified) | `[{kind: safety\|waiting\|inactive\|weak, tone, child_id, child_name, title, body, href, at}]`, most serious first (D65) |
 | GET | `/parent/children/{id}/report` | Parent (guardian) | `{period_start, period_end, facts{active_days, lessons_finished[], quizzes, average_percent, newly_mastered[], needs_practice[], tutor_questions, tutor_topics[], streak_days}, text, written_by_ai, prompt_version, created_at}` for the 7 days ending today (D66). Anyone else: 404 |
 | GET | `/parent/children/{id}/tutor` | Parent (guardian) | `{days, topics[{lesson_title, course_title, questions, last_at}], flagged[{conversation_id, lesson_title, course_title, flagged_at, categories[], severity, status, messages[{role, text, created_at, flagged}]}]}`: topics without text; whole chats only with a high or critical flag (D13, D64); audited. Anyone else: 404 |
@@ -228,7 +230,6 @@ Roles come from role grants (author, reviewer, curriculum lead, super admin) sco
 | Area | Endpoints |
 |---|---|
 | Commerce (real payments) | `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay` (Razorpay replaces the demo checkout; entitlements only from verified webhooks) |
-| Parent views | `…/export`, `DELETE /parent/children/{id}` (tutor topics and flagged chats implemented, D64) |
 | Teacher studio | Outlines, question versions, media upload (lesson versions, review and AI assist are implemented, D62) |
 | Admin (custom) | Roll back, AI usage limits, settings, refunds (home and dashboard implemented, D63) |
 

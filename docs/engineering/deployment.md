@@ -66,6 +66,18 @@ passes (`autoDeployTrigger: checksPass`) and switches traffic only when the new 
 - [ ] Production deploy; health check green; smoke test repeated
 - [ ] Rollback plan: redeploy the previous commit; migrations must be backward compatible for one release
 
+## Daily jobs
+
+Run once a day (a Render cron job, or any scheduler that runs a management command against the platform):
+
+| Command | What it does |
+|---|---|
+| `python manage.py purge_children` | Deletes children's data 30 days after consent was withdrawn (and not restored) or never given (M5, D69); `--dry-run` only counts |
+| `python manage.py purge_tutor_chats` | Deletes ordinary tutor chats 90 days after their last message (D40) |
+| `python manage.py sync_ai_index` | Re-queues lessons the AI index is missing or holds in an old version (D37) |
+
+Not scheduled on the free hosted demo yet; needed before real students.
+
 ## AI service on the hosted demo (D41)
 
 Before any change to the AI service's hosting, rehearse it locally: `ai/rehearse_hosted.sh` runs Render's build

@@ -1,11 +1,16 @@
 """Accounts & consent API — API_CONTRACTS.md §2.1–2.2."""
 
+import json
+from datetime import date
+from typing import Annotated, Optional
 from uuid import UUID
 
 from django.contrib.auth import authenticate, login, logout
+from django.http import HttpResponse
 from django.middleware.csrf import get_token
-from ninja import Router
+from ninja import Router, Schema
 from ninja.security import django_auth
+from pydantic import StringConstraints
 
 from apps.core.errors import ApiError
 from apps.core.http import client_ip
@@ -17,7 +22,7 @@ from apps.core.throttling import (
     signup_throttle,
 )
 
-from . import lockout, services
+from . import lockout, privacy, services
 from .schemas import (
     AddChildIn,
     ApproveIn,
@@ -195,3 +200,30 @@ def withdraw(request, child_id: UUID):
 def restore(request, child_id: UUID, payload: ConsentAcceptIn):
     services.restore_consent(request.user, child_id, payload.accept, payload.consent_version, ip=client_ip(request))
     return {"ok": True, "message": "Consent restored."}
+
+
+class DeleteChildIn(Schema):
+    confirm: Annotated[str, StringConstraints(strip_whitespace=True, max_length=150)]
+    now: bool = False
+
+
+class DeleteChildOut(Schema):
+    deleted: bool
+    deletes_on: Optional[date] = None
+
+
+@parent_router.get("/children/{child_id}/export", response={200: dict})
+def export_child(request, child_id: UUID):
+    """Everything TUTOR holds about the child, as a JSON file (P8, D69). Audited."""
+    data = privacy.export_child(request.user, child_id, ip=client_ip(request))
+    response = HttpResponse(
+        json.dumps(data, ensure_ascii=False, indent=2, default=str), content_type="application/json; charset=utf-8"
+    )
+    response["Content-Disposition"] = f'attachment; filename="tutor-data-{child_id}.json"'
+    return response
+
+
+@parent_router.post("/children/{child_id}/delete", response=DeleteChildOut)
+def delete_child(request, child_id: UUID, payload: DeleteChildIn):
+    """Pause now and delete after 30 days (or at once with `now`), confirmed by typing the child's first name (D69)."""
+    return privacy.request_deletion(request.user, child_id, payload.confirm, now=payload.now, ip=client_ip(request))

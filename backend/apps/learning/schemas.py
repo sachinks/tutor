@@ -124,6 +124,7 @@ class ChildProgressOut(Schema):
     recent_quizzes: list[QuizHistoryOut]
     lessons_finished: int
     streak_days: int
+    deletes_on: Optional[date] = None  # paused or never approved: when the data will be deleted (D69)
 
 
 class ParentAlertOut(Schema):

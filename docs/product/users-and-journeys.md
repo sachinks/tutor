@@ -30,7 +30,7 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 | P5 | Payments | History, receipts, active enrolments | | Web (D58): payments list and printable receipts |
 | P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Implemented in the web app (D53): mastery by level, recent quizzes, courses; tutor topics and flagged chats in full (D64); live-class attendance (D67) |
 | P7 | Weekly report | Email + in-app summary written by AI from learner-record facts | | In-app implemented, Web (child page "This week", D66); email waits for the messaging provider |
-| P8 | Consent settings | Withdraw (pauses at once) or restore consent; export or delete child's data | Data deleted 30 days after withdrawal unless restored | Withdraw/restore implemented (web: pause / turn back on, D53); export/delete planned |
+| P8 | Consent settings | Withdraw (pauses at once) or restore consent; export or delete child's data | Data deleted 30 days after withdrawal unless restored | Implemented, Web: pause / turn back on (D53); download data and delete after 30 days or now (D69) |
 
 ## Teacher (author, reviewer, batch teacher)
 
