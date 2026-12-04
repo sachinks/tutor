@@ -25,7 +25,7 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 |---|---|---|---|---|
 | P1 | Approval link | Sees who asked, what data is collected and why; approves or reports "not my child" | Must verify own contact first; consent stored with the exact text version and IP; link valid 7 days | Implemented, Web (`/approve/[token]`, D50, D54) |
 | P2 | Add a child directly | Parent creates the child's account; consent given in the same step | Child needs own email or mobile in v1 (C8) | Implemented (web `/children/new`, D54) |
-| P3 | Dashboard | All children: activity, trend, sessions, pending requests, alerts | | First version in the web app (D53): each child's status, chapters finished, courses, streak; sessions, pending requests and alerts planned |
+| P3 | Dashboard | All children: activity, trend, sessions, pending requests, alerts | | First version in the web app (D53): each child's status, chapters finished, courses, streak; pending course requests (D58); alerts (D65); sessions planned |
 | P4 | Checkout | Approve and pay a child's request (UPI/card/netbanking) | Idempotent; entitlement from verified webhook only | Web with the demo checkout (D58): requests on the parent's home, checkout (UPI / card / netbanking), no money moves |
 | P5 | Payments | History, receipts, active enrolments | | Web (D58): payments list and printable receipts |
 | P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Implemented in the web app (D53): mastery by level, recent quizzes, courses; tutor topics and flagged chats in full (D64); attendance planned |

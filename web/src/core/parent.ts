@@ -124,3 +124,14 @@ export function useChildTutor(childId: string, enabled = true) {
       unwrap(await api.GET("/api/v1/parent/children/{child_id}/tutor", { params: { path: { child_id: childId } } })),
   });
 }
+
+export type ParentAlert = components["schemas"]["ParentAlertOut"];
+
+/** What needs the parent now, across all children, most serious first (P3, D65). */
+export function useParentAlerts(enabled = true) {
+  return useQuery({
+    queryKey: ["parent", "alerts"],
+    enabled,
+    queryFn: async () => unwrap(await api.GET("/api/v1/parent/alerts")),
+  });
+}

@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ChildAccount } from "@/components/child-account";
 import { ChildTutor } from "@/components/child-tutor";
 import { CourseCard } from "@/components/course-card";
+import { ParentAlerts } from "@/components/parent-alerts";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
@@ -67,6 +68,8 @@ export default function ChildPage() {
         <Badge tone={badge.tone}>{badge.label}</Badge>
         <p className="w-full text-fg-soft">Class {child.class_number}</p>
       </header>
+
+      <ParentAlerts childId={child.id} />
 
       <dl className="grid grid-cols-3 gap-3">
         {[
