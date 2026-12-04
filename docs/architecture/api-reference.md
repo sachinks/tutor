@@ -176,6 +176,21 @@ audited.
 |---|---|---|---|
 | GET | `/console/home` | Super admin, operations, curriculum lead | `{roles, numbers{students_active, students_awaiting, students_paused, parents, signups_7d, learners_7d, lessons_finished_7d, quizzes_7d, tutor_questions_7d, enrolments, revenue_30d_paise, paid_orders_30d}, queues[{key, label, count, href}], activity{days[14], lessons_finished[], quizzes[], tutor_questions[], learners[]}, courses[{slug, title, enrolled, lessons_finished_7d}], mastery{mastered, developing, weak}, tutor{replies_7d, blocked_7d, replaced_7d, off_topic_7d, avg_latency_ms, tokens_7d, flags_open}, generated_at}`. Money fields are `null` for curriculum leads |
 
+### Live batches (D67)
+
+| Method | Path | Who | Returns |
+|---|---|---|---|
+| GET | `/batches` | Public (a logged-in student: their class, and centre batches only in their city) | `[{id, slug, title, course_title, course_slug, class_number, mode, city, centre, schedule, starts_on, ends_on, price_paise, seats, seats_left, teacher{name, bio}, enrolled}]` |
+| GET | `/batches/{slug}` | Public | The batch plus `summary, address, upcoming[sessions], sessions_total, my_attendance`; `meeting_url` only for enrolled students |
+| GET | `/student/sessions` | Student✓ | Upcoming classes (14 days) in running batches, with meeting links |
+| GET | `/student/attendance` | Student | Per batch: `held, present, late, absent, recent[]` |
+| GET | `/parent/children/{id}/attendance` | Parent (guardian) | The same for a child; anyone else 404 |
+| GET | `/teach/batches` | Batch teacher (own), operations, super admin | Batches with `students, held, next_session` |
+| GET | `/teach/batches/{id}` | The batch's teacher, operations, super admin | `roster[{id, full_name, class_number, attended}]` (names and classes only), `sessions[]` with counts, `skills[]` the class finds hard |
+| GET / PUT | `/teach/sessions/{id}/attendance` | The batch's teacher, operations, super admin | PUT `{marks[{student_id, status: present\|late\|absent}]}`; roster students only (`400`), not before 15 minutes before the start (`409 too_early`); audited |
+
+Joining a batch uses `POST /enrolment-requests` with `product_type: "batch"` (`409 batch_full` when no seats are left) and the parent's demo checkout.
+
 ### Safety queue (D64)
 
 | Method | Path | Who | Returns |
@@ -205,7 +220,6 @@ Roles come from role grants (author, reviewer, curriculum lead, super admin) sco
 |---|---|
 | Commerce (real payments) | `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay` (Razorpay replaces the demo checkout; entitlements only from verified webhooks) |
 | Parent views | `…/export`, `DELETE /parent/children/{id}` (tutor topics and flagged chats implemented, D64) |
-| Batches | `GET /batches/{id}`, `GET /student/batches`, teacher roster, sessions and attendance |
 | Teacher studio | Application, outlines, question versions, media upload (lesson versions, review and AI assist are implemented, D62) |
 | Admin (custom) | Roll back, AI usage limits, settings, applications, refunds (home and dashboard implemented, D63) |
 

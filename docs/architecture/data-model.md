@@ -100,10 +100,18 @@ becomes one AI tutor chunk.
 | `AuditLog` | Implemented | Append-only; read-only in admin |
 | `TutorApplication`, `SupportTicket`, `Notification`, `Event`, `Setting` | Planned | |
 
+## Live batches (`batches`, D67)
+
+| Table | Status | Rules |
+|---|---|---|
+| `Centre` | Implemented | name, city, address |
+| `Batch` | Implemented | course, mode (online / centre), centre, teacher, seats, price_paise, schedule, starts_on, ends_on, status; a seat is an `Entitlement` (`batch`) ending with the batch (C7) |
+| `Session` | Implemented | starts_at, duration, meeting_url (enrolled only) or room, topic lesson, status |
+| `Attendance` | Implemented | one per session and student; present / late / absent; marked by the teacher |
+
 ## Planned apps
 
 | App | Tables |
 |---|---|
-| `batches` | Centre, Batch (course or programme, class, board, mode, city, centre, teacher, seats, price, status), Session (meeting link / room), Attendance |
 | `tutor` (Django side) | TutorConversation, TutorMessage (mode, cited chunks, model, prompt version, tokens, cost), SafetyFlag, UsageCounter, TopicSummary |
 | AI service, schema `ai` | lesson_chunk (text + `vector(768)` + embedding_model, HNSW), prompt_version, eval_run, index_event. Django side adds `IndexRequest` (transactional outbox). See [AI service design](ai-service.md) |

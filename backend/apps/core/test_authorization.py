@@ -42,6 +42,9 @@ PUBLIC = {
     ("GET", "/api/v1/courses/{slug}"),
     ("GET", "/api/v1/programmes/{slug}"),
     ("GET", "/api/v1/lessons/{lesson_id}/preview"),
+    # Live batches (D67): published listing like the catalogue; meeting links only for enrolled students.
+    ("GET", "/api/v1/batches"),
+    ("GET", "/api/v1/batches/{slug}"),
 }
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 PASSWORD = "Matrix-Pass-2026-x"

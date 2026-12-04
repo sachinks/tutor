@@ -14,10 +14,10 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 | S5 | Waiting for parent | Can browse and read free lessons; resend link (3/day) or change parent contact | No enrolment, payment, tutor or stored learning data | Implemented, Web (home: resend link, change parent contact) |
 | S6 | Warm-up check | 10–15 adaptive questions that step down to earlier-class skills | Produces first mastery scores and bridge lessons | Implemented, Web (`/warmup/[course]`, D61) |
 | S7 | Choose and enrol | Course, programme or batch → request to parent → parent pays | Access only after server-verified payment | Web with the demo checkout (D58): ask a parent to unlock on the course page; real payments (Razorpay) and batches planned |
-| S8 | Today | Next lesson, one weak-skill review, next batch session, streak | Chosen from the learner record | Implemented, Web (home Today card incl. free-lesson courses, D52; sessions planned) |
+| S8 | Today | Next lesson, one weak-skill review, next batch session, streak | Chosen from the learner record | Implemented, Web (home Today card incl. free-lesson courses, D52; next live class, D67) |
 | S9 | Lesson + AI tutor | Lesson sections; tutor panel with Explain / Socratic / Hint | Answers only from published content; ~50 messages/day | Implemented, Web (chapter with the tutor beside it, D40, D49; Explain / Guide me / Hint; numbered sources, D57) |
 | S10 | Quiz | About 5 questions, hints (each costs 25% of credit), instant feedback, misconception notes | Answers never sent to the browser in advance | Implemented, Web (`/lessons/[id]/quiz`) |
-| S11 | My record | Mastery per skill, completed courses, quiz history, attendance | Parent sees the same record | Implemented (attendance planned) |
+| S11 | My record | Mastery per skill, completed courses, quiz history, attendance | Parent sees the same record | Implemented (attendance: API and batch page, D67) |
 
 ## Parent
 
@@ -28,7 +28,7 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 | P3 | Dashboard | All children: activity, trend, sessions, pending requests, alerts | | First version in the web app (D53): each child's status, chapters finished, courses, streak; pending course requests (D58); alerts (D65); sessions planned |
 | P4 | Checkout | Approve and pay a child's request (UPI/card/netbanking) | Idempotent; entitlement from verified webhook only | Web with the demo checkout (D58): requests on the parent's home, checkout (UPI / card / netbanking), no money moves |
 | P5 | Payments | History, receipts, active enrolments | | Web (D58): payments list and printable receipts |
-| P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Implemented in the web app (D53): mastery by level, recent quizzes, courses; tutor topics and flagged chats in full (D64); attendance planned |
+| P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Implemented in the web app (D53): mastery by level, recent quizzes, courses; tutor topics and flagged chats in full (D64); live-class attendance (D67) |
 | P7 | Weekly report | Email + in-app summary written by AI from learner-record facts | | In-app implemented, Web (child page "This week", D66); email waits for the messaging provider |
 | P8 | Consent settings | Withdraw (pauses at once) or restore consent; export or delete child's data | Data deleted 30 days after withdrawal unless restored | Withdraw/restore implemented (web: pause / turn back on, D53); export/delete planned |
 
@@ -43,7 +43,7 @@ Roles are granted per subject and class. A person may hold several roles but **n
 | T3 | Teacher home | Roles, drafts, review queue, upcoming sessions | Implemented, Web (`/studio`, D62); upcoming sessions with batches |
 | T4 | Content studio | Write lessons (sections become tutor chunks) and questions (skill, difficulty, hints, misconceptions); AI assist output is labelled "AI draft" | Lessons implemented, Web (`/studio/versions/[id]`, "Draft with AI", D62); question editing planned |
 | T5 | Review queue | Checklist (facts, reading level, skill tag, no answer giveaway); approve or request changes | Implemented, Web (D62) |
-| T6 | Batch teacher | Roster (names and classes only), meeting link per session, attendance, class skills summary | Planned |
+| T6 | Batch teacher | Roster (names and classes only), meeting link per session, attendance, class skills summary | Implemented, Web (`/teach`, D67) |
 
 ## Admin
 
@@ -53,7 +53,7 @@ Roles are granted per subject and class. A person may hold several roles but **n
 | A2 | Users and roles | Super admin | Implemented in Django admin |
 | A3 | Catalogue and curriculum (outlines, skills, prerequisites, programmes, prices) | Curriculum lead | Implemented in Django admin |
 | A4 | Publishing (publish, roll back; re-indexes tutor content) | Curriculum lead | Publish implemented, Web (studio, D62) with tutor re-index; roll back planned |
-| A5 | Batches and centres | Operations | Planned |
+| A5 | Batches and centres | Operations | Implemented in Django admin (D67) |
 | A6 | Tutor applications | Operations | Planned |
 | A7 | Payments and support (manual refunds in v1) | Operations | Manual refunds in Django admin (Orders, D58); web screen planned |
 | A8 | Safety and AI (flags, usage, limits) | Operations | Safety queue implemented, Web (`/console/safety`, D64); AI usage on the console (D63); limits in settings |

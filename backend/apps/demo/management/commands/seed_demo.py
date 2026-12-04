@@ -14,7 +14,7 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 
-from apps.demo import activity, chats, content, people, workflow
+from apps.demo import activity, chats, content, live, people, workflow
 
 EXAMPLE_PASSWORD = "Test-Pass-2026"  # TUTOR_DEMO_PASSWORD in .env.example; public, so local development only
 
@@ -32,6 +32,7 @@ def build_demo(password, reset_activity=False, stdout=None):
             activity.reset()
         summary["quizzes"] = activity.build()
         summary["chats"] = chats.build()
+        summary["batches"] = live.build()
     return summary
 
 

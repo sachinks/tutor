@@ -16,12 +16,24 @@ def require_active_student(user):
 
 
 def entitled_course_ids(student) -> set:
-    ents = Entitlement.active_for(student)
-    course_ids = set(ents.filter(product_type="course").values_list("product_id", flat=True))
-    programme_ids = ents.filter(product_type="programme").values_list("product_id", flat=True)
+    # One query for direct courses and batches (a running batch includes its recorded course, D67), one for programmes.
+    owned = list(
+        Entitlement.active_for(student)
+        .filter(product_type__in=["course", "batch"])
+        .values_list("product_type", "product_id")
+    )
+    course_ids = {pid for kind, pid in owned if kind == "course"}
+    programme_ids = (
+        Entitlement.active_for(student).filter(product_type="programme").values_list("product_id", flat=True)
+    )
     course_ids |= set(
         ProgrammeCourse.objects.filter(programme_id__in=programme_ids).values_list("course_id", flat=True)
     )
+    batch_ids = [pid for kind, pid in owned if kind == "batch"]
+    if batch_ids:
+        from apps.batches.models import Batch  # batches depends on learning; import late
+
+        course_ids |= set(Batch.objects.filter(pk__in=batch_ids).values_list("course_id", flat=True))
     return course_ids
 
 

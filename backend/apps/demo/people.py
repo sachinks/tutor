@@ -231,6 +231,15 @@ PEOPLE = [
         roles=((Role.REVIEWER, "mathematics", None), (Role.REVIEWER, "science", 8)),
         story="Reviews all Maths and Science Class 8",
     ),
+    Person(
+        "ravi",
+        "Ravi Kumar",
+        "+919000000033",
+        "ravi@test.tutor",
+        "teacher",
+        roles=((Role.BATCH_TEACHER, "mathematics", 8),),
+        story="Teaches the live Maths Class 8 batch (Esha and Kabir) and the Salt Lake science batch; marks attendance",
+    ),
     # --- product admins (roles, not Django superusers) ---
     Person(
         "ananya",
@@ -364,7 +373,8 @@ def _entitle(student, p: Person):
             revoked_at=None,
             defaults={"source": "admin_grant"},
         )
-    for ent in Entitlement.objects.filter(student=student, revoked_at__isnull=True):
+    # Batch seats belong to the live-batch seed (live.py); only courses and programmes are synced here.
+    for ent in Entitlement.objects.filter(student=student, revoked_at__isnull=True).exclude(product_type="batch"):
         if (ent.product_type, ent.product_id) not in wanted:
             ent.revoked_at = timezone.now()
             ent.save(update_fields=["revoked_at"])

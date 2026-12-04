@@ -185,6 +185,21 @@ class DemoWorldTests(TestCase):
         )
         self.assertEqual(chats.build(), 0)  # once only
 
+    def test_a_running_online_batch_with_attendance_and_an_upcoming_centre_batch(self):
+        from apps.batches.models import Attendance, Batch
+        from apps.demo import live
+
+        maths = Batch.objects.get(slug="maths-8-live")
+        self.assertEqual(maths.teacher, user("ravi"))
+        self.assertEqual(Attendance.objects.filter(session__batch=maths, student=user("student_enrolled")).count(), 6)
+        self.assertTrue(maths.sessions.filter(status="scheduled").exists())
+        self.assertEqual(Batch.objects.get(slug="science-8-salt-lake").centre.city, "Kolkata")
+        self.assertEqual(live.build(), 0)  # once only
+        call_command("seed_demo", stdout=StringIO())  # a second seed must not take the seats away (people sync)
+        from apps.batches.services import roster_ids
+
+        self.assertEqual(len(roster_ids(maths)), 2)
+
     def test_student_states(self):
         states = {p.key: StudentProfile.objects.get(user=user(p.key)).status for p in PEOPLE if p.kind == "student"}
         self.assertEqual(states["student_waiting"], "awaiting_consent")

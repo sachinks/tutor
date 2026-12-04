@@ -26,7 +26,7 @@ export function useMyRequests(enabled: boolean) {
 export function useAskToUnlock() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (product: { product_type: "course" | "programme"; product_id: string }) =>
+    mutationFn: async (product: { product_type: "course" | "programme" | "batch"; product_id: string }) =>
       unwrap(await api.POST("/api/v1/enrolment-requests", { body: product })),
     onSuccess: () => void client.invalidateQueries({ queryKey: MY_REQUESTS }),
   });

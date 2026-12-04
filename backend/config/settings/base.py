@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     "apps.discovery",
     "apps.studio",
     "apps.console",
+    "apps.batches",
 ]
 
 MIDDLEWARE = [
