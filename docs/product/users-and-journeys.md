@@ -29,7 +29,7 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 | P4 | Checkout | Approve and pay a child's request (UPI/card/netbanking) | Idempotent; entitlement from verified webhook only | Web with the demo checkout (D58): requests on the parent's home, checkout (UPI / card / netbanking), no money moves |
 | P5 | Payments | History, receipts, active enrolments | | Web (D58): payments list and printable receipts |
 | P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Implemented in the web app (D53): mastery by level, recent quizzes, courses; tutor topics and flagged chats in full (D64); attendance planned |
-| P7 | Weekly report | Email + in-app summary written by AI from learner-record facts | | Planned |
+| P7 | Weekly report | Email + in-app summary written by AI from learner-record facts | | In-app implemented, Web (child page "This week", D66); email waits for the messaging provider |
 | P8 | Consent settings | Withdraw (pauses at once) or restore consent; export or delete child's data | Data deleted 30 days after withdrawal unless restored | Withdraw/restore implemented (web: pause / turn back on, D53); export/delete planned |
 
 ## Teacher (author, reviewer, batch teacher)

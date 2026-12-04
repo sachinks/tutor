@@ -179,6 +179,9 @@ class AIServiceClient:
     def index_status(self) -> dict[str, Any]:
         return self._json(self._request("GET", "/v1/index/status"))
 
+    def weekly_report(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._json(self._request("POST", "/v1/reports/weekly", json=payload))
+
     def draft_section(self, payload: dict[str, Any]) -> dict[str, Any]:
         """A section draft for the content studio (D62): {text, model, provider, prompt_version}."""
         return self._json(self._request("POST", "/v1/assist/section", json=payload))

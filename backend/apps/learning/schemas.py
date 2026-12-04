@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 from uuid import UUID
 
@@ -135,3 +135,25 @@ class ParentAlertOut(Schema):
     body: str
     href: Optional[str] = None
     at: Optional[datetime] = None
+
+
+class WeekFactsOut(Schema):
+    active_days: int
+    lessons_finished: list[str]
+    quizzes: int
+    average_percent: Optional[int] = None
+    newly_mastered: list[str]
+    needs_practice: list[str]
+    tutor_questions: int
+    tutor_topics: list[str]
+    streak_days: int
+
+
+class WeeklyReportOut(Schema):
+    period_start: date
+    period_end: date
+    facts: WeekFactsOut
+    text: str
+    written_by_ai: bool
+    prompt_version: Optional[str] = None
+    created_at: Optional[datetime] = None

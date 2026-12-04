@@ -79,3 +79,25 @@ class CourseCompletion(models.Model):
 
     def __str__(self):
         return f"{self.student} completed {self.course}"
+
+
+class WeeklyReport(models.Model):
+    """A parent's weekly note about one child (P7; D66): the facts it was written from and the text, so the note can
+    always be checked against them. One per child and day at most; a failed AI call is not stored, so it retries."""
+
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="weekly_reports")
+    period_start = models.DateField()
+    period_end = models.DateField(help_text="Inclusive, IST.")
+    facts = models.JSONField()
+    text = models.TextField(help_text='As written, with "[child]" where the name goes.')
+    provider = models.CharField(max_length=40)
+    model = models.CharField(max_length=100, blank=True)
+    prompt_version = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["student", "period_end"], name="one_weekly_report_per_day")]
+        ordering = ["-period_end"]
+
+    def __str__(self):
+        return f"Weekly report {self.student_id} to {self.period_end}"

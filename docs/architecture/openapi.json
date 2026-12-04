@@ -4112,6 +4112,134 @@
         "title": "WarmupSkillOut",
         "type": "object"
       },
+      "WeekFactsOut": {
+        "properties": {
+          "active_days": {
+            "title": "Active Days",
+            "type": "integer"
+          },
+          "average_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Percent"
+          },
+          "lessons_finished": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lessons Finished",
+            "type": "array"
+          },
+          "needs_practice": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Needs Practice",
+            "type": "array"
+          },
+          "newly_mastered": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Newly Mastered",
+            "type": "array"
+          },
+          "quizzes": {
+            "title": "Quizzes",
+            "type": "integer"
+          },
+          "streak_days": {
+            "title": "Streak Days",
+            "type": "integer"
+          },
+          "tutor_questions": {
+            "title": "Tutor Questions",
+            "type": "integer"
+          },
+          "tutor_topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tutor Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "active_days",
+          "lessons_finished",
+          "quizzes",
+          "newly_mastered",
+          "needs_practice",
+          "tutor_questions",
+          "tutor_topics",
+          "streak_days"
+        ],
+        "title": "WeekFactsOut",
+        "type": "object"
+      },
+      "WeeklyReportOut": {
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/WeekFactsOut"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Version"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "written_by_ai": {
+            "title": "Written By Ai",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "period_start",
+          "period_end",
+          "facts",
+          "text",
+          "written_by_ai"
+        ],
+        "title": "WeeklyReportOut",
+        "type": "object"
+      },
       "WorkingOut": {
         "properties": {
           "author": {
@@ -5613,6 +5741,45 @@
           }
         ],
         "summary": "Child Progress",
+        "tags": [
+          "parent"
+        ]
+      }
+    },
+    "/api/v1/parent/children/{child_id}/report": {
+      "get": {
+        "description": "The weekly note about one child (P7, D66): facts from the last 7 days and a short note written from them.",
+        "operationId": "apps_learning_api_child_weekly_report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "child_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Child Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyReportOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Child Weekly Report",
         "tags": [
           "parent"
         ]

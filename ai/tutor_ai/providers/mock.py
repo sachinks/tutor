@@ -13,6 +13,7 @@ as demo replies and only ever quote the lesson.
 
 import asyncio
 import hashlib
+import json
 import math
 import re
 from collections.abc import AsyncIterator
@@ -193,6 +194,41 @@ def _example(system: str, previous_reply: str) -> tuple[str | None, str | None]:
 
 
 ASSIST_MARK = "You help a TUTOR teacher write one section of a lesson"
+REPORT_MARK = "You write a short weekly note to a parent"
+
+
+def _report_note(messages: list[Message]) -> str:
+    """A predictable weekly note built only from the facts (D66), so parents' reports work without a model."""
+    user = next((m.content for m in reversed(messages) if m.role == "user"), "")
+    start = user.find("{")
+    try:
+        facts = json.loads(user[start : user.rfind("}") + 1]) if start >= 0 else {}
+    except ValueError:
+        facts = {}
+    lessons = facts.get("lessons_finished") or []
+    days = facts.get("active_days", 0)
+    first = (
+        f"This week [child] studied on {days} day{'s' if days != 1 else ''} and finished "
+        f"{len(lessons)} lesson{'s' if len(lessons) != 1 else ''}" + (f", including {lessons[0]}." if lessons else ".")
+    )
+    if facts.get("quizzes"):
+        first += f" They took {facts['quizzes']} quiz{'zes' if facts['quizzes'] != 1 else ''}"
+        first += f", averaging {facts['average_percent']}%." if facts.get("average_percent") is not None else "."
+    good = facts.get("newly_mastered") or []
+    second = (
+        f"Going well: [child] has now mastered a new skill ({good[0]})."
+        if good
+        else "Every short session builds the habit."
+    )
+    if facts.get("tutor_questions"):
+        second += f" They asked the AI tutor {facts['tutor_questions']} questions."
+    weak = facts.get("needs_practice") or []
+    third = (
+        f"Next: one skill needs practice ({weak[0]}). Ask [child] to teach it to you in their own words."
+        if weak
+        else "Next: a 15-minute lesson three times this week keeps things moving."
+    )
+    return f"{DEMO_PREFIX.replace('tutor', 'report')}{first}\n\n{second}\n\n{third}"
 
 
 def _assist_field(text: str, label: str) -> str:
@@ -229,6 +265,10 @@ class MockProvider:
         self.word_delay_seconds = word_delay_seconds
 
     async def chat(self, messages: list[Message], *, max_tokens: int, temperature: float) -> AsyncIterator[str]:
+        if any(m.role == "system" and REPORT_MARK in m.content for m in messages):
+            for i, word in enumerate(_report_note(messages).split(" ")):
+                yield word if i == 0 else " " + word
+            return
         if any(m.role == "system" and ASSIST_MARK in m.content for m in messages):
             for i, word in enumerate(_assist_draft(messages).split(" ")):
                 yield word if i == 0 else " " + word

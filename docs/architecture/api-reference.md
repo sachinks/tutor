@@ -98,6 +98,7 @@ Permission shorthand: **Public** · **Auth** (any logged-in user) · **Student�
 | POST | `/parent/children/{id}/consent/restore` | Parent (guardian) | Reactivate = consent again: `{accept: true, consent_version}` (`409 consent_changed` if not current) |
 | GET | `/parent/children/{id}/progress` | Parent (guardian) | Child, courses with progress (as `/student/courses`), mastery summary by level, last 5 quizzes, lessons finished, streak. Never tutor chat text (D40). Anyone else: 404 |
 | GET | `/parent/alerts` | Parent (verified) | `[{kind: safety\|waiting\|inactive\|weak, tone, child_id, child_name, title, body, href, at}]`, most serious first (D65) |
+| GET | `/parent/children/{id}/report` | Parent (guardian) | `{period_start, period_end, facts{active_days, lessons_finished[], quizzes, average_percent, newly_mastered[], needs_practice[], tutor_questions, tutor_topics[], streak_days}, text, written_by_ai, prompt_version, created_at}` for the 7 days ending today (D66). Anyone else: 404 |
 | GET | `/parent/children/{id}/tutor` | Parent (guardian) | `{days, topics[{lesson_title, course_title, questions, last_at}], flagged[{conversation_id, lesson_title, course_title, flagged_at, categories[], severity, status, messages[{role, text, created_at, flagged}]}]}`: topics without text; whole chats only with a high or critical flag (D13, D64); audited. Anyone else: 404 |
 
 ### Catalogue (public)
@@ -203,7 +204,7 @@ Roles come from role grants (author, reviewer, curriculum lead, super admin) sco
 | Area | Endpoints |
 |---|---|
 | Commerce (real payments) | `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay` (Razorpay replaces the demo checkout; entitlements only from verified webhooks) |
-| Parent views | `…/reports`, `…/export`, `DELETE /parent/children/{id}` (tutor topics and flagged chats implemented, D64) |
+| Parent views | `…/export`, `DELETE /parent/children/{id}` (tutor topics and flagged chats implemented, D64) |
 | Batches | `GET /batches/{id}`, `GET /student/batches`, teacher roster, sessions and attendance |
 | Teacher studio | Application, outlines, question versions, media upload (lesson versions, review and AI assist are implemented, D62) |
 | Admin (custom) | Roll back, AI usage limits, settings, applications, refunds (home and dashboard implemented, D63) |
@@ -222,3 +223,4 @@ Called only by Django, with a service token. Full contract (request/response sha
 | POST | `/v1/safety/check` | Classifying text outside a tutor turn |
 | POST | `/v1/grading/short-answer` | A written answer is submitted (after the tutor) |
 | POST | `/v1/assist/section` | An author asks for an AI draft of one lesson section (D62) |
+| POST | `/v1/reports/weekly` | A parent opens a child's page and today's weekly note isn't written yet (D66) |

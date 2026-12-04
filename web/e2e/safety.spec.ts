@@ -31,4 +31,10 @@ test("a bullying message is stopped and shown in full to the parent; ordinary ch
   await expect(tutor.getByText("they bully me at school every day")).toBeVisible();
   await expect(tutor.getByText("What is a dataset?")).toBeVisible(); // same chat, shown whole because it was flagged
   await expect(tutor.getByText("2 questions")).toBeVisible();
+
+  // P7, D66: the weekly note, written from facts (mock AI locally) next to the facts themselves
+  const week = page.getByRole("region", { name: "This week" });
+  await expect(week).toContainText("(Demo report)");
+  await expect(week).toContainText("Questions to the tutor");
+  await expect(week.getByText("2", { exact: true })).toBeVisible();
 });
