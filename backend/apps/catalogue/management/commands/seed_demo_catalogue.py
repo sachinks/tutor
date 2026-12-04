@@ -35,36 +35,58 @@ LESSONS = [
     (
         "what-is-data",
         "What is data?",
-        10,
+        12,
         ["AI-DATA-01"],
         [
             (
                 "Data is recorded observations",
                 "Every time you write down a measurement — the height of a plant, the price of a cricket bat, "
-                "the score in a match — you create **data**. A table of such records is called a **dataset**.",
+                "the score in a match — you create **data**. A table of such records is called a **dataset**.\n\n"
+                "Your school already keeps datasets: the attendance register, the marks list after a test, the "
+                "library's record of who borrowed which book. Each row is one thing (a student, a book) and each "
+                "column is one fact about it.",
             ),
             (
                 "Features and labels",
                 "In a dataset about fruits, *colour*, *weight* and *shape* are **features**: things we can observe. "
-                "The fruit's name (apple, banana) is the **label**: the answer we want a machine to learn to give.",
+                "The fruit's name (apple, banana) is the **label**: the answer we want a machine to learn to give.\n\n"
+                "Which column is the label depends on the question we ask. If we want to guess the fruit, the name "
+                "is the label. If we want to guess how heavy a fruit is from its size, then *weight* becomes the "
+                "label and the name could be a feature.",
             ),
             (
                 "Try it",
-                "Look at a cricket scorecard. Which columns would be features if we wanted to predict whether a team wins? "
-                "What would the label be?",
+                "Look at a cricket scorecard. Which columns would be features if we wanted to predict whether a team "
+                "wins? What would the label be?\n\n"
+                "A good start: runs scored in the powerplay, wickets lost and the run rate are features; *won or "
+                "lost* is the label.",
+            ),
+            (
+                "Numbers and categories",
+                "Some data is **numbers** you can add or compare: 52 runs, 180 grams, 36 °C. Some data is "
+                "**categories**: a name, a colour, a city. A machine treats them differently — it can say one "
+                "weight is heavier, but not that *Kolkata* is bigger than *Pune* just from the names.",
+            ),
+            (
+                "Good data, bad data",
+                "A machine learns only what the data shows. If half the rows are missing their weight, or someone "
+                "typed 1800 grams instead of 180, the machine learns something wrong. Checking data before using "
+                "it is the first job of anyone who builds AI.",
             ),
         ],
     ),
     (
         "learning-from-examples",
         "Learning from examples",
-        12,
+        14,
         ["AI-ML-01", "AI-ML-02"],
         [
             (
                 "Training",
                 "A machine learns by looking at many **examples** where both the features and the label are known. "
-                "This stage is called **training**.",
+                "This stage is called **training**.\n\n"
+                "Think of how you learnt to tell a mango from a guava: nobody gave you a rule, you saw hundreds of "
+                "them at the market and at home.",
             ),
             (
                 "Finding patterns",
@@ -76,12 +98,23 @@ LESSONS = [
                 "After training, we give the model only the features of a **new** fruit, and it predicts the label. "
                 "This is **prediction** (also called inference).",
             ),
+            (
+                "More examples, better rules",
+                "With ten examples a model may learn a rule that is just luck. With ten thousand, the rule usually "
+                "holds. This is why AI companies collect so much data — and why the examples must be correct.",
+            ),
+            (
+                "When patterns go wrong",
+                "If every banana in the training data was photographed on a blue plate, the model might learn "
+                "*blue plate means banana*. It found a pattern, but the wrong one. People who build AI test for "
+                "such mistakes before anyone relies on the model.",
+            ),
         ],
     ),
     (
         "is-the-model-any-good",
         "Is the model any good?",
-        12,
+        14,
         ["AI-EVAL-01", "AI-ML-02"],
         [
             (
@@ -98,9 +131,20 @@ LESSONS = [
                 "Testing on the same examples used for training is like marking your own homework with the answer key "
                 "you studied from: the score looks great but tells you little.",
             ),
+            (
+                "Not all mistakes are equal",
+                "A model that calls a ripe mango unripe wastes one fruit. A model that calls a dangerous medicine "
+                "safe could hurt someone. So besides accuracy we ask *which* mistakes it makes, and how often.",
+            ),
+            (
+                "Keep checking",
+                "The world changes: new fruit varieties, new kinds of questions. A model that was 90% right last "
+                "year may be worse today, so good teams test their models again and again.",
+            ),
         ],
     ),
 ]
+
 
 QUESTIONS = {
     "what-is-data": [

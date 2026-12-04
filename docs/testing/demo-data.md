@@ -40,10 +40,10 @@ work needs; what they may *do* is decided by their role.
 
 | Key | Name | Mobile | Email | Role | Can | Cannot |
 |---|---|---|---|---|---|---|
-| ananya | Ananya Iyer | 9000000041 | ananya@test.tutor | **Super admin** | Publish any content, grant and revoke roles | — (but not a Django superuser) |
+| ananya | Ananya Iyer | 9000000041 | ananya@test.tutor | **Super admin** | Publish any content, grant and revoke roles; views the whole back office (orders, batches, applications, safety flags) | — (but not a Django superuser) |
 | lead | Lalit Lead | 9000000006 | lalit@test.tutor | **Curriculum lead, AI Foundations** | Publish AI Foundations | Publish Maths or Science |
 | maya | Maya Menon | 9000000042 | maya@test.tutor | **Curriculum lead, Mathematics** (all classes) | Publish Maths; an approved version is waiting for her | Publish AI Foundations |
-| omar | Omar Sheikh | 9000000043 | omar@test.tutor | **Operations** | Look up users, grant enrolments (entitlements) | Publish anything, grant roles |
+| omar | Omar Sheikh | 9000000043 | omar@test.tutor | **Operations** | Look up users, grant enrolments, refunds, centres and batches in the admin | Publish anything, grant roles |
 
 The product admin *screens* (admin home, review queue, safety queue) are planned API work; until then admins work in
 `/admin/` with their role limits enforced (see the admin and security test cases).
