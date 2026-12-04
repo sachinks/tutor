@@ -1106,6 +1106,18 @@
             "title": "Courses",
             "type": "array"
           },
+          "deletes_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deletes On"
+          },
           "lessons_finished": {
             "title": "Lessons Finished",
             "type": "integer"
@@ -1735,6 +1747,50 @@
           "decision"
         ],
         "title": "DecideIn",
+        "type": "object"
+      },
+      "DeleteChildIn": {
+        "properties": {
+          "confirm": {
+            "maxLength": 150,
+            "title": "Confirm",
+            "type": "string"
+          },
+          "now": {
+            "default": false,
+            "title": "Now",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "DeleteChildIn",
+        "type": "object"
+      },
+      "DeleteChildOut": {
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "deletes_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deletes On"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "title": "DeleteChildOut",
         "type": "object"
       },
       "DisciplineOut": {
@@ -7304,6 +7360,96 @@
           }
         ],
         "summary": "Withdraw",
+        "tags": [
+          "parent"
+        ]
+      }
+    },
+    "/api/v1/parent/children/{child_id}/delete": {
+      "post": {
+        "description": "Pause now and delete after 30 days (or at once with `now`), confirmed by typing the child's first name (D69).",
+        "operationId": "apps_accounts_api_delete_child",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "child_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Child Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteChildIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteChildOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Delete Child",
+        "tags": [
+          "parent"
+        ]
+      }
+    },
+    "/api/v1/parent/children/{child_id}/export": {
+      "get": {
+        "description": "Everything TUTOR holds about the child, as a JSON file (P8, D69). Audited.",
+        "operationId": "apps_accounts_api_export_child",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "child_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Child Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Export Child",
         "tags": [
           "parent"
         ]

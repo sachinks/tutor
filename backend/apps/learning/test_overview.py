@@ -138,7 +138,8 @@ class ParentChildProgressTests(QueryBudgetMixin, TestCase):
     def test_never_includes_tutor_chat_text(self):
         body = self.client_for("parent").get(self.url()).json()
         self.assertEqual(
-            set(body), {"child", "courses", "mastery", "recent_quizzes", "lessons_finished", "streak_days"}
+            set(body),
+            {"child", "courses", "mastery", "recent_quizzes", "lessons_finished", "streak_days", "deletes_on"},
         )
 
     def test_anyone_else_gets_404(self):

@@ -149,3 +149,30 @@ export function useChildReport(childId: string, enabled = true) {
       unwrap(await api.GET("/api/v1/parent/children/{child_id}/report", { params: { path: { child_id: childId } } })),
   });
 }
+
+/** Download everything TUTOR holds about a child as a JSON file (P8, D69). */
+export async function downloadChildData(childId: string, name: string) {
+  const result = await api.GET("/api/v1/parent/children/{child_id}/export", {
+    params: { path: { child_id: childId } },
+    parseAs: "blob",
+  });
+  if (result.error || !result.data) throw new ApiError(0, "export_failed", "The download didn't work. Try again.");
+  const url = URL.createObjectURL(result.data as Blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `tutor-data-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function useDeleteChild(childId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { confirm: string; now: boolean }) =>
+      unwrap(await api.POST("/api/v1/parent/children/{child_id}/delete", { params: { path: { child_id: childId } }, body })),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ME_KEY });
+      void client.invalidateQueries({ queryKey: ["parent"], exact: false });
+    },
+  });
+}

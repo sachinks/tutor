@@ -51,7 +51,7 @@ export function ChildAccount({ childId, name, status }: { childId: string; name:
           <div className="space-y-3">
             <p className="text-fg-soft">
               {name} won&apos;t be able to open lessons, take quizzes or use the tutor until you turn the account back
-              on. Their progress is kept.
+              on. Their progress is kept for 30 days; after that their data is deleted unless you turn the account back on.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button

@@ -6,6 +6,7 @@ Only lessons with published content count, the same rule as the planner and cour
 
 from django.db.models import Count
 
+from apps.accounts.privacy import deletes_on
 from apps.assessment.models import Attempt
 from apps.catalogue.models import Course, Lesson, PublishStatus
 from apps.content.models import ContentVersion
@@ -132,6 +133,7 @@ def child_progress(child) -> dict:
         "recent_quizzes": recent_quizzes(child),
         "lessons_finished": LessonProgress.objects.filter(student=child, status=LessonProgress.Status.FINISHED).count(),
         "streak_days": streak_days(child),
+        "deletes_on": deletes_on(child),
     }
 
 

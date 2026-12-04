@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 
 import { ChildAccount } from "@/components/child-account";
 import { ChildAttendance } from "@/components/child-attendance";
+import { ChildData } from "@/components/child-data";
 import { ChildTutor } from "@/components/child-tutor";
 import { CourseCard } from "@/components/course-card";
 import { ParentAlerts } from "@/components/parent-alerts";
@@ -151,6 +152,7 @@ export default function ChildPage() {
       <ChildTutor childId={child.id} name={first} />
 
       <ChildAccount childId={child.id} name={first} status={status} />
+      <ChildData childId={child.id} name={first} deletesOn={progress.data.deletes_on} />
     </Page>
   );
 }
