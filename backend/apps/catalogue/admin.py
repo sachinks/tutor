@@ -1,5 +1,7 @@
 from django.contrib import admin
 
+from apps.core.money import PaiseAsRupeesForm, rupee_column
+
 from .models import (
     Board,
     BoardMapping,
@@ -47,7 +49,10 @@ class ModuleInline(admin.TabularInline):
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ("title", "subject", "class_level", "track", "path_stage", "price_paise", "status")
+    form = PaiseAsRupeesForm  # prices are typed and shown in rupees, stored in paise (M4)
+    exclude = ("price_paise",)
+    price = rupee_column("price_paise")
+    list_display = ("title", "subject", "class_level", "track", "path_stage", "price", "status")
     list_filter = ("status", "subject", "class_level", "track", "path_stage")
     search_fields = ("title", "slug")
     prepopulated_fields = {"slug": ("title",)}
@@ -110,7 +115,10 @@ class ProgrammeCourseInline(admin.TabularInline):
 
 @admin.register(Programme)
 class ProgrammeAdmin(admin.ModelAdmin):
-    list_display = ("title", "path_stage", "class_level", "price_paise", "status")
+    form = PaiseAsRupeesForm
+    exclude = ("price_paise",)
+    price = rupee_column("price_paise")
+    list_display = ("title", "path_stage", "class_level", "price", "status")
     list_filter = ("status", "path_stage", "class_level")
     prepopulated_fields = {"slug": ("title",)}
     inlines = [ProgrammeCourseInline]

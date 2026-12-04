@@ -1,6 +1,7 @@
 from django.contrib import admin, messages
 
 from apps.core.http import client_ip
+from apps.core.money import rupee_column
 
 from . import services
 from .models import EnrolmentRequest, Entitlement, Order
@@ -16,10 +17,12 @@ class EntitlementAdmin(admin.ModelAdmin):
 
 @admin.register(EnrolmentRequest)
 class EnrolmentRequestAdmin(admin.ModelAdmin):
-    list_display = ("title", "student", "price_paise", "status", "created_at", "decided_at")
+    price = rupee_column("price_paise")
+    list_display = ("title", "student", "price", "status", "created_at", "decided_at")
     list_filter = ("status", "product_type")
     search_fields = ("title", "student__full_name", "student__email", "student__mobile")
-    readonly_fields = [f.name for f in EnrolmentRequest._meta.fields]
+    exclude = ("price_paise",)
+    readonly_fields = [f.name for f in EnrolmentRequest._meta.fields if f.name != "price_paise"] + ["price"]
 
     def has_add_permission(self, request):
         return False  # requests come from students only
@@ -29,10 +32,12 @@ class EnrolmentRequestAdmin(admin.ModelAdmin):
 class OrderAdmin(admin.ModelAdmin):
     """Payments and support (A7). Refunds are manual in v1: the action below ends access at once and is audited."""
 
-    list_display = ("number", "parent", "student", "amount_paise", "provider", "status", "paid_at", "refunded_at")
+    amount = rupee_column("amount_paise", "Amount (₹)")
+    list_display = ("number", "parent", "student", "amount", "provider", "status", "paid_at", "refunded_at")
     list_filter = ("status", "provider", "method")
     search_fields = ("number", "parent__full_name", "parent__email", "parent__mobile", "student__full_name")
-    readonly_fields = [f.name for f in Order._meta.fields]
+    exclude = ("amount_paise",)
+    readonly_fields = [f.name for f in Order._meta.fields if f.name != "amount_paise"] + ["amount"]
     actions = ["refund_selected"]
 
     def has_add_permission(self, request):

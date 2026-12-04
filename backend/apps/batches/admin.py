@@ -2,6 +2,8 @@
 
 from django.contrib import admin
 
+from apps.core.money import PaiseAsRupeesForm, rupee_column
+
 from .models import Attendance, Batch, Centre, Session
 
 
@@ -18,7 +20,10 @@ class SessionInline(admin.TabularInline):
 
 @admin.register(Batch)
 class BatchAdmin(admin.ModelAdmin):
-    list_display = ("title", "course", "mode", "teacher", "seats", "starts_on", "ends_on", "status")
+    form = PaiseAsRupeesForm  # typed and shown in rupees, stored in paise (M4)
+    exclude = ("price_paise",)
+    price = rupee_column("price_paise")
+    list_display = ("title", "course", "mode", "teacher", "seats", "price", "starts_on", "ends_on", "status")
     list_filter = ("status", "mode", "course")
     prepopulated_fields = {"slug": ("title",)}
     inlines = [SessionInline]
