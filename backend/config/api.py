@@ -8,6 +8,7 @@ from ninja import NinjaAPI, Schema
 from ninja.security import django_auth
 
 from apps.accounts.api import auth_router, consent_router, me_router, parent_router
+from apps.applications.api import signup_teacher  # noqa: F401  registers its routes on auth, me and console
 from apps.assessment.api import attempts_router  # also registers /lessons/{id}/quiz/start
 from apps.batches.api import batches_router, teach_router  # also registers /student/…, /parent/…
 from apps.catalogue.api import catalogue_router, courses_router, lessons_router, programmes_router

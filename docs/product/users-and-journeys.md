@@ -38,8 +38,8 @@ Roles are granted per subject and class. A person may hold several roles but **n
 
 | # | Step | What happens | Status |
 |---|---|---|---|
-| T1 | Apply | Subjects, classes, boards, roles, mode, qualifications | Planned |
-| T2 | Application status | Applied → under review → approved per subject/class/role | Planned |
+| T1 | Apply | Subjects, classes, boards, roles, mode, qualifications | Implemented, Web (`/teach-with-us`, D68) |
+| T2 | Application status | Applied → under review → approved per subject/class/role | Implemented, Web (teacher home, D68) |
 | T3 | Teacher home | Roles, drafts, review queue, upcoming sessions | Implemented, Web (`/studio`, D62); upcoming sessions with batches |
 | T4 | Content studio | Write lessons (sections become tutor chunks) and questions (skill, difficulty, hints, misconceptions); AI assist output is labelled "AI draft" | Lessons implemented, Web (`/studio/versions/[id]`, "Draft with AI", D62); question editing planned |
 | T5 | Review queue | Checklist (facts, reading level, skill tag, no answer giveaway); approve or request changes | Implemented, Web (D62) |
@@ -54,7 +54,7 @@ Roles are granted per subject and class. A person may hold several roles but **n
 | A3 | Catalogue and curriculum (outlines, skills, prerequisites, programmes, prices) | Curriculum lead | Implemented in Django admin |
 | A4 | Publishing (publish, roll back; re-indexes tutor content) | Curriculum lead | Publish implemented, Web (studio, D62) with tutor re-index; roll back planned |
 | A5 | Batches and centres | Operations | Implemented in Django admin (D67) |
-| A6 | Tutor applications | Operations | Planned |
+| A6 | Tutor applications | Operations | Implemented, Web (`/console/applications`, D68) |
 | A7 | Payments and support (manual refunds in v1) | Operations | Manual refunds in Django admin (Orders, D58); web screen planned |
 | A8 | Safety and AI (flags, usage, limits) | Operations | Safety queue implemented, Web (`/console/safety`, D64); AI usage on the console (D63); limits in settings |
 | A9 | Audit log (read-only) | All admin roles | Implemented |

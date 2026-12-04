@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { AccountNotice } from "@/components/account-notice";
+import { ApplicationStatus } from "@/components/application-status";
 import { AwaitingApproval } from "@/components/awaiting-approval";
 import { CourseCard } from "@/components/course-card";
 import { InterestCard } from "@/components/interest-card";
@@ -67,6 +68,8 @@ export default function HomePage() {
           <ParentRequests />
           <ParentHome items={me.data.children ?? []} />
         </>
+      ) : me.data.account_type === "teacher" && !staffHome ? (
+        <ApplicationStatus />
       ) : student?.status === "awaiting_consent" ? (
         <AwaitingApproval />
       ) : !active ? (

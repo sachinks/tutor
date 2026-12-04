@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from apps.accounts.models import RoleGrant, StudentProfile, User
 from apps.accounts.permissions import is_super_admin
+from apps.applications.models import TeacherApplication
 from apps.assessment.models import Attempt
 from apps.catalogue.models import Course
 from apps.commerce.models import EnrolmentRequest, Entitlement, Order
@@ -113,6 +114,12 @@ def home(user) -> dict:
             "label": "Open safety flags (high or critical)",
             "count": open_flags.filter(serious).count(),
             "href": "/console/safety",
+        },
+        {
+            "key": "applications",
+            "label": "Teacher applications to review",
+            "count": TeacherApplication.objects.filter(status=TeacherApplication.Status.SUBMITTED).count(),
+            "href": "/console/applications",
         },
         {
             "key": "consent",

@@ -48,7 +48,9 @@ TEACHERS = {
     "author": ("e2e-author@test.tutor", "+919000000811", "Arun Author", "teacher", RoleGrant.Role.AUTHOR),
     "reviewer": ("e2e-reviewer@test.tutor", "+919000000812", "Rhea Reviewer", "teacher", RoleGrant.Role.REVIEWER),
     "lead": ("e2e-lead@test.tutor", "+919000000813", "Leela Lead", "staff", RoleGrant.Role.CURRICULUM_LEAD),
+    "ops": ("e2e-ops@test.tutor", "+919000000814", "Oscar Ops", "staff", RoleGrant.Role.OPERATIONS),
 }
+APPLICANT_PREFIX = "e2e-teacher-"  # applicants the e2e tests create; removed on reset
 
 
 def _parent(now):
@@ -107,11 +109,12 @@ def _teacher(email, mobile, name, account_type, role, now):
     if not user.check_password(PASSWORD):
         user.set_password(PASSWORD)
     user.save()
+    scoped = role != RoleGrant.Role.OPERATIONS  # operations is never scoped
     RoleGrant.objects.get_or_create(
         user=user,
         role=role,
-        subject=Subject.objects.get(slug=STUDIO_SUBJECT),
-        class_level=ClassLevel.objects.get(number=STUDIO_CLASS),
+        subject=Subject.objects.get(slug=STUDIO_SUBJECT) if scoped else None,
+        class_level=ClassLevel.objects.get(number=STUDIO_CLASS) if scoped else None,
         revoked_at=None,
     )
     return user
@@ -134,6 +137,7 @@ def reset() -> dict:
         student=users["enrolled"], product_type="course", product_id=course.id, source="admin_grant"
     )
     teachers = {key: _teacher(*TEACHERS[key], now) for key in TEACHERS}
+    User.objects.filter(email__startswith=APPLICANT_PREFIX).delete()  # with their application and grants
     ContentVersion.objects.filter(author=teachers["author"]).exclude(
         status__in=[ContentVersion.Status.PUBLISHED, ContentVersion.Status.ARCHIVED]
     ).delete()

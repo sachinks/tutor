@@ -412,7 +412,7 @@ class EndToEndAccountTests(TestCase):
 
         e2e.reset()  # again: same accounts, history gone, enrolment kept
         self.assertFalse(LessonProgress.objects.filter(student=enrolled).exists())
-        self.assertEqual(User.objects.filter(email__startswith="e2e-").count(), 7)
+        self.assertEqual(User.objects.filter(email__startswith="e2e-").count(), 8)
         self.assertEqual(Entitlement.objects.filter(student=enrolled).count(), 1)
 
     def test_reset_gives_the_studio_teachers_physics_roles_and_drops_their_open_drafts(self):

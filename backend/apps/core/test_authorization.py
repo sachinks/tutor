@@ -27,6 +27,7 @@ PUBLIC = {
     ("POST", "/api/v1/auth/password/reset"),
     ("POST", "/api/v1/auth/signup/student"),
     ("POST", "/api/v1/auth/signup/parent"),
+    ("POST", "/api/v1/auth/signup/teacher"),  # D68: closed with sign-up on the hosted demo; throttled
     ("POST", "/api/v1/auth/login"),
     # The consent text itself, read before agreeing (D54); throttled.
     ("GET", "/api/v1/consent/current"),
