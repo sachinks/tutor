@@ -126,6 +126,12 @@ Never paste real people's data or passwords into issues. Use only the test accou
 - Repeat actions: double-submit, reuse links, answer the same question twice, go back after withdrawal.
 - Boundary values: class 5 and 13, empty strings, very long names, mobile numbers with spaces or `+91`.
 - Change state mid-flow: withdraw consent during an open quiz, revoke an entitlement, then open the lesson again.
+- Roles and scope: a Maths reviewer opening a Science version in the studio; a curriculum lead looking for money on
+  the console; a teacher marking attendance in someone else's batch or before the class starts (D62, D63, D67).
+- Privacy: a parent's view of an ordinary tutor chat (topics only) versus a flagged one (whole chat); a batch teacher
+  looking for a student's contact details; the weekly note asked about a child it doesn't belong to (D64, D66, D67).
+- Limits: the last seat in a batch taken between asking and paying; closing a safety flag without a note; approving a
+  teacher for a subject they didn't apply for; deleting a child with the wrong name typed (D67, D64, D68, D69).
 
 ## 8. Clean reset (destroys local data)
 

@@ -7,13 +7,13 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 
 | # | Step | What happens | Rules | Status |
 |---|---|---|---|---|
-| S1 | Browse | Home, catalogue, 5-stage path, featured courses and batches | No account needed; centre batches shown only to Kolkata visitors | Web: catalogue `/courses` (D51, programmes too), learning path `/path` and programme pages `/programmes/[slug]` (D59); batches planned |
+| S1 | Browse | Home, catalogue, 5-stage path, featured courses and batches | No account needed; centre batches shown only to Kolkata visitors | Web: catalogue `/courses` (D51, programmes too), learning path `/path` and programme pages `/programmes/[slug]` (D59); live classes `/batches` (D67) |
 | S2 | Course page | Skills taught, modules and lessons, price, free first module | Programme pages skip courses already completed and reduce the price pro rata | Implemented, Web (`/courses/[slug]`; pro-rata planned) |
 | S3 | Exploratory test | 12 questions, about 10 minutes; result across Science / Commerce / Humanities / AI & Technology | Nothing saved unless the student opts in after consent | Implemented, Web (`/explore`, D60; questions DRAFT for review) |
 | S4 | Sign up | Name, class, board, city, own mobile/email, password, **parent's contact** | No date of birth stored; own contact verified by code | Implemented, Web (`/signup`; own contact verified on home, D50) |
 | S5 | Waiting for parent | Can browse and read free lessons; resend link (3/day) or change parent contact | No enrolment, payment, tutor or stored learning data | Implemented, Web (home: resend link, change parent contact) |
 | S6 | Warm-up check | 10–15 adaptive questions that step down to earlier-class skills | Produces first mastery scores and bridge lessons | Implemented, Web (`/warmup/[course]`, D61) |
-| S7 | Choose and enrol | Course, programme or batch → request to parent → parent pays | Access only after server-verified payment | Web with the demo checkout (D58): ask a parent to unlock on the course page; real payments (Razorpay) and batches planned |
+| S7 | Choose and enrol | Course, programme or batch → request to parent → parent pays | Access only after server-verified payment | Web with the demo checkout (D58): ask a parent to unlock on a course, programme or batch page (D67); real payments (Razorpay) planned |
 | S8 | Today | Next lesson, one weak-skill review, next batch session, streak | Chosen from the learner record | Implemented, Web (home Today card incl. free-lesson courses, D52; next live class, D67) |
 | S9 | Lesson + AI tutor | Lesson sections; tutor panel with Explain / Socratic / Hint | Answers only from published content; ~50 messages/day | Implemented, Web (chapter with the tutor beside it, D40, D49; Explain / Guide me / Hint; numbered sources, D57) |
 | S10 | Quiz | About 5 questions, hints (each costs 25% of credit), instant feedback, misconception notes | Answers never sent to the browser in advance | Implemented, Web (`/lessons/[id]/quiz`) |
@@ -25,7 +25,7 @@ Each step is marked **Implemented** (backend API exists and is tested), **Web** 
 |---|---|---|---|---|
 | P1 | Approval link | Sees who asked, what data is collected and why; approves or reports "not my child" | Must verify own contact first; consent stored with the exact text version and IP; link valid 7 days | Implemented, Web (`/approve/[token]`, D50, D54) |
 | P2 | Add a child directly | Parent creates the child's account; consent given in the same step | Child needs own email or mobile in v1 (C8) | Implemented (web `/children/new`, D54) |
-| P3 | Dashboard | All children: activity, trend, sessions, pending requests, alerts | | First version in the web app (D53): each child's status, chapters finished, courses, streak; pending course requests (D58); alerts (D65); sessions planned |
+| P3 | Dashboard | All children: activity, trend, sessions, pending requests, alerts | | First version in the web app (D53): each child's status, chapters finished, courses, streak; pending course requests (D58); alerts (D65); live-class attendance on the child page (D67) |
 | P4 | Checkout | Approve and pay a child's request (UPI/card/netbanking) | Idempotent; entitlement from verified webhook only | Web with the demo checkout (D58): requests on the parent's home, checkout (UPI / card / netbanking), no money moves |
 | P5 | Payments | History, receipts, active enrolments | | Web (D58): payments list and printable receipts |
 | P6 | Child's progress | Plain-language mastery, quizzes, attendance, tutor topic summary | Full tutor transcripts not shown by default; safety-flagged chats shown in full | Implemented in the web app (D53): mastery by level, recent quizzes, courses; tutor topics and flagged chats in full (D64); live-class attendance (D67) |
