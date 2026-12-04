@@ -8,6 +8,7 @@ import { AccountNotice } from "@/components/account-notice";
 import { AwaitingApproval } from "@/components/awaiting-approval";
 import { CourseCard } from "@/components/course-card";
 import { InterestCard } from "@/components/interest-card";
+import { NextClass } from "@/components/next-class";
 import { ParentAlerts } from "@/components/parent-alerts";
 import { ParentHome } from "@/components/parent-home";
 import { ParentRequests } from "@/components/parent-requests";
@@ -22,6 +23,8 @@ import { errorText } from "@/core/errors";
 import { useMyCourses, useToday } from "@/core/learning";
 import { CONSOLE_FIRST } from "@/core/console";
 import { STUDIO_ROLES } from "@/core/studio";
+
+const TEACH_ROLES = new Set(["batch_teacher"]);
 
 export default function HomePage() {
   const me = useRequireLogin();
@@ -39,7 +42,9 @@ export default function HomePage() {
       ? "/console"
       : roles.some((r) => STUDIO_ROLES.has(r))
         ? "/studio"
-        : null;
+        : roles.some((r) => TEACH_ROLES.has(r))
+          ? "/teach"
+          : null;
   useEffect(() => {
     if (staffHome) router.replace(staffHome);
   }, [staffHome, router]);
@@ -73,6 +78,7 @@ export default function HomePage() {
           ) : today.data ? (
             <TodayCard today={today.data} />
           ) : null}
+          <NextClass />
           <InterestCard />
 
           <section className="space-y-4">

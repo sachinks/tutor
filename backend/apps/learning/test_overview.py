@@ -163,7 +163,9 @@ class ParentChildProgressTests(QueryBudgetMixin, TestCase):
                 post(kabir, f"/attempts/{aid}/answers", {"position": position, "choice_index": choice})
             post(kabir, f"/attempts/{aid}/submit")
 
-        self.assertQueriesDoNotGrow(lambda: parent.get(self.url()), more_history, budget=16)
+        self.assertQueriesDoNotGrow(
+            lambda: parent.get(self.url()), more_history, budget=17
+        )  # +1: this demo child is in a live batch (D67)
 
 
 class FreeLessonPlanTests(LoopBase):

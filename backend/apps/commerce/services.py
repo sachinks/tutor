@@ -18,14 +18,22 @@ from .models import EnrolmentRequest, Entitlement, Order
 PRODUCTS = {"course": Course, "programme": Programme}
 
 
+def _batch_model():
+    from apps.batches.models import Batch  # batches depends on commerce (entitlements), so import late
+
+    return Batch
+
+
 def demo_payments_on() -> bool:
     """The demo checkout needs both switches: a real deployment without demo data can never take a fake payment."""
     return bool(settings.TUTOR_DEMO_PAYMENTS and settings.TUTOR_DEMO_DATA)
 
 
 def _product(product_type: str, product_id):
-    model = PRODUCTS.get(product_type)
+    model = _batch_model() if product_type == "batch" else PRODUCTS.get(product_type)
     product = model.objects.filter(pk=product_id, status=PublishStatus.PUBLISHED).first() if model else None
+    if product is not None and product_type == "batch" and product.ends_on < timezone.localdate():
+        product = None  # a finished batch can't be joined
     if not product:
         raise ApiError(404, "not_found", "Course not found.")
     return product
@@ -34,7 +42,7 @@ def _product(product_type: str, product_id):
 def _already_has(student, product_type, product) -> bool:
     if product_type == "course":
         return product.pk in entitled_course_ids(student)
-    return Entitlement.active_for(student).filter(product_type="programme", product_id=product.pk).exists()
+    return Entitlement.active_for(student).filter(product_type=product_type, product_id=product.pk).exists()
 
 
 def _parents_of(student):
@@ -57,6 +65,10 @@ def request_enrolment(student, product_type: str, product_id):
         raise ApiError(409, "conflict", "This is free: there's nothing to unlock.")
     if _already_has(student, product_type, product):
         raise ApiError(409, "already_enrolled", "You already have this.")
+    if product_type == "batch":
+        from apps.batches.services import require_seat
+
+        require_seat(product)
     if not _parents_of(student):
         raise ApiError(409, "conflict", "Your account has no parent linked yet.")
     existing = EnrolmentRequest.objects.filter(
@@ -135,6 +147,15 @@ def pay_demo(parent, request_id, method: str, idempotency_key: str | None = None
         raise ApiError(409, "conflict", "This request was already answered.")
     if method not in Order.Method.values:
         raise ApiError(400, "validation_error", "Choose how to pay.", {"method": "required"})
+    ends_at = None
+    if req.product_type == "batch":
+        from apps.batches.services import end_of, require_seat
+
+        batch = _batch_model().objects.select_for_update().filter(pk=req.product_id).first()
+        if batch is None:
+            raise ApiError(409, "conflict", "This batch is no longer available.")
+        require_seat(batch)  # seats are counted again at payment: the last seat may have gone since the request
+        ends_at = end_of(batch)  # batch access ends with the batch (C7)
     order = Order.objects.create(
         number=_receipt_number(),
         request=req,
@@ -150,6 +171,7 @@ def pay_demo(parent, request_id, method: str, idempotency_key: str | None = None
         product_id=req.product_id,
         source="demo_payment",
         order=order,
+        ends_at=ends_at,
     )
     req.status, req.decided_at, req.decided_by = EnrolmentRequest.Status.PAID, timezone.now(), parent
     req.save(update_fields=["status", "decided_at", "decided_by"])

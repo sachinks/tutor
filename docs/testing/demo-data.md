@@ -30,6 +30,7 @@ the `+91 90000 000xx` range, so no message ever reaches a real person.
 | ishaan | Ishaan Roy | 9000000025 | ishaan@test.tutor | Class 11 CBSE, active, nothing bought | Opened a free lesson only |
 | teacher | Tara Teacher | 9000000005 | tara@test.tutor | Author + reviewer, AI Foundations | Has a draft; cannot publish |
 | vikram | Vikram Rao | 9000000031 | vikram@test.tutor | Author, Maths Class 8 | Has a version in review and one approved |
+| ravi | Ravi Kumar | 9000000033 | ravi@test.tutor | Batch teacher, Maths Class 8 | Teaches the live Maths 8 batch and the Salt Lake science batch; marks attendance |
 | neha | Neha Gupta | 9000000032 | neha@test.tutor | Reviewer, all Maths + Science Class 8 | Review queue |
 
 ### Product admins
@@ -102,6 +103,8 @@ daily life* is a **new lesson with only a draft** (Vikram), so students see it a
 | **Alerts** on the parent home (Esha's flagged chat, inactive children) and a child's **tutor topics** and **bullying-flagged chat** in full | parent@test.tutor | /home → the alert |
 | The **safety queue** with Esha's open flag; review and close with a note | omar@test.tutor or ananya@ | /console/safety |
 | The **console**: queues, this week, 14-day charts, courses, tutor health | ananya@ (all), omar@ (no content queue), maya@ (no money) | /console |
+| **Live classes**: a running online Maths 8 batch (Esha, Kabir) and an upcoming Salt Lake centre batch | esha@ (next class on home), logged out | /batches |
+| The **batch teacher**: roster, attendance, what the class finds hard | ravi@test.tutor | /teach |
 | The **content studio**: write with "Draft with AI", review with the checklist, publish | vikram@ → neha@ → maya@ | /studio |
 
 ## Quiz answer keys

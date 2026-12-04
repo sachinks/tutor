@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { ChildAccount } from "@/components/child-account";
+import { ChildAttendance } from "@/components/child-attendance";
 import { ChildTutor } from "@/components/child-tutor";
 import { CourseCard } from "@/components/course-card";
 import { ParentAlerts } from "@/components/parent-alerts";
@@ -144,6 +145,8 @@ export default function ChildPage() {
           </Card>
         </section>
       </div>
+
+      <ChildAttendance childId={child.id} />
 
       <ChildTutor childId={child.id} name={first} />
 

@@ -4,7 +4,7 @@ from uuid import UUID
 
 from ninja import Schema
 
-ProductType = Literal["course", "programme"]
+ProductType = Literal["course", "programme", "batch"]
 
 
 class EnrolmentRequestIn(Schema):

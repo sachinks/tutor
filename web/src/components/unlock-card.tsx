@@ -19,7 +19,7 @@ export function UnlockCard({
   title: string;
   pricePaise: number;
   includesTutor: boolean;
-  productType?: "course" | "programme";
+  productType?: "course" | "programme" | "batch";
   what?: string; // what the price buys, when it isn't one course's chapters
 }) {
   const requests = useMyRequests(true);

@@ -385,6 +385,364 @@
         "title": "AttemptOut",
         "type": "object"
       },
+      "AttendanceMarkOut": {
+        "properties": {
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts_at",
+          "status"
+        ],
+        "title": "AttendanceMarkOut",
+        "type": "object"
+      },
+      "AttendanceSummaryOut": {
+        "properties": {
+          "absent": {
+            "title": "Absent",
+            "type": "integer"
+          },
+          "held": {
+            "title": "Held",
+            "type": "integer"
+          },
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "present": {
+            "title": "Present",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "held",
+          "present",
+          "late",
+          "absent"
+        ],
+        "title": "AttendanceSummaryOut",
+        "type": "object"
+      },
+      "BatchAttendanceOut": {
+        "properties": {
+          "absent": {
+            "title": "Absent",
+            "type": "integer"
+          },
+          "batch_slug": {
+            "title": "Batch Slug",
+            "type": "string"
+          },
+          "batch_title": {
+            "title": "Batch Title",
+            "type": "string"
+          },
+          "held": {
+            "title": "Held",
+            "type": "integer"
+          },
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "present": {
+            "title": "Present",
+            "type": "integer"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceMarkOut"
+            },
+            "title": "Recent",
+            "type": "array"
+          }
+        },
+        "required": [
+          "held",
+          "present",
+          "late",
+          "absent",
+          "batch_title",
+          "batch_slug",
+          "recent"
+        ],
+        "title": "BatchAttendanceOut",
+        "type": "object"
+      },
+      "BatchDetailOut": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "centre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centre"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "course_slug": {
+            "title": "Course Slug",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "enrolled": {
+            "title": "Enrolled",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "my_attendance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttendanceSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "schedule": {
+            "title": "Schedule",
+            "type": "string"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          },
+          "seats_left": {
+            "title": "Seats Left",
+            "type": "integer"
+          },
+          "sessions_total": {
+            "title": "Sessions Total",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/TeacherOut"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/SessionOut"
+            },
+            "title": "Upcoming",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "course_title",
+          "course_slug",
+          "mode",
+          "schedule",
+          "starts_on",
+          "ends_on",
+          "price_paise",
+          "seats",
+          "seats_left",
+          "teacher",
+          "enrolled",
+          "summary",
+          "upcoming",
+          "sessions_total"
+        ],
+        "title": "BatchDetailOut",
+        "type": "object"
+      },
+      "BatchOut": {
+        "properties": {
+          "centre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centre"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "course_slug": {
+            "title": "Course Slug",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "enrolled": {
+            "title": "Enrolled",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "schedule": {
+            "title": "Schedule",
+            "type": "string"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          },
+          "seats_left": {
+            "title": "Seats Left",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/TeacherOut"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "course_title",
+          "course_slug",
+          "mode",
+          "schedule",
+          "starts_on",
+          "ends_on",
+          "price_paise",
+          "seats",
+          "seats_left",
+          "teacher",
+          "enrolled"
+        ],
+        "title": "BatchOut",
+        "type": "object"
+      },
       "BoardOut": {
         "properties": {
           "code": {
@@ -677,6 +1035,39 @@
           "label"
         ],
         "title": "ClassOut",
+        "type": "object"
+      },
+      "ClassSkillOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "developing": {
+            "title": "Developing",
+            "type": "integer"
+          },
+          "mastered": {
+            "title": "Mastered",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "weak": {
+            "title": "Weak",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "weak",
+          "developing",
+          "mastered"
+        ],
+        "title": "ClassSkillOut",
         "type": "object"
       },
       "CommentOut": {
@@ -1187,7 +1578,8 @@
           "product_type": {
             "enum": [
               "course",
-              "programme"
+              "programme",
+              "batch"
             ],
             "title": "Product Type",
             "type": "string"
@@ -1738,6 +2130,46 @@
           "password"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "MarkIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "present",
+              "late",
+              "absent"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "student_id": {
+            "format": "uuid",
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_id",
+          "status"
+        ],
+        "title": "MarkIn",
+        "type": "object"
+      },
+      "MarksIn": {
+        "properties": {
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/MarkIn"
+            },
+            "title": "Marks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "marks"
+        ],
+        "title": "MarksIn",
         "type": "object"
       },
       "MasteryBrief": {
@@ -3000,6 +3432,41 @@
         "title": "RoleOut",
         "type": "object"
       },
+      "RosterOut": {
+        "properties": {
+          "attended": {
+            "title": "Attended",
+            "type": "integer"
+          },
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "attended"
+        ],
+        "title": "RosterOut",
+        "type": "object"
+      },
       "SafetyCountsOut": {
         "properties": {
           "closed": {
@@ -3289,6 +3756,145 @@
           "text"
         ],
         "title": "SectionIO",
+        "type": "object"
+      },
+      "SessionAttendanceOut": {
+        "properties": {
+          "can_mark": {
+            "title": "Can Mark",
+            "type": "boolean"
+          },
+          "session": {
+            "$ref": "#/components/schemas/SessionOut"
+          },
+          "students": {
+            "items": {
+              "$ref": "#/components/schemas/SessionStudentOut"
+            },
+            "title": "Students",
+            "type": "array"
+          }
+        },
+        "required": [
+          "session",
+          "can_mark",
+          "students"
+        ],
+        "title": "SessionAttendanceOut",
+        "type": "object"
+      },
+      "SessionOut": {
+        "properties": {
+          "batch_slug": {
+            "title": "Batch Slug",
+            "type": "string"
+          },
+          "batch_title": {
+            "title": "Batch Title",
+            "type": "string"
+          },
+          "centre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centre"
+          },
+          "duration_minutes": {
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "meeting_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Url"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "id",
+          "batch_title",
+          "batch_slug",
+          "starts_at",
+          "duration_minutes",
+          "status"
+        ],
+        "title": "SessionOut",
+        "type": "object"
+      },
+      "SessionStudentOut": {
+        "properties": {
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "id",
+          "full_name"
+        ],
+        "title": "SessionStudentOut",
         "type": "object"
       },
       "SiteOut": {
@@ -3713,6 +4319,393 @@
           "price_paise"
         ],
         "title": "SuggestionOut",
+        "type": "object"
+      },
+      "TeacherBatchDetailOut": {
+        "properties": {
+          "centre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centre"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "course_slug": {
+            "title": "Course Slug",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "enrolled": {
+            "title": "Enrolled",
+            "type": "boolean"
+          },
+          "held": {
+            "title": "Held",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "roster": {
+            "items": {
+              "$ref": "#/components/schemas/RosterOut"
+            },
+            "title": "Roster",
+            "type": "array"
+          },
+          "schedule": {
+            "title": "Schedule",
+            "type": "string"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          },
+          "seats_left": {
+            "title": "Seats Left",
+            "type": "integer"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/TeacherSessionOut"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/ClassSkillOut"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/TeacherOut"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "course_title",
+          "course_slug",
+          "mode",
+          "schedule",
+          "starts_on",
+          "ends_on",
+          "price_paise",
+          "seats",
+          "seats_left",
+          "teacher",
+          "enrolled",
+          "roster",
+          "held",
+          "sessions",
+          "skills"
+        ],
+        "title": "TeacherBatchDetailOut",
+        "type": "object"
+      },
+      "TeacherBatchOut": {
+        "properties": {
+          "centre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centre"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "course_slug": {
+            "title": "Course Slug",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "enrolled": {
+            "title": "Enrolled",
+            "type": "boolean"
+          },
+          "held": {
+            "title": "Held",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "next_session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "schedule": {
+            "title": "Schedule",
+            "type": "string"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          },
+          "seats_left": {
+            "title": "Seats Left",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/TeacherOut"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "course_title",
+          "course_slug",
+          "mode",
+          "schedule",
+          "starts_on",
+          "ends_on",
+          "price_paise",
+          "seats",
+          "seats_left",
+          "teacher",
+          "enrolled",
+          "students",
+          "held"
+        ],
+        "title": "TeacherBatchOut",
+        "type": "object"
+      },
+      "TeacherOut": {
+        "properties": {
+          "bio": {
+            "title": "Bio",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bio"
+        ],
+        "title": "TeacherOut",
+        "type": "object"
+      },
+      "TeacherSessionOut": {
+        "properties": {
+          "batch_slug": {
+            "title": "Batch Slug",
+            "type": "string"
+          },
+          "batch_title": {
+            "title": "Batch Title",
+            "type": "string"
+          },
+          "came": {
+            "title": "Came",
+            "type": "integer"
+          },
+          "centre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centre"
+          },
+          "duration_minutes": {
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "marked": {
+            "title": "Marked",
+            "type": "integer"
+          },
+          "meeting_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Url"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "id",
+          "batch_title",
+          "batch_slug",
+          "starts_at",
+          "duration_minutes",
+          "status",
+          "marked",
+          "came"
+        ],
+        "title": "TeacherSessionOut",
         "type": "object"
       },
       "TodayOut": {
@@ -4665,6 +5658,64 @@
         "summary": "Signup Student",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/batches": {
+      "get": {
+        "operationId": "apps_batches_api_list_batches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BatchOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Batches",
+        "tags": [
+          "batches"
+        ]
+      }
+    },
+    "/api/v1/batches/{slug}": {
+      "get": {
+        "operationId": "apps_batches_api_batch_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetailOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Batch Detail",
+        "tags": [
+          "batches"
         ]
       }
     },
@@ -5621,6 +6672,49 @@
         ]
       }
     },
+    "/api/v1/parent/children/{child_id}/attendance": {
+      "get": {
+        "description": "A child's attendance per batch (P6). Anyone who isn't this child's parent gets 404.",
+        "operationId": "apps_batches_api_child_attendance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "child_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Child Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BatchAttendanceOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Child Attendance",
+        "tags": [
+          "parent"
+        ]
+      }
+    },
     "/api/v1/parent/children/{child_id}/consent/restore": {
       "post": {
         "operationId": "apps_accounts_api_restore",
@@ -6083,6 +7177,38 @@
         ]
       }
     },
+    "/api/v1/student/attendance": {
+      "get": {
+        "description": "The student's attendance per batch (S11).",
+        "operationId": "apps_batches_api_my_attendance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BatchAttendanceOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "My Attendance",
+        "tags": [
+          "batches"
+        ]
+      }
+    },
     "/api/v1/student/courses": {
       "get": {
         "description": "The student's home screen: enrolled courses (and courses started through free lessons) with progress.",
@@ -6198,6 +7324,38 @@
         "summary": "Record",
         "tags": [
           "learning"
+        ]
+      }
+    },
+    "/api/v1/student/sessions": {
+      "get": {
+        "description": "Upcoming live classes in the student's batches, with the meeting link (S8).",
+        "operationId": "apps_batches_api_my_sessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SessionOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "My Sessions",
+        "tags": [
+          "batches"
         ]
       }
     },
@@ -6558,6 +7716,159 @@
         "summary": "Submit",
         "tags": [
           "studio"
+        ]
+      }
+    },
+    "/api/v1/teach/batches": {
+      "get": {
+        "operationId": "apps_batches_api_teacher_batches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TeacherBatchOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Teacher Batches",
+        "tags": [
+          "teach"
+        ]
+      }
+    },
+    "/api/v1/teach/batches/{batch_id}": {
+      "get": {
+        "operationId": "apps_batches_api_teacher_batch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherBatchDetailOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Teacher Batch",
+        "tags": [
+          "teach"
+        ]
+      }
+    },
+    "/api/v1/teach/sessions/{session_id}/attendance": {
+      "get": {
+        "operationId": "apps_batches_api_session_attendance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionAttendanceOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Session Attendance",
+        "tags": [
+          "teach"
+        ]
+      },
+      "put": {
+        "operationId": "apps_batches_api_mark_attendance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarksIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionAttendanceOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Mark Attendance",
+        "tags": [
+          "teach"
         ]
       }
     },

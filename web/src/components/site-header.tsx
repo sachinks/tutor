@@ -15,6 +15,7 @@ export function SiteHeader() {
   const first = me.data?.full_name.split(" ")[0] ?? "";
   const studio = (me.data?.roles ?? []).some((r) => STUDIO_ROLES.has(r.role));
   const console_ = (me.data?.roles ?? []).some((r) => CONSOLE_ROLES.has(r.role));
+  const teach = (me.data?.roles ?? []).some((r) => r.role === "batch_teacher");
   return (
     <header className="border-b border-border bg-surface print:hidden">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -28,6 +29,14 @@ export function SiteHeader() {
           <Link href="/path" className="hidden text-[15px] font-semibold text-fg-soft hover:text-accent sm:inline">
             Path
           </Link>
+          <Link href="/batches" className="hidden text-[15px] font-semibold text-fg-soft hover:text-accent md:inline">
+            Live classes
+          </Link>
+          {teach ? (
+            <Link href="/teach" className="text-[15px] font-semibold text-fg-soft hover:text-accent">
+              Teach
+            </Link>
+          ) : null}
           {console_ ? (
             <Link href="/console" className="text-[15px] font-semibold text-fg-soft hover:text-accent">
               Console
