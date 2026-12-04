@@ -1,6 +1,54 @@
 {
   "components": {
     "schemas": {
+      "ActivityOut": {
+        "properties": {
+          "days": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "learners": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Learners",
+            "type": "array"
+          },
+          "lessons_finished": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lessons Finished",
+            "type": "array"
+          },
+          "quizzes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Quizzes",
+            "type": "array"
+          },
+          "tutor_questions": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Tutor Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "lessons_finished",
+          "quizzes",
+          "tutor_questions",
+          "learners"
+        ],
+        "title": "ActivityOut",
+        "type": "object"
+      },
       "AddChildIn": {
         "properties": {
           "accept": {
@@ -717,6 +765,60 @@
         "title": "ConsentTextOut",
         "type": "object"
       },
+      "ConsoleHomeOut": {
+        "properties": {
+          "activity": {
+            "$ref": "#/components/schemas/ActivityOut"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/CourseStatOut"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "mastery": {
+            "$ref": "#/components/schemas/MasteryMixOut"
+          },
+          "numbers": {
+            "$ref": "#/components/schemas/NumbersOut"
+          },
+          "queues": {
+            "items": {
+              "$ref": "#/components/schemas/QueueOut"
+            },
+            "title": "Queues",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "tutor": {
+            "$ref": "#/components/schemas/TutorStatsOut"
+          }
+        },
+        "required": [
+          "roles",
+          "numbers",
+          "queues",
+          "activity",
+          "courses",
+          "mastery",
+          "tutor",
+          "generated_at"
+        ],
+        "title": "ConsoleHomeOut",
+        "type": "object"
+      },
       "ConversationDetailOut": {
         "properties": {
           "created_at": {
@@ -990,6 +1092,34 @@
           "completed"
         ],
         "title": "CourseProgressOut",
+        "type": "object"
+      },
+      "CourseStatOut": {
+        "properties": {
+          "enrolled": {
+            "title": "Enrolled",
+            "type": "integer"
+          },
+          "lessons_finished_7d": {
+            "title": "Lessons Finished 7D",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "enrolled",
+          "lessons_finished_7d"
+        ],
+        "title": "CourseStatOut",
         "type": "object"
       },
       "DisciplineOut": {
@@ -1525,6 +1655,29 @@
         "title": "MasteryBrief",
         "type": "object"
       },
+      "MasteryMixOut": {
+        "properties": {
+          "developing": {
+            "title": "Developing",
+            "type": "integer"
+          },
+          "mastered": {
+            "title": "Mastered",
+            "type": "integer"
+          },
+          "weak": {
+            "title": "Weak",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mastered",
+          "developing",
+          "weak"
+        ],
+        "title": "MasteryMixOut",
+        "type": "object"
+      },
       "MasteryOut": {
         "properties": {
           "code": {
@@ -1841,6 +1994,86 @@
           "title"
         ],
         "title": "NextLessonOut",
+        "type": "object"
+      },
+      "NumbersOut": {
+        "properties": {
+          "enrolments": {
+            "title": "Enrolments",
+            "type": "integer"
+          },
+          "learners_7d": {
+            "title": "Learners 7D",
+            "type": "integer"
+          },
+          "lessons_finished_7d": {
+            "title": "Lessons Finished 7D",
+            "type": "integer"
+          },
+          "paid_orders_30d": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Orders 30D"
+          },
+          "parents": {
+            "title": "Parents",
+            "type": "integer"
+          },
+          "quizzes_7d": {
+            "title": "Quizzes 7D",
+            "type": "integer"
+          },
+          "revenue_30d_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue 30D Paise"
+          },
+          "signups_7d": {
+            "title": "Signups 7D",
+            "type": "integer"
+          },
+          "students_active": {
+            "title": "Students Active",
+            "type": "integer"
+          },
+          "students_awaiting": {
+            "title": "Students Awaiting",
+            "type": "integer"
+          },
+          "students_paused": {
+            "title": "Students Paused",
+            "type": "integer"
+          },
+          "tutor_questions_7d": {
+            "title": "Tutor Questions 7D",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "students_active",
+          "students_awaiting",
+          "students_paused",
+          "parents",
+          "signups_7d",
+          "learners_7d",
+          "lessons_finished_7d",
+          "quizzes_7d",
+          "tutor_questions_7d",
+          "enrolments"
+        ],
+        "title": "NumbersOut",
         "type": "object"
       },
       "OkOut": {
@@ -2320,6 +2553,40 @@
           "is_ai_draft"
         ],
         "title": "QueueItemOut",
+        "type": "object"
+      },
+      "QueueOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "count"
+        ],
+        "title": "QueueOut",
         "type": "object"
       },
       "QuizHistoryOut": {
@@ -3040,6 +3307,55 @@
           "streak_days"
         ],
         "title": "TodayOut",
+        "type": "object"
+      },
+      "TutorStatsOut": {
+        "properties": {
+          "avg_latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Latency Ms"
+          },
+          "blocked_7d": {
+            "title": "Blocked 7D",
+            "type": "integer"
+          },
+          "flags_open": {
+            "title": "Flags Open",
+            "type": "integer"
+          },
+          "off_topic_7d": {
+            "title": "Off Topic 7D",
+            "type": "integer"
+          },
+          "replaced_7d": {
+            "title": "Replaced 7D",
+            "type": "integer"
+          },
+          "replies_7d": {
+            "title": "Replies 7D",
+            "type": "integer"
+          },
+          "tokens_7d": {
+            "title": "Tokens 7D",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "replies_7d",
+          "blocked_7d",
+          "replaced_7d",
+          "off_topic_7d",
+          "tokens_7d",
+          "flags_open"
+        ],
+        "title": "TutorStatsOut",
         "type": "object"
       },
       "UsageOut": {
@@ -4089,6 +4405,33 @@
         "summary": "Resend",
         "tags": [
           "consent"
+        ]
+      }
+    },
+    "/api/v1/console/home": {
+      "get": {
+        "operationId": "apps_console_api_console_home",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleHomeOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Console Home",
+        "tags": [
+          "console"
         ]
       }
     },

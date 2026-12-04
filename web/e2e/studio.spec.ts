@@ -63,3 +63,15 @@ test("a lesson goes author → reviewer (changes) → author → reviewer (appro
   await page.getByRole("region", { name: "Ready to publish" }).getByRole("link", { name: new RegExp(LESSON) }).click();
   await expect(page.getByRole("button", { name: "Publish" })).toBeEnabled();
 });
+
+test("a curriculum lead's console shows the content queues and no money", async ({ page, request }) => {
+  const { password, teachers } = await resetAccounts(request);
+  await switchTo(page, teachers.lead, password);
+  await page.getByRole("link", { name: "Console" }).click();
+  await expect(page).toHaveURL(/\/console$/);
+  const attention = page.getByRole("region", { name: "Needs attention" });
+  await expect(attention).toContainText("Lesson versions waiting for review");
+  await expect(attention).not.toContainText("safety");
+  await expect(page.getByText("Paid in 30 days")).toHaveCount(0);
+  await expect(page.getByRole("img", { name: /Lessons finished, last 14 days/ })).toBeVisible();
+});

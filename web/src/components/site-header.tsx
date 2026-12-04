@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { useLogout, useMe } from "@/core/auth";
+import { CONSOLE_ROLES } from "@/core/console";
 import { STUDIO_ROLES } from "@/core/studio";
 
 export function SiteHeader() {
@@ -13,6 +14,7 @@ export function SiteHeader() {
   const router = useRouter();
   const first = me.data?.full_name.split(" ")[0] ?? "";
   const studio = (me.data?.roles ?? []).some((r) => STUDIO_ROLES.has(r.role));
+  const console_ = (me.data?.roles ?? []).some((r) => CONSOLE_ROLES.has(r.role));
   return (
     <header className="border-b border-border bg-surface print:hidden">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -26,6 +28,11 @@ export function SiteHeader() {
           <Link href="/path" className="hidden text-[15px] font-semibold text-fg-soft hover:text-accent sm:inline">
             Path
           </Link>
+          {console_ ? (
+            <Link href="/console" className="text-[15px] font-semibold text-fg-soft hover:text-accent">
+              Console
+            </Link>
+          ) : null}
           {studio ? (
             <Link href="/studio" className="text-[15px] font-semibold text-fg-soft hover:text-accent">
               Studio

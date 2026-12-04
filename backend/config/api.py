@@ -12,6 +12,7 @@ from apps.assessment.api import attempts_router  # also registers /lessons/{id}/
 from apps.catalogue.api import catalogue_router, courses_router, lessons_router, programmes_router
 from apps.commerce.api import enrolment_router  # also registers /parent/requests, /parent/payments, /student/…
 from apps.commerce.services import demo_payments_on
+from apps.console.api import console_router
 from apps.core.errors import install_error_handlers
 from apps.core.throttling import api_throttle
 from apps.discovery.api import exploratory_router, warmup_router  # also registers /student/exploratory
@@ -81,6 +82,7 @@ api.add_router("/enrolment-requests", enrolment_router)
 api.add_router("/exploratory", exploratory_router)
 api.add_router("/warmup", warmup_router)
 api.add_router("/studio", studio_router)
+api.add_router("/console", console_router)
 
 # Tester tools: only when DEBUG and TUTOR_DEV_TOOLS=true (docs/testing/tester-guide.md). Never in production.
 if settings.DEBUG and settings.TUTOR_DEV_TOOLS:
