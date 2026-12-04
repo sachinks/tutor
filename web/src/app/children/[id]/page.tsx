@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { ChildAccount } from "@/components/child-account";
+import { ChildTutor } from "@/components/child-tutor";
 import { CourseCard } from "@/components/course-card";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -22,7 +23,8 @@ const MASTERY = [
   { key: "not_started", label: "Not started" },
 ] as const;
 
-/** One child's progress for their parent (P6, D53): results and courses, never tutor chat text (D40). */
+/** One child's progress for their parent (P6, D53): results, courses and tutor topics; chat text only for a
+ * serious safety flag (D13, D64). */
 export default function ChildPage() {
   const { id } = useParams<{ id: string }>();
   const me = useRequireLogin();
@@ -137,10 +139,9 @@ export default function ChildPage() {
         </section>
       </div>
 
+      <ChildTutor childId={child.id} name={first} />
+
       <ChildAccount childId={child.id} name={first} status={status} />
-      <p className="text-sm text-muted">
-        You see {first}&apos;s results and progress here, not their conversations with the tutor.
-      </p>
     </Page>
   );
 }

@@ -614,6 +614,35 @@
         "title": "ChildProgressOut",
         "type": "object"
       },
+      "ChildTutorOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "flagged": {
+            "items": {
+              "$ref": "#/components/schemas/FlaggedChatOut"
+            },
+            "title": "Flagged",
+            "type": "array"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TutorTopicOut"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "topics",
+          "flagged"
+        ],
+        "title": "ChildTutorOut",
+        "type": "object"
+      },
       "Citation": {
         "properties": {
           "heading": {
@@ -1329,6 +1358,85 @@
           "course_completed"
         ],
         "title": "FinishOut",
+        "type": "object"
+      },
+      "FlagUpdateIn": {
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "reviewed",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "FlagUpdateIn",
+        "type": "object"
+      },
+      "FlaggedChatOut": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "conversation_id": {
+            "format": "uuid",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "flagged_at": {
+            "format": "date-time",
+            "title": "Flagged At",
+            "type": "string"
+          },
+          "lesson_title": {
+            "title": "Lesson Title",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/OversightMessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "lesson_title",
+          "course_title",
+          "flagged_at",
+          "categories",
+          "severity",
+          "status",
+          "messages"
+        ],
+        "title": "FlaggedChatOut",
         "type": "object"
       },
       "HintOut": {
@@ -2234,6 +2342,35 @@
         "title": "OtpVerifyIn",
         "type": "object"
       },
+      "OversightMessageOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "boolean"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "text",
+          "created_at",
+          "flagged"
+        ],
+        "title": "OversightMessageOut",
+        "type": "object"
+      },
       "ParentContactIn": {
         "properties": {
           "parent_contact": {
@@ -2801,6 +2938,258 @@
         "title": "RoleOut",
         "type": "object"
       },
+      "SafetyCountsOut": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "reviewed",
+          "closed"
+        ],
+        "title": "SafetyCountsOut",
+        "type": "object"
+      },
+      "SafetyFlagDetailOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lesson_title": {
+            "title": "Lesson Title",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/OversightMessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "parent_visible": {
+            "title": "Parent Visible",
+            "type": "boolean"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "student_name": {
+            "title": "Student Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "severity",
+          "category",
+          "category_label",
+          "stage",
+          "status",
+          "parent_visible",
+          "student_name",
+          "lesson_title",
+          "created_at",
+          "note",
+          "messages"
+        ],
+        "title": "SafetyFlagDetailOut",
+        "type": "object"
+      },
+      "SafetyFlagOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lesson_title": {
+            "title": "Lesson Title",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "parent_visible": {
+            "title": "Parent Visible",
+            "type": "boolean"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "student_name": {
+            "title": "Student Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "severity",
+          "category",
+          "category_label",
+          "stage",
+          "status",
+          "parent_visible",
+          "student_name",
+          "lesson_title",
+          "created_at",
+          "note"
+        ],
+        "title": "SafetyFlagOut",
+        "type": "object"
+      },
+      "SafetyQueueOut": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/SafetyCountsOut"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/SafetyFlagOut"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "counts",
+          "flags"
+        ],
+        "title": "SafetyQueueOut",
+        "type": "object"
+      },
       "SaveIn": {
         "properties": {
           "ai_used": {
@@ -3356,6 +3745,35 @@
           "flags_open"
         ],
         "title": "TutorStatsOut",
+        "type": "object"
+      },
+      "TutorTopicOut": {
+        "properties": {
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "last_at": {
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "lesson_title": {
+            "title": "Lesson Title",
+            "type": "string"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lesson_title",
+          "course_title",
+          "questions",
+          "last_at"
+        ],
+        "title": "TutorTopicOut",
         "type": "object"
       },
       "UsageOut": {
@@ -4435,6 +4853,129 @@
         ]
       }
     },
+    "/api/v1/console/safety": {
+      "get": {
+        "description": "The safety queue (A8, D64): flags with that status, critical first. Operations and super admins only.",
+        "operationId": "apps_console_api_safety_queue",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyQueueOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Safety Queue",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/console/safety/{flag_id}": {
+      "get": {
+        "description": "One flag with its whole chat. Every look is audited.",
+        "operationId": "apps_console_api_safety_flag",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "flag_id",
+            "required": true,
+            "schema": {
+              "title": "Flag Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyFlagDetailOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Safety Flag",
+        "tags": [
+          "console"
+        ]
+      },
+      "post": {
+        "description": "Mark reviewed, or close with a note on what was done.",
+        "operationId": "apps_console_api_update_safety_flag",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "flag_id",
+            "required": true,
+            "schema": {
+              "title": "Flag Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlagUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyFlagDetailOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Update Safety Flag",
+        "tags": [
+          "console"
+        ]
+      }
+    },
     "/api/v1/courses/{slug}": {
       "get": {
         "operationId": "apps_catalogue_api_course_detail",
@@ -4978,6 +5519,45 @@
           }
         ],
         "summary": "Child Progress",
+        "tags": [
+          "parent"
+        ]
+      }
+    },
+    "/api/v1/parent/children/{child_id}/tutor": {
+      "get": {
+        "description": "What the child asked the tutor about (lessons and counts, no text), and in full any chat with a high or critical\nsafety flag (D13, D64). Anyone who isn't this child's parent gets 404.",
+        "operationId": "apps_tutor_api_child_tutor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "child_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Child Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildTutorOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Child Tutor",
         "tags": [
           "parent"
         ]

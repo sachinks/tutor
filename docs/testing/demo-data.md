@@ -98,6 +98,10 @@ daily life* is a **new lesson with only a draft** (Vikram), so students see it a
 | "Your account is paused" | rohan@test.tutor | /home |
 | **free** and **locked** lessons, a price, and a **soon** lesson | esha@test.tutor | /courses/mathematics-class-8 |
 | The public course page (free lessons only, no progress) | logged out | /courses/mathematics-class-8 |
+| A child's **tutor topics** and a **bullying-flagged chat** in full (Esha) | parent@test.tutor | /home → Esha Enrolled |
+| The **safety queue** with Esha's open flag; review and close with a note | omar@test.tutor or ananya@ | /console/safety |
+| The **console**: queues, this week, 14-day charts, courses, tutor health | ananya@ (all), omar@ (no content queue), maya@ (no money) | /console |
+| The **content studio**: write with "Draft with AI", review with the checklist, publish | vikram@ → neha@ → maya@ | /studio |
 
 ## Quiz answer keys
 

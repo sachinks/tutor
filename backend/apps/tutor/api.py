@@ -11,11 +11,13 @@ from django.http import HttpResponse
 from ninja import Router
 from ninja.security import django_auth
 
-from apps.core.http import AsyncStreamingHttpResponse
+from apps.accounts.api import parent_router
+from apps.accounts.services import child_of_parent
+from apps.core.http import AsyncStreamingHttpResponse, client_ip
 from apps.core.throttling import tutor_throttle
 
-from . import services
-from .schemas import ConversationDetailOut, ConversationOut, MessageIn, StartIn, UsageOut
+from . import oversight, services
+from .schemas import ChildTutorOut, ConversationDetailOut, ConversationOut, MessageIn, StartIn, UsageOut
 
 tutor_router = Router(tags=["tutor"], auth=django_auth)
 
@@ -93,3 +95,11 @@ def send(request, conversation_id: UUID, payload: MessageIn) -> HttpResponse:
     response["Cache-Control"] = "no-cache, no-transform"
     response["X-Accel-Buffering"] = "no"  # nginx-style proxies must not buffer either
     return response
+
+
+@parent_router.get("/children/{child_id}/tutor", response=ChildTutorOut, tags=["parent"])
+def child_tutor(request, child_id: UUID):
+    """What the child asked the tutor about (lessons and counts, no text), and in full any chat with a high or critical
+    safety flag (D13, D64). Anyone who isn't this child's parent gets 404."""
+    child = child_of_parent(request.user, child_id)
+    return oversight.child_tutor(request.user, child, ip=client_ip(request))

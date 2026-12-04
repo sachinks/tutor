@@ -97,6 +97,7 @@ Permission shorthand: **Public** · **Auth** (any logged-in user) · **Student�
 | POST | `/parent/children/{id}/consent/withdraw` | Parent (guardian) | Pause the child's account |
 | POST | `/parent/children/{id}/consent/restore` | Parent (guardian) | Reactivate = consent again: `{accept: true, consent_version}` (`409 consent_changed` if not current) |
 | GET | `/parent/children/{id}/progress` | Parent (guardian) | Child, courses with progress (as `/student/courses`), mastery summary by level, last 5 quizzes, lessons finished, streak. Never tutor chat text (D40). Anyone else: 404 |
+| GET | `/parent/children/{id}/tutor` | Parent (guardian) | `{days, topics[{lesson_title, course_title, questions, last_at}], flagged[{conversation_id, lesson_title, course_title, flagged_at, categories[], severity, status, messages[{role, text, created_at, flagged}]}]}`: topics without text; whole chats only with a high or critical flag (D13, D64); audited. Anyone else: 404 |
 
 ### Catalogue (public)
 
@@ -173,6 +174,14 @@ audited.
 |---|---|---|---|
 | GET | `/console/home` | Super admin, operations, curriculum lead | `{roles, numbers{students_active, students_awaiting, students_paused, parents, signups_7d, learners_7d, lessons_finished_7d, quizzes_7d, tutor_questions_7d, enrolments, revenue_30d_paise, paid_orders_30d}, queues[{key, label, count, href}], activity{days[14], lessons_finished[], quizzes[], tutor_questions[], learners[]}, courses[{slug, title, enrolled, lessons_finished_7d}], mastery{mastered, developing, weak}, tutor{replies_7d, blocked_7d, replaced_7d, off_topic_7d, avg_latency_ms, tokens_7d, flags_open}, generated_at}`. Money fields are `null` for curriculum leads |
 
+### Safety queue (D64)
+
+| Method | Path | Who | Returns |
+|---|---|---|---|
+| GET | `/console/safety?status=open\|reviewed\|closed` | Operations, super admin | `{status, counts{open, reviewed, closed}, flags[{id, severity, category, category_label, stage, status, parent_visible, student_name, class_number, lesson_title, created_at, reviewed_by, reviewed_at, note}]}`, critical first |
+| GET | `/console/safety/{id}` | Operations, super admin | The flag with the whole chat (`messages[]`); audited |
+| POST | `/console/safety/{id}` | Operations, super admin | `{status: reviewed\|closed, note}`; closing needs a note (`400 note_required`); audited |
+
 ### Content studio (D62)
 
 Roles come from role grants (author, reviewer, curriculum lead, super admin) scoped by subject and class; other users get `403`.
@@ -193,10 +202,10 @@ Roles come from role grants (author, reviewer, curriculum lead, super admin) sco
 | Area | Endpoints |
 |---|---|
 | Commerce (real payments) | `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay` (Razorpay replaces the demo checkout; entitlements only from verified webhooks) |
-| Parent views | `GET /parent/dashboard`, `…/tutor-topics`, `…/tutor-flags` (flagged chats in full, D13), `…/reports`, `…/export`, `DELETE /parent/children/{id}` |
+| Parent views | `…/reports`, `…/export`, `DELETE /parent/children/{id}` (tutor topics and flagged chats implemented, D64) |
 | Batches | `GET /batches/{id}`, `GET /student/batches`, teacher roster, sessions and attendance |
 | Teacher studio | Application, outlines, question versions, media upload (lesson versions, review and AI assist are implemented, D62) |
-| Admin (custom) | Roll back, safety flags, AI usage limits, settings, applications, refunds (home and dashboard implemented, D63) |
+| Admin (custom) | Roll back, AI usage limits, settings, applications, refunds (home and dashboard implemented, D63) |
 
 ## AI service interface (internal)
 

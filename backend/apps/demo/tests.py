@@ -173,6 +173,18 @@ class DemoWorldTests(TestCase):
             with self.subTest(p.key):
                 self.assertIsNotNone(authenticate(None, username=p.email, password=PASSWORD))
 
+    def test_esha_has_one_ordinary_chat_and_one_flagged_for_her_parent(self):
+        from apps.demo import chats
+        from apps.tutor.models import SafetyFlag, TutorConversation
+
+        esha = user("student_enrolled")
+        self.assertEqual(TutorConversation.objects.filter(student=esha).count(), 2)
+        flag = SafetyFlag.objects.get(conversation__student=esha)
+        self.assertEqual(
+            (flag.category, flag.severity, flag.parent_visible, flag.status), ("bullying", "high", True, "open")
+        )
+        self.assertEqual(chats.build(), 0)  # once only
+
     def test_student_states(self):
         states = {p.key: StudentProfile.objects.get(user=user(p.key)).status for p in PEOPLE if p.kind == "student"}
         self.assertEqual(states["student_waiting"], "awaiting_consent")
@@ -385,7 +397,7 @@ class EndToEndAccountTests(TestCase):
 
         e2e.reset()  # again: same accounts, history gone, enrolment kept
         self.assertFalse(LessonProgress.objects.filter(student=enrolled).exists())
-        self.assertEqual(User.objects.filter(email__startswith="e2e-").count(), 6)
+        self.assertEqual(User.objects.filter(email__startswith="e2e-").count(), 7)
         self.assertEqual(Entitlement.objects.filter(student=enrolled).count(), 1)
 
     def test_reset_gives_the_studio_teachers_physics_roles_and_drops_their_open_drafts(self):
