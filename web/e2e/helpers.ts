@@ -4,7 +4,7 @@ export type Accounts = {
   password: string;
   accounts: { enrolled: string; free: string; waiting: string };
   parent: string;
-  teachers: { author: string; reviewer: string; lead: string };
+  teachers: { author: string; reviewer: string; lead: string; ops: string };
 };
 
 /** Resets the three e2e students (apps/demo/e2e.py) and returns their logins. Call at the start of every test. */
@@ -19,7 +19,7 @@ export async function logIn(page: Page, email: string, password: string) {
   await page.getByLabel("Email or mobile").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "log in" }).click();
-  await expect(page).toHaveURL(/\/(home|studio)$/); // staff with content roles land in the studio
+  await expect(page).toHaveURL(/\/(home|studio|console|teach)$/); // staff land where their work is
 }
 
 /** AI Foundations lesson ids by slug, read from the public course page API. */

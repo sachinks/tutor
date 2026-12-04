@@ -105,6 +105,8 @@ daily life* is a **new lesson with only a draft** (Vikram), so students see it a
 | The **console**: queues, this week, 14-day charts, courses, tutor health | ananya@ (all), omar@ (no content queue), maya@ (no money) | /console |
 | **Live classes**: a running online Maths 8 batch (Esha, Kabir) and an upcoming Salt Lake centre batch | esha@ (next class on home), logged out | /batches |
 | The **batch teacher**: roster, attendance, what the class finds hard | ravi@test.tutor | /teach |
+| **Teacher applications** to review (Sunita, Arjun): approve with scoped roles or decline with a note | omar@ or ananya@ | /console/applications |
+| An applicant's **status** | sunita@ or arjun@test.tutor | /home |
 | The **content studio**: write with "Draft with AI", review with the checklist, publish | vikram@ → neha@ → maya@ | /studio |
 
 ## Quiz answer keys

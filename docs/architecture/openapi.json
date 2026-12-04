@@ -256,6 +256,170 @@
         "title": "AnswersIn",
         "type": "object"
       },
+      "ApplicationListOut": {
+        "properties": {
+          "applications": {
+            "items": {
+              "$ref": "#/components/schemas/ApplicationOut"
+            },
+            "title": "Applications",
+            "type": "array"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "counts",
+          "applications"
+        ],
+        "title": "ApplicationListOut",
+        "type": "object"
+      },
+      "ApplicationOut": {
+        "properties": {
+          "boards": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Boards",
+            "type": "array"
+          },
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "class_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Class Numbers",
+            "type": "array"
+          },
+          "contact": {
+            "title": "Contact",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "experience": {
+            "title": "Experience",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "granted": {
+            "items": {
+              "$ref": "#/components/schemas/GrantIO"
+            },
+            "title": "Granted",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "qualifications": {
+            "title": "Qualifications",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Subject Names",
+            "type": "array"
+          },
+          "subjects": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Subjects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "contact",
+          "subjects",
+          "subject_names",
+          "class_numbers",
+          "boards",
+          "roles",
+          "mode",
+          "city",
+          "qualifications",
+          "experience",
+          "sample",
+          "status",
+          "note",
+          "granted",
+          "created_at"
+        ],
+        "title": "ApplicationOut",
+        "type": "object"
+      },
       "ApproveIn": {
         "properties": {
           "accept": {
@@ -1542,6 +1706,37 @@
         "title": "CourseStatOut",
         "type": "object"
       },
+      "DecideIn": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/GrantIO"
+            },
+            "maxItems": 40,
+            "title": "Grants",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecideIn",
+        "type": "object"
+      },
       "DisciplineOut": {
         "properties": {
           "name": {
@@ -1829,6 +2024,40 @@
           "messages"
         ],
         "title": "FlaggedChatOut",
+        "type": "object"
+      },
+      "GrantIO": {
+        "properties": {
+          "class_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Number"
+          },
+          "role": {
+            "enum": [
+              "author",
+              "reviewer",
+              "batch_teacher"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "subject"
+        ],
+        "title": "GrantIO",
         "type": "object"
       },
       "HintOut": {
@@ -4708,6 +4937,138 @@
         "title": "TeacherSessionOut",
         "type": "object"
       },
+      "TeacherSignupIn": {
+        "properties": {
+          "boards": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Boards",
+            "type": "array"
+          },
+          "city": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "City",
+            "type": "string"
+          },
+          "class_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Class Numbers",
+            "type": "array"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "experience": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Experience",
+            "type": "string"
+          },
+          "full_name": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Full Name",
+            "type": "string"
+          },
+          "mobile": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mobile"
+          },
+          "mode": {
+            "default": "online",
+            "enum": [
+              "online",
+              "centre",
+              "both"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          },
+          "qualifications": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Qualifications",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "enum": [
+                "author",
+                "batch_teacher"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Roles",
+            "type": "array"
+          },
+          "sample": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Sample",
+            "type": "string"
+          },
+          "subjects": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Subjects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "full_name",
+          "password",
+          "subjects",
+          "class_numbers",
+          "roles",
+          "city",
+          "qualifications",
+          "experience",
+          "sample"
+        ],
+        "title": "TeacherSignupIn",
+        "type": "object"
+      },
       "TodayOut": {
         "properties": {
           "next_lesson": {
@@ -5661,6 +6022,39 @@
         ]
       }
     },
+    "/api/v1/auth/signup/teacher": {
+      "post": {
+        "description": "Apply to teach: a teacher account with no roles plus the application (T1).",
+        "operationId": "apps_applications_api_signup_teacher",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherSignupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Signup Teacher",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/batches": {
       "get": {
         "operationId": "apps_batches_api_list_batches",
@@ -6064,6 +6458,92 @@
         "summary": "Resend",
         "tags": [
           "consent"
+        ]
+      }
+    },
+    "/api/v1/console/applications": {
+      "get": {
+        "operationId": "apps_applications_api_list_applications",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "submitted",
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationListOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "List Applications",
+        "tags": [
+          "applications"
+        ]
+      }
+    },
+    "/api/v1/console/applications/{application_id}": {
+      "post": {
+        "description": "Approve with scoped role grants, or turn down with a note (A6).",
+        "operationId": "apps_applications_api_decide",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "title": "Application Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Decide",
+        "tags": [
+          "applications"
         ]
       }
     },
@@ -6600,6 +7080,34 @@
         "summary": "Me",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/me/application": {
+      "get": {
+        "description": "The applicant's own application and its status (T2).",
+        "operationId": "apps_applications_api_my_application",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "My Application",
+        "tags": [
+          "applications"
         ]
       }
     },

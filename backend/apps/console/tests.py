@@ -60,5 +60,5 @@ class ConsoleHomeTests(LoopBase):
     def test_a_super_admin_sees_every_queue(self):
         data = self.staff("boss@example.com", Role.SUPER_ADMIN).get("/api/v1/console/home").json()
         self.assertEqual(data["roles"], ["super_admin"])
-        self.assertEqual(len(data["queues"]), 5)
+        self.assertEqual(len(data["queues"]), 6)
         self.assertIsNotNone(data["numbers"]["revenue_30d_paise"])

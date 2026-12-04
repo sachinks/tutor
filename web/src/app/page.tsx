@@ -27,6 +27,12 @@ export default function Landing() {
       <Link href="/path" className="inline-block font-semibold text-accent hover:text-accent-hover">
         See the five-stage learning path →
       </Link>
+      <p className="text-fg-soft">
+        A teacher?{" "}
+        <Link href="/teach-with-us" className="font-semibold text-accent hover:text-accent-hover">
+          Teach with TUTOR →
+        </Link>
+      </p>
     </Page>
   );
 }

@@ -98,7 +98,7 @@ becomes one AI tutor chunk.
 | Table | Status | Rules |
 |---|---|---|
 | `AuditLog` | Implemented | Append-only; read-only in admin |
-| `TutorApplication`, `SupportTicket`, `Notification`, `Event`, `Setting` | Planned | |
+| `SupportTicket`, `Notification`, `Event`, `Setting` | Planned | |
 
 ## Live batches (`batches`, D67)
 
@@ -108,6 +108,12 @@ becomes one AI tutor chunk.
 | `Batch` | Implemented | course, mode (online / centre), centre, teacher, seats, price_paise, schedule, starts_on, ends_on, status; a seat is an `Entitlement` (`batch`) ending with the batch (C7) |
 | `Session` | Implemented | starts_at, duration, meeting_url (enrolled only) or room, topic lesson, status |
 | `Attendance` | Implemented | one per session and student; present / late / absent; marked by the teacher |
+
+## Teacher applications (`applications`, D68)
+
+| Table | Status | Rules |
+|---|---|---|
+| `TeacherApplication` | Implemented | one per teacher account; subjects, classes, boards, roles, mode, city, qualifications, experience, sample; status submitted / approved / rejected; `granted` lists the role grants made |
 
 ## Planned apps
 

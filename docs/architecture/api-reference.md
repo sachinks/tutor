@@ -176,6 +176,15 @@ audited.
 |---|---|---|---|
 | GET | `/console/home` | Super admin, operations, curriculum lead | `{roles, numbers{students_active, students_awaiting, students_paused, parents, signups_7d, learners_7d, lessons_finished_7d, quizzes_7d, tutor_questions_7d, enrolments, revenue_30d_paise, paid_orders_30d}, queues[{key, label, count, href}], activity{days[14], lessons_finished[], quizzes[], tutor_questions[], learners[]}, courses[{slug, title, enrolled, lessons_finished_7d}], mastery{mastered, developing, weak}, tutor{replies_7d, blocked_7d, replaced_7d, off_topic_7d, avg_latency_ms, tokens_7d, flags_open}, generated_at}`. Money fields are `null` for curriculum leads |
 
+### Teacher applications (D68)
+
+| Method | Path | Who | Returns |
+|---|---|---|---|
+| POST | `/auth/signup/teacher` | Public (closed when sign-up is closed, D55; throttled) | `201` the new teacher's `me`; body: name, contact, password, `subjects[], class_numbers[], boards[], roles[author\|batch_teacher], mode, city, qualifications, experience, sample` |
+| GET | `/me/application` | The applicant | Their application with `status` (submitted, approved, rejected), `note` and `granted[]` |
+| GET | `/console/applications?status=` | Operations, super admin | `{status, counts, applications[]}` |
+| POST | `/console/applications/{id}` | Operations, super admin | `{decision: approve\|reject, note, grants[{role, subject, class_number}]}`: grants only within what was asked (or reviewer); decline needs a note; `409` once decided |
+
 ### Live batches (D67)
 
 | Method | Path | Who | Returns |
@@ -220,8 +229,8 @@ Roles come from role grants (author, reviewer, curriculum lead, super admin) sco
 |---|---|
 | Commerce (real payments) | `POST /orders` (Idempotency-Key), `POST /orders/{id}/confirm`, `POST /webhooks/razorpay` (Razorpay replaces the demo checkout; entitlements only from verified webhooks) |
 | Parent views | `…/export`, `DELETE /parent/children/{id}` (tutor topics and flagged chats implemented, D64) |
-| Teacher studio | Application, outlines, question versions, media upload (lesson versions, review and AI assist are implemented, D62) |
-| Admin (custom) | Roll back, AI usage limits, settings, applications, refunds (home and dashboard implemented, D63) |
+| Teacher studio | Outlines, question versions, media upload (lesson versions, review and AI assist are implemented, D62) |
+| Admin (custom) | Roll back, AI usage limits, settings, refunds (home and dashboard implemented, D63) |
 
 ## AI service interface (internal)
 

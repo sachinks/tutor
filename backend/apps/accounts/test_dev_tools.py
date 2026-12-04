@@ -8,6 +8,7 @@ from apps.accounts.models import GuardianLink, RoleGrant, User
 from apps.accounts.permissions import can_publish_for_lesson
 from apps.catalogue.models import Lesson
 from apps.commerce.models import Entitlement
+from apps.demo.applicants import APPLICANTS
 
 from .management.commands.seed_test_accounts import ACCOUNTS, PASSWORD
 
@@ -66,6 +67,7 @@ class SeedTestAccountsTests(TestCase):
         wasim.set_password("changed-by-a-tester-1")
         wasim.save()
         call_command("seed_test_accounts", verbosity=0)
-        self.assertEqual(User.objects.filter(email__endswith="@test.tutor").count(), len(ACCOUNTS))
+        applicants = len(APPLICANTS)  # teacher applicants (D68) are seeded outside the people list on purpose
+        self.assertEqual(User.objects.filter(email__endswith="@test.tutor").count(), len(ACCOUNTS) + applicants)
         self.assertEqual(RoleGrant.objects.filter(user__email="lalit@test.tutor", revoked_at=None).count(), 1)
         self.assertIsNotNone(authenticate(None, username="wasim@test.tutor", password=PASSWORD))
