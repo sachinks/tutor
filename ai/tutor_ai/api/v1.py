@@ -1,15 +1,17 @@
 """Version 1 of the internal API, called only by the Django platform (design §3). Every route needs the service
-token. Endpoints arrive step by step (design §14): indexing (step 3), tutor turns (step 4), studio assist (D62)."""
+token. Endpoints arrive step by step (design §14): indexing (step 3), tutor turns (step 4), studio assist (D62),
+weekly parent reports (D66)."""
 
 from fastapi import APIRouter, Depends, Request
 
 from ..security import require_service_token
-from . import assist, index, tutor
+from . import assist, index, report, tutor
 
 router = APIRouter(prefix="/v1", dependencies=[Depends(require_service_token)])
 router.include_router(index.router)
 router.include_router(tutor.router)
 router.include_router(assist.router)
+router.include_router(report.router)
 
 
 @router.get("/whoami", tags=["system"])

@@ -14,10 +14,19 @@ from apps.catalogue.models import Lesson, Skill
 from apps.content.services import published_version
 from apps.core.errors import ApiError
 
-from . import alerts, overview, planner, progress
+from . import alerts, overview, planner, progress, reports
 from .access import entitled_course_ids, require_active_student, require_lesson_access
 from .models import CourseCompletion, LessonProgress, MasteryState
-from .schemas import ChildProgressOut, FinishOut, LessonOut, MyCoursesOut, ParentAlertOut, RecordOut, TodayOut
+from .schemas import (
+    ChildProgressOut,
+    FinishOut,
+    LessonOut,
+    MyCoursesOut,
+    ParentAlertOut,
+    RecordOut,
+    TodayOut,
+    WeeklyReportOut,
+)
 
 student_router = Router(tags=["learning"], auth=django_auth)
 
@@ -150,3 +159,10 @@ def parent_alerts(request):
     """What needs the parent now, across their children, most serious first (P3, D65)."""
     require_parent(request.user)
     return alerts.parent_alerts(request.user)
+
+
+@parent_router.get("/children/{child_id}/report", response=WeeklyReportOut, tags=["parent"])
+def child_weekly_report(request, child_id: UUID):
+    """The weekly note about one child (P7, D66): facts from the last 7 days and a short note written from them."""
+    child = child_of_parent(request.user, child_id)
+    return reports.weekly_report(child)

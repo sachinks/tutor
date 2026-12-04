@@ -47,6 +47,11 @@ SCHEMAS: dict[str, dict[str, frozenset[str]]] = {
         "system": frozenset({"class_label", "words"}),
         "draft": frozenset({"lesson_title", "heading", "notes"}),
     },
+    # Weekly parent report (D66): a short note from one child's learning facts; the child is "[child]".
+    "report": {
+        "system": frozenset({"class_label", "words"}),
+        "week": frozenset({"week", "facts"}),
+    },
 }
 
 

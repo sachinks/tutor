@@ -135,3 +135,17 @@ export function useParentAlerts(enabled = true) {
     queryFn: async () => unwrap(await api.GET("/api/v1/parent/alerts")),
   });
 }
+
+export type WeeklyReport = components["schemas"]["WeeklyReportOut"];
+
+/** The weekly note about one child, written from the last 7 days' facts (P7, D66). */
+export function useChildReport(childId: string, enabled = true) {
+  return useQuery({
+    queryKey: ["parent", "child", childId, "report"],
+    enabled,
+    retry: false,
+    staleTime: 10 * 60_000,
+    queryFn: async () =>
+      unwrap(await api.GET("/api/v1/parent/children/{child_id}/report", { params: { path: { child_id: childId } } })),
+  });
+}

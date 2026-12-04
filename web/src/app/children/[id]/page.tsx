@@ -7,6 +7,7 @@ import { ChildAccount } from "@/components/child-account";
 import { ChildTutor } from "@/components/child-tutor";
 import { CourseCard } from "@/components/course-card";
 import { ParentAlerts } from "@/components/parent-alerts";
+import { WeeklyReport } from "@/components/weekly-report";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
@@ -83,6 +84,8 @@ export default function ChildPage() {
           </Card>
         ))}
       </dl>
+
+      {status === "active" ? <WeeklyReport childId={child.id} name={first} /> : null}
 
       <section aria-label="Courses" className="space-y-3">
         <h2 className="font-heading text-xl font-semibold">Courses</h2>

@@ -60,6 +60,7 @@ All endpoints are versioned under `/v1`, JSON over HTTPS, OpenAPI-documented. Ev
 | POST | `/v1/tutor/turns` | One tutor turn (below) | `text/event-stream` |
 | POST | `/v1/safety/check` | Classify a text (used by Django for parent-visible content later) | `200 {category, severity}` |
 | POST | `/v1/grading/short-answer` | *(after tutor)* marks against a rubric | `200 {marks, feedback, confidence}` |
+| POST | `/v1/reports/weekly` | Write the weekly parent note (D66; prompt `report/v1`). Body: `week`, `class_number`, `facts{active_days, lessons_finished[], quizzes, average_percent, newly_mastered[], needs_practice[], tutor_questions, tutor_topics[], streak_days}`; no names (the child is "[child]") | `200 {text, model, provider, prompt_version}`; `400` on invalid or extra input |
 | POST | `/v1/assist/section` | Draft one lesson section for an author (D62; prompt `assist/v1`). Body: `lesson_title`, `heading`, `notes`, `class_number` (1–12) | `200 {text, model, provider, prompt_version}`; `400` on invalid input |
 
 **Tutor turn request** (Django builds it; the AI service never looks anything up about the student):
