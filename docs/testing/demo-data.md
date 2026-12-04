@@ -98,7 +98,7 @@ daily life* is a **new lesson with only a draft** (Vikram), so students see it a
 | "Your account is paused" | rohan@test.tutor | /home |
 | **free** and **locked** lessons, a price, and a **soon** lesson | esha@test.tutor | /courses/mathematics-class-8 |
 | The public course page (free lessons only, no progress) | logged out | /courses/mathematics-class-8 |
-| A child's **tutor topics** and a **bullying-flagged chat** in full (Esha) | parent@test.tutor | /home → Esha Enrolled |
+| **Alerts** on the parent home (Esha's flagged chat, inactive children) and a child's **tutor topics** and **bullying-flagged chat** in full | parent@test.tutor | /home → the alert |
 | The **safety queue** with Esha's open flag; review and close with a note | omar@test.tutor or ananya@ | /console/safety |
 | The **console**: queues, this week, 14-day charts, courses, tutor health | ananya@ (all), omar@ (no content queue), maya@ (no money) | /console |
 | The **content studio**: write with "Draft with AI", review with the checklist, publish | vikram@ → neha@ → maya@ | /studio |

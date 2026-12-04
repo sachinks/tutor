@@ -23,7 +23,9 @@ test("a bullying message is stopped and shown in full to the parent; ordinary ch
 
   await page.context().clearCookies();
   await logIn(page, parent, password);
-  await page.getByRole("link", { name: /Enid Enrolled/ }).click();
+  // P3, D65: the alert on home leads straight to the chat
+  await page.getByRole("link", { name: /Enid's chat with the AI tutor needs your attention/ }).click();
+  await expect(page).toHaveURL(/\/children\/.+#ai-tutor$/);
   const tutor = page.getByRole("region", { name: "AI tutor" });
   await expect(tutor.getByText("Bullying", { exact: true })).toBeVisible();
   await expect(tutor.getByText("they bully me at school every day")).toBeVisible();

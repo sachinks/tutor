@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { ChatTranscript } from "@/components/chat-transcript";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -17,12 +19,18 @@ const STATUS: Record<string, string> = {
 /** The AI tutor part of a child's page (P6; D13, D64): topics without text, serious flags in full. */
 export function ChildTutor({ childId, name }: { childId: string; name: string }) {
   const tutor = useChildTutor(childId);
+  const section = useRef<HTMLElement>(null);
+  const loaded = !!tutor.data;
+  // An alert links here (#ai-tutor) before this part has loaded, so the browser can't jump to it on its own.
+  useEffect(() => {
+    if (loaded && window.location.hash === "#ai-tutor") section.current?.scrollIntoView({ block: "start" });
+  }, [loaded]);
   if (tutor.isError) return <Notice tone="danger">{errorText(tutor.error)}</Notice>;
   if (!tutor.data) return null;
   const { topics, flagged, days } = tutor.data;
 
   return (
-    <section aria-label="AI tutor" className="space-y-3">
+    <section ref={section} id="ai-tutor" aria-label="AI tutor" className="scroll-mt-6 space-y-3">
       <h2 className="font-heading text-xl font-semibold">AI tutor</h2>
 
       {flagged.map((chat) => (

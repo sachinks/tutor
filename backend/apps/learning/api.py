@@ -6,7 +6,7 @@ from ninja import Router
 from ninja.security import django_auth
 
 from apps.accounts.api import parent_router
-from apps.accounts.services import child_of_parent
+from apps.accounts.services import child_of_parent, require_parent
 from apps.assessment.models import Attempt
 from apps.assessment.services import published_quiz_versions
 from apps.catalogue.api import lessons_router  # lesson endpoints share the /lessons prefix
@@ -14,10 +14,10 @@ from apps.catalogue.models import Lesson, Skill
 from apps.content.services import published_version
 from apps.core.errors import ApiError
 
-from . import overview, planner, progress
+from . import alerts, overview, planner, progress
 from .access import entitled_course_ids, require_active_student, require_lesson_access
 from .models import CourseCompletion, LessonProgress, MasteryState
-from .schemas import ChildProgressOut, FinishOut, LessonOut, MyCoursesOut, RecordOut, TodayOut
+from .schemas import ChildProgressOut, FinishOut, LessonOut, MyCoursesOut, ParentAlertOut, RecordOut, TodayOut
 
 student_router = Router(tags=["learning"], auth=django_auth)
 
@@ -143,3 +143,10 @@ def child_progress(request, child_id: UUID):
     text (D40). Anyone who isn't this child's parent gets 404."""
     child = child_of_parent(request.user, child_id)
     return overview.child_progress(child)
+
+
+@parent_router.get("/alerts", response=list[ParentAlertOut], tags=["parent"])
+def parent_alerts(request):
+    """What needs the parent now, across their children, most serious first (P3, D65)."""
+    require_parent(request.user)
+    return alerts.parent_alerts(request.user)

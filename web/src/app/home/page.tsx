@@ -8,6 +8,7 @@ import { AccountNotice } from "@/components/account-notice";
 import { AwaitingApproval } from "@/components/awaiting-approval";
 import { CourseCard } from "@/components/course-card";
 import { InterestCard } from "@/components/interest-card";
+import { ParentAlerts } from "@/components/parent-alerts";
 import { ParentHome } from "@/components/parent-home";
 import { ParentRequests } from "@/components/parent-requests";
 import { TodayCard } from "@/components/today-card";
@@ -57,6 +58,7 @@ export default function HomePage() {
 
       {me.data.account_type === "parent" ? (
         <>
+          <ParentAlerts />
           <ParentRequests />
           <ParentHome items={me.data.children ?? []} />
         </>

@@ -2371,6 +2371,68 @@
         "title": "OversightMessageOut",
         "type": "object"
       },
+      "ParentAlertOut": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "child_id": {
+            "format": "uuid",
+            "title": "Child Id",
+            "type": "string"
+          },
+          "child_name": {
+            "title": "Child Name",
+            "type": "string"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tone": {
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "tone",
+          "child_id",
+          "child_name",
+          "title",
+          "body"
+        ],
+        "title": "ParentAlertOut",
+        "type": "object"
+      },
       "ParentContactIn": {
         "properties": {
           "parent_contact": {
@@ -5359,6 +5421,38 @@
         "summary": "Me",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/parent/alerts": {
+      "get": {
+        "description": "What needs the parent now, across their children, most serious first (P3, D65).",
+        "operationId": "apps_learning_api_parent_alerts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ParentAlertOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Parent Alerts",
+        "tags": [
+          "parent"
         ]
       }
     },

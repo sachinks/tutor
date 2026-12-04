@@ -97,6 +97,7 @@ Permission shorthand: **Public** · **Auth** (any logged-in user) · **Student�
 | POST | `/parent/children/{id}/consent/withdraw` | Parent (guardian) | Pause the child's account |
 | POST | `/parent/children/{id}/consent/restore` | Parent (guardian) | Reactivate = consent again: `{accept: true, consent_version}` (`409 consent_changed` if not current) |
 | GET | `/parent/children/{id}/progress` | Parent (guardian) | Child, courses with progress (as `/student/courses`), mastery summary by level, last 5 quizzes, lessons finished, streak. Never tutor chat text (D40). Anyone else: 404 |
+| GET | `/parent/alerts` | Parent (verified) | `[{kind: safety\|waiting\|inactive\|weak, tone, child_id, child_name, title, body, href, at}]`, most serious first (D65) |
 | GET | `/parent/children/{id}/tutor` | Parent (guardian) | `{days, topics[{lesson_title, course_title, questions, last_at}], flagged[{conversation_id, lesson_title, course_title, flagged_at, categories[], severity, status, messages[{role, text, created_at, flagged}]}]}`: topics without text; whole chats only with a high or critical flag (D13, D64); audited. Anyone else: 404 |
 
 ### Catalogue (public)

@@ -124,3 +124,14 @@ class ChildProgressOut(Schema):
     recent_quizzes: list[QuizHistoryOut]
     lessons_finished: int
     streak_days: int
+
+
+class ParentAlertOut(Schema):
+    kind: str  # safety | waiting | inactive | weak
+    tone: str  # danger | warn | accent | muted
+    child_id: UUID
+    child_name: str
+    title: str
+    body: str
+    href: Optional[str] = None
+    at: Optional[datetime] = None
