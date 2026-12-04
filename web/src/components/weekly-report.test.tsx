@@ -38,7 +38,7 @@ describe("WeeklyReport", () => {
     expect(screen.getByText("3 days").tagName).toBe("STRONG");
     expect(screen.getByText("3 of 7")).toBeInTheDocument();
     expect(screen.getByText("2 · 83% average")).toBeInTheDocument();
-    expect(screen.getByText(/Written by AI from Esha's learning record only/)).toBeInTheDocument();
+    expect(screen.getByText(/Written by AI from Esha's learning record: counts and lesson names, never what Esha wrote/)).toBeInTheDocument();
   });
 
   it("says plainly when it is a summary, not AI", () => {

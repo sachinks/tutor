@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { RichText } from "@/components/rich-text";
+import { plainMaths, RichText } from "@/components/rich-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -50,7 +50,7 @@ export function VersionEditor({ version }: { version: Version }) {
       { heading: sections[i]?.heading ?? "", notes: notes[i] ?? "" },
       {
         onSuccess: (out) => {
-          change(i, { text: out.text });
+          change(i, { text: plainMaths(out.text) }); // the teacher edits what students will see
           setAiUsed(true);
         },
         onSettled: () => setAssistingAt(null),
