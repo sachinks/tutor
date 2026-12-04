@@ -167,6 +167,12 @@ audited.
 | POST | `/warmup/attempts/{id}/answer` | Student✓ (owner) | `{choice_index}` → the next question, or `status: done` with `result{skills[{code, name, ready, in_this_course}], bridge_lessons[], ready_count, course_skill_count}`; 409 once done |
 | GET | `/warmup/attempts/{id}` | Student✓ (owner) | The same, for a reload |
 
+### Console (D63)
+
+| Method | Path | Who | Returns |
+|---|---|---|---|
+| GET | `/console/home` | Super admin, operations, curriculum lead | `{roles, numbers{students_active, students_awaiting, students_paused, parents, signups_7d, learners_7d, lessons_finished_7d, quizzes_7d, tutor_questions_7d, enrolments, revenue_30d_paise, paid_orders_30d}, queues[{key, label, count, href}], activity{days[14], lessons_finished[], quizzes[], tutor_questions[], learners[]}, courses[{slug, title, enrolled, lessons_finished_7d}], mastery{mastered, developing, weak}, tutor{replies_7d, blocked_7d, replaced_7d, off_topic_7d, avg_latency_ms, tokens_7d, flags_open}, generated_at}`. Money fields are `null` for curriculum leads |
+
 ### Content studio (D62)
 
 Roles come from role grants (author, reviewer, curriculum lead, super admin) scoped by subject and class; other users get `403`.
@@ -190,7 +196,7 @@ Roles come from role grants (author, reviewer, curriculum lead, super admin) sco
 | Parent views | `GET /parent/dashboard`, `…/tutor-topics`, `…/tutor-flags` (flagged chats in full, D13), `…/reports`, `…/export`, `DELETE /parent/children/{id}` |
 | Batches | `GET /batches/{id}`, `GET /student/batches`, teacher roster, sessions and attendance |
 | Teacher studio | Application, outlines, question versions, media upload (lesson versions, review and AI assist are implemented, D62) |
-| Admin (custom) | Home, publish queue, publish / roll back, safety flags, AI usage, settings, applications, refunds |
+| Admin (custom) | Roll back, safety flags, AI usage limits, settings, applications, refunds (home and dashboard implemented, D63) |
 
 ## AI service interface (internal)
 

@@ -47,7 +47,7 @@ job builds everything from scratch and uploads the report and server logs when a
 ```
 web/
 ├─ e2e/                Playwright end-to-end tests (helpers.ts: account reset, login, answer keys)
-├─ src/app/            pages (App Router): / landing, /login, /home, /courses/[slug], /lessons/[id], /lessons/[id]/quiz, /courses, /path, /explore, /warmup/[slug], /programmes/[slug], /signup, /approve/[token], /children/[id], /children/new, /checkout/[id], /payments, /studio, /studio/versions/[id]
+├─ src/app/            pages (App Router): / landing, /login, /home, /courses/[slug], /lessons/[id], /lessons/[id]/quiz, /courses, /path, /explore, /warmup/[slug], /programmes/[slug], /signup, /approve/[token], /children/[id], /children/new, /checkout/[id], /payments, /studio, /studio/versions/[id], /console
 ├─ src/components/     UI building blocks (ui/) and screen components with their tests (*.test.tsx)
 ├─ src/core/           api.ts (typed client + CSRF), auth.ts (me / login / logout hooks),
 │                      learning.ts (courses, today, course page), lesson.ts (lesson, finish, quiz),

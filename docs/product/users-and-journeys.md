@@ -49,7 +49,7 @@ Roles are granted per subject and class. A person may hold several roles but **n
 
 | # | Screen | Who | Status |
 |---|---|---|---|
-| A1 | Admin home (numbers and queues) | All admin roles | Planned |
+| A1 | Admin home (numbers and queues) | All admin roles | Implemented, Web (`/console`, D63) |
 | A2 | Users and roles | Super admin | Implemented in Django admin |
 | A3 | Catalogue and curriculum (outlines, skills, prerequisites, programmes, prices) | Curriculum lead | Implemented in Django admin |
 | A4 | Publishing (publish, roll back; re-indexes tutor content) | Curriculum lead | Publish implemented, Web (studio, D62) with tutor re-index; roll back planned |
@@ -58,7 +58,7 @@ Roles are granted per subject and class. A person may hold several roles but **n
 | A7 | Payments and support (manual refunds in v1) | Operations | Manual refunds in Django admin (Orders, D58); web screen planned |
 | A8 | Safety and AI (flags, usage, limits) | Operations | Planned |
 | A9 | Audit log (read-only) | All admin roles | Implemented |
-| A10 | Dashboards | Leadership | Planned |
+| A10 | Dashboards | Leadership | Implemented, Web (`/console`: 14-day activity, courses, mastery, tutor health, D63) |
 
 A written **safety escalation procedure** (who is alerted when a child shows distress in a tutor chat, how fast, when parents
 are told) must be agreed with the privacy/legal owner **before launch**. The software raises and routes flags; people decide.

@@ -19,6 +19,7 @@ import { VerifyContact } from "@/components/verify-contact";
 import { useRequireLogin } from "@/core/auth";
 import { errorText } from "@/core/errors";
 import { useMyCourses, useToday } from "@/core/learning";
+import { CONSOLE_FIRST } from "@/core/console";
 import { STUDIO_ROLES } from "@/core/studio";
 
 export default function HomePage() {
@@ -28,12 +29,19 @@ export default function HomePage() {
   const courses = useMyCourses(active);
   const today = useToday(active);
   const router = useRouter();
-  // Staff with content roles work in the studio (T3); home has nothing else for them yet.
+  // Staff land where their work is: admins and operations in the console (A1), teachers and leads in the studio (T3).
   const staff = me.data && me.data.account_type !== "student" && me.data.account_type !== "parent";
-  const toStudio = !!staff && (me.data?.roles ?? []).some((r) => STUDIO_ROLES.has(r.role));
+  const roles = (me.data?.roles ?? []).map((r) => r.role);
+  const staffHome = !staff
+    ? null
+    : roles.some((r) => CONSOLE_FIRST.has(r))
+      ? "/console"
+      : roles.some((r) => STUDIO_ROLES.has(r))
+        ? "/studio"
+        : null;
   useEffect(() => {
-    if (toStudio) router.replace("/studio");
-  }, [toStudio, router]);
+    if (staffHome) router.replace(staffHome);
+  }, [staffHome, router]);
 
   if (me.isError) return <Page><Notice tone="danger">{errorText(me.error)}</Notice></Page>;
   if (!me.data) return <Page><Notice>Loading…</Notice></Page>;
