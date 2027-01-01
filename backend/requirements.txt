@@ -1,11 +1,11 @@
 # Django platform (backend) — Python 3.12. Exact pins: Render installs exactly what CI tested; Dependabot proposes upgrades.
 Django==6.1.4                # pinned 2026-09-28
 django-ninja==1.8.0          # typed REST API + OpenAPI (API_CONTRACTS.md)
-psycopg[binary]==3.3.9       # PostgreSQL driver
-dj-database-url==3.1.2       # DATABASE_URL -> settings
-python-dotenv==1.2.4         # reads tutor/.env in development
+psycopg[binary]==3.3.11       # PostgreSQL driver
+dj-database-url==3.2.0       # DATABASE_URL -> settings
+python-dotenv==1.2.5         # reads tutor/.env in development
 whitenoise==6.12.0           # serves static files on Render
 gunicorn==27.0.1             # production web server (Dependabot upgrade from 23.x, already live on main)
 httpx==0.29.0                # calls the AI service (same version as ai/)
-redis==8.2.0                 # shared cache for rate limits and lockout (REDIS_URL; falls back to the database cache)
-uvicorn[standard]==0.55.0    # ASGI worker so streamed tutor replies don't hold sync workers (Q21)
+redis==8.2.1                 # shared cache for rate limits and lockout (REDIS_URL; falls back to the database cache)
+uvicorn[standard]==0.58.0    # ASGI worker so streamed tutor replies don't hold sync workers (Q21)
