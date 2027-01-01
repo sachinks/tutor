@@ -1,11 +1,11 @@
 # AI service runtime (Python 3.12). Exact pins: CI and Render install exactly what was tested; Dependabot proposes upgrades.
-fastapi==0.165.0             # HTTP API (pinned 2026-09-29)
-uvicorn[standard]==0.55.0    # ASGI server
+fastapi==0.170.1             # HTTP API (pinned 2026-09-29)
+uvicorn[standard]==0.58.0    # ASGI server
 pydantic==2.14.4             # request/response models
-pydantic-settings==2.16.3    # environment-driven settings
+pydantic-settings==2.16.4    # environment-driven settings
 httpx==0.29.0                # Ollama / hosted provider client
-SQLAlchemy[asyncio]==2.1.9  # async Core queries
-psycopg[binary]==3.3.9       # PostgreSQL driver (same as backend)
+SQLAlchemy[asyncio]==2.1.10  # async Core queries
+psycopg[binary]==3.3.11       # PostgreSQL driver (same as backend)
 alembic==1.20.1              # migrations for schema "ai"
 pgvector==0.5.1              # vector column type
-google-genai==3.6.1         # Gemini chat and embeddings (gemini profile, D47/D48)
+google-genai==3.12.0         # Gemini chat and embeddings (gemini profile, D47/D48)
